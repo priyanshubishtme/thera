@@ -9,6 +9,18 @@ export const copy = {
     disclaimer:
       'Thera is self-help practice, not therapy or medical care. If this feels severe or keeps going, please talk to a qualified professional.',
   },
+  common: {
+    whatBasedOn: "What's this based on?",
+  },
+  steps: {
+    progressLabel: 'Journey progress',
+    story: 'Story',
+    write: 'Private writing',
+    exercise: 'One exercise',
+    practice: 'Practice ladder',
+    why: 'Why it works',
+    stepOf: 'Step {n} of {total}: {label}',
+  },
   nav: {
     home: 'Home',
     about: 'About',
@@ -53,7 +65,9 @@ export const copy = {
     headline: "You're not alone in going blank",
     sub: "Choose what you're feeling right now. We'll take it one small step at a time.",
     choosePath: 'Choose a path',
-    placeholderNote: 'The full home design arrives in the next phase.',
+    pathsHeading: 'What feels close to you right now?',
+    cardAction: 'Open this path',
+    reassurance: "There is no sign-up. You can skip any step. Your writing stays on this device.",
   },
   paths: {
     invalidTitle: "We couldn't find that path",

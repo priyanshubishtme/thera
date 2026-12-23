@@ -2,39 +2,77 @@ import { Link } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { copy } from '../content/copy.en';
 import { PATHS } from '../content/paths';
+import { DawnHero } from '../visuals/DawnHero';
+
+const CARD_MARKS: Record<string, string> = {
+  stage: 'M18 40 C18 24 30 14 40 14 C50 14 62 24 62 40 C62 46 58 50 52 50 L28 50 C22 50 18 46 18 40 Z',
+  ask: 'M20 20 H60 V44 H40 L28 54 V44 H20 Z',
+  overthinking: 'M40 14 C22 14 14 28 20 40 C24 48 34 50 40 50 C46 50 56 48 60 40 C66 28 58 14 40 14 Z',
+};
+
+function CardMark({ id }: { id: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[radial-gradient(circle_at_30%_30%,#FBE3D0,#E8A87C)]"
+    >
+      <svg viewBox="0 0 80 64" className="h-8 w-8" fill="none" stroke="#1B5E5E" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
+        <path d={CARD_MARKS[id] ?? CARD_MARKS.stage} />
+        {id === 'overthinking' && <path d="M30 34 C36 28 44 28 50 34" />}
+        {id === 'ask' && <path d="M30 32 H50" />}
+        {id === 'stage' && <path d="M30 38 C34 42 46 42 50 38" />}
+      </svg>
+    </span>
+  );
+}
 
 export function HomeScreen() {
   return (
     <>
       <Header />
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 pt-8 focus:outline-none"
-      >
-        <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">
-          {copy.home.choosePath}
-        </p>
-        <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.08] sm:text-5xl">
-          {copy.home.headline}
-        </h1>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-neutralink">{copy.home.sub}</p>
+      <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+        <DawnHero />
 
-        <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-          {PATHS.map((path) => (
-            <li key={path.id}>
-              <Link
-                to={`/path/${path.id}`}
-                className="flex h-full flex-col rounded-card bg-white p-6 shadow-soft transition-shadow hover:shadow-card"
-              >
-                <h2 className="text-xl font-bold text-teal">{path.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-neutralink">{path.description}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <section
+          id="paths"
+          aria-labelledby="paths-title"
+          className="mx-auto w-full max-w-5xl scroll-mt-4 px-4 pb-12 pt-10"
+        >
+          <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">
+            {copy.home.choosePath}
+          </p>
+          <h2 id="paths-title" className="mt-2 max-w-2xl text-3xl font-extrabold leading-tight sm:text-4xl">
+            {copy.home.pathsHeading}
+          </h2>
 
-        <p className="mt-6 text-sm text-neutralink">{copy.home.placeholderNote}</p>
+          <ul className="mt-7 grid gap-4 sm:grid-cols-3">
+            {PATHS.map((path) => (
+              <li key={path.id}>
+                <Link
+                  to={`/path/${path.id}`}
+                  className="group flex h-full flex-col rounded-card-lg border border-teal/10 bg-white p-6 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card"
+                >
+                  <CardMark id={path.id} />
+                  <h3 className="mt-4 text-xl font-bold text-teal">{path.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-neutralink">
+                    {path.description}
+                  </p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-accent">
+                    {copy.home.cardAction}
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12h14" />
+                      <path d="m13 6 6 6-6 6" />
+                    </svg>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-8 max-w-2xl text-sm leading-relaxed text-neutralink">
+            {copy.home.reassurance}
+          </p>
+        </section>
       </main>
     </>
   );
