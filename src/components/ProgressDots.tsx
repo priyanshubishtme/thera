@@ -12,7 +12,13 @@ const STEP_LABELS: Record<StepKey, string> = {
   why: copy.steps.why,
 };
 
-export function ProgressDots({ current }: { current: StepKey }) {
+export function ProgressDots({
+  current,
+  tone = 'light',
+}: {
+  current: StepKey;
+  tone?: 'light' | 'dark';
+}) {
   const index = STEPS.indexOf(current);
   const stepText = copy.steps.stepOf
     .replace('{n}', String(index + 1))
@@ -21,14 +27,24 @@ export function ProgressDots({ current }: { current: StepKey }) {
 
   return (
     <div className="flex items-center justify-between gap-3" role="group" aria-label={copy.steps.progressLabel}>
-      <p className="text-xs font-medium text-neutralink">{stepText}</p>
+      <p className={`text-xs font-medium ${tone === 'dark' ? 'text-cream/80' : 'text-neutralink'}`}>
+        {stepText}
+      </p>
       <ol className="flex shrink-0 items-center gap-1.5" aria-hidden="true">
         {STEPS.map((step, i) => (
           <li
             key={step}
             className={[
               'h-2 rounded-full',
-              i === index ? 'w-6 bg-peach' : i < index ? 'w-2 bg-teal' : 'w-2 bg-teal/20',
+              i === index
+                ? 'w-6 bg-peach'
+                : i < index
+                  ? tone === 'dark'
+                    ? 'w-2 bg-cream/70'
+                    : 'w-2 bg-teal'
+                  : tone === 'dark'
+                    ? 'w-2 bg-white/25'
+                    : 'w-2 bg-teal/20',
             ].join(' ')}
           />
         ))}
