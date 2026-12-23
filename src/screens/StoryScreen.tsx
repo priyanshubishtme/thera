@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useVisitState } from '../app/visit';
 import { buttonClasses } from '../components/Button';
@@ -12,11 +12,8 @@ import { narrationPath, STORIES, type NarrationVoice } from '../content/stories'
 import { loadSettings, shouldReduceMotion } from '../lib/settings';
 import { useDocumentHidden } from '../lib/useDocumentHidden';
 
-const SceneIllustration = lazy(() =>
-  import('../visuals/SceneIllustration').then((module) => ({
-    default: module.SceneIllustration,
-  })),
-);
+import { SceneIllustration } from '../visuals/SceneIllustration';
+
 function SceneStill() {
   return (
     <div
@@ -136,238 +133,229 @@ export function StoryScreen() {
       <div className="relative z-10 flex flex-1 flex-col">
         <Header backTo={`/path/${path.id}`} tone="dark" />
 
-        <main
-          id="main"
-          tabIndex={-1}
-          className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-8 pt-2 focus:outline-none"
-        >
-          <h1 className="mt-3 font-heading text-xl font-bold">{copy.story.heading.replace('{path}', path.title)}</h1>
-
-          <div className="relative mt-4 flex min-h-[clamp(12rem,30dvh,20rem)] items-end overflow-hidden rounded-card-lg border border-white/10 bg-night-mid shadow-card">
-            <VisualBoundary fallback={<SceneStill />}>
-              <Suspense fallback={<SceneStill />}>
-                <div key={scene.id} className="absolute inset-0">
-                  <SceneIllustration pathId={path.id} sceneIndex={index}
-                    motion={still ? 'still' : playing ? 'playing' : 'paused'} />
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-10 pt-3 focus:outline-none sm:px-6 sm:pt-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
+            <h1 className="font-heading text-xl font-bold sm:text-3xl">{copy.story.heading.replace('{path}', path.title)}</h1>
+            <span className="text-sm text-peach">{copy.story.sceneCounter
+              .replace('{n}', String(index + 1)).replace('{total}', String(total))}</span>
+          </div>
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-8">
+            <div className="min-w-0">
+              <div className="overflow-hidden rounded-3xl border border-white/15 bg-night shadow-card">
+                <div className="relative aspect-video">
+                  <VisualBoundary fallback={<SceneStill />}>
+                    <SceneIllustration key={scene.id + '-' + replay} pathId={path.id} sceneIndex={index}
+                      motion={still ? 'still' : playing ? 'playing' : 'paused'} />
+                  </VisualBoundary>
                 </div>
-              </Suspense>
-            </VisualBoundary>
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/85 to-transparent"
-            />
-            <div className="relative w-full p-5">
-              {showCaptions ? (
-                <p
-                  key={scene.id}
-                  aria-live="polite"
-                  className="font-display text-2xl leading-snug text-cream sm:text-3xl"
+                <div aria-live="polite" aria-atomic="true"
+                  className="flex min-h-20 items-center justify-center px-4 py-3 text-center sm:min-h-24 sm:px-7">
+                  {showCaptions ? (
+                    <p className="text-balance font-heading text-lg font-bold leading-snug sm:text-2xl">{scene.caption}</p>
+                  ) : <p className="text-sm text-cream/80">{copy.story.captionsHidden}</p>}
+                </div>
+              </div>
+
+              <div className="mt-1 flex items-center gap-4 text-xs tabular-nums text-cream/85">
+                <input
+                  type="range"
+                  min={0}
+                  max={displaySeconds}
+                  step={1}
+                  value={Math.min(elapsed, displaySeconds)}
+                  onChange={(event) => {
+                    const time = Number(event.target.value);
+                    setElapsed(time);
+                    const audio = audioRef.current;
+                    setLineEnded(Boolean(audio && time >= audio.duration));
+                    if (audio && Number.isFinite(audio.duration)) {
+                      audio.currentTime = Math.min(time, audio.duration);
+                      if (playing && soundOn && audio.paused && time < audio.duration) {
+                        setReplay((value) => value + 1);
+                      }
+                    }
+                  }}
+                  aria-label={copy.story.seekLabel}
+                  className="h-11 min-w-0 flex-1 cursor-pointer accent-peach"
+                />
+
+                {hasAudio && audioPath && (
+                  <audio
+                    ref={audioRef}
+                    src={audioPath}
+                    preload="none"
+                    onError={() => setAudioFailed(true)}
+                    onEnded={() => setLineEnded(true)}
+                    onLoadedMetadata={(event) => {
+                      const audio = event.currentTarget;
+                      if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+                      setClip({ src: audioPath, seconds: Math.ceil(audio.duration) });
+                      audio.currentTime = Math.min(elapsed, audio.duration);
+                      setLineEnded(elapsed >= audio.duration);
+                    }}
+                    className="hidden"
+                  />
+                )}
+                <span>
+                  {copy.story.timeOf.replace('{elapsed}', String(Math.min(elapsed, displaySeconds)))
+                    .replace('{total}', String(displaySeconds))}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-sm text-cream">
+                <label className="flex min-w-0 flex-col gap-1">
+                  {copy.story.voiceLabel}
+                  <select
+                    value={voice}
+                    onChange={(event) => {
+                      setVoice(event.target.value as NarrationVoice);
+                      setLineEnded(false);
+                      if ((playing && soundOn) || finished) setElapsed(0);
+                      setAudioFailed(false);
+                    }}
+                    className="min-h-11 w-full rounded-xl border border-white/25 bg-night-mid px-2 text-cream"
+                  >
+                    <option value="male">{copy.story.maleVoice}</option>
+                    <option value="female">{copy.story.femaleVoice}</option>
+                  </select>
+                </label>
+                <label className="flex min-w-0 flex-col gap-1">
+                  {copy.story.paceLabel}
+                  <select
+                    value={followVoice ? 'voice' : 'fixed'}
+                    onChange={(event) => setFollowVoice(event.target.value === 'voice')}
+                    className="min-h-11 w-full rounded-xl border border-white/25 bg-night-mid px-2 text-cream"
+                  >
+                    <option value="fixed">{copy.story.fixedPace}</option>
+                    <option value="voice">{copy.story.voicePace}</option>
+                  </select>
+                </label>
+              </div>
+              <div className="mt-3 flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
+                <button
+                  type="button"
+                  className={buttonClasses('primary', 'w-full flex-1 px-2 text-center')}
+                  onClick={() => {
+                    restartLine();
+                    setSoundOn(true);
+                    setPlaying(true);
+                  }}
                 >
-                  {scene.caption}
+                  {soundOn && playing ? copy.story.repeat : copy.story.listen}
+                </button>
+                <div className="flex w-full items-center justify-evenly gap-1 rounded-full bg-white/10 p-1 sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => goToScene(index - 1)}
+                    disabled={index === 0}
+                    aria-label={copy.story.previous}
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-full text-cream hover:bg-white/10 disabled:opacity-40"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+                      <path d="M6 5h2v14H6zM20 5v14L9 12z" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    aria-label={playing ? copy.story.pause : finished ? copy.story.replay : copy.story.play}
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-night hover:bg-cream"
+                  >
+                    {playing ? (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+                        <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
+                      </svg>
+                    ) : (
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+                        <path d="M7 4v16l13-8z" />
+                      </svg>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => goToScene(index + 1)}
+                    disabled={isLast}
+                    aria-label={copy.story.next}
+                    className="inline-flex h-12 w-12 items-center justify-center rounded-full text-cream hover:bg-white/10 disabled:opacity-40"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
+                      <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
+                    </svg>
+                  </button>
+
+                  {hasAudio && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!soundOn && !finished) restartLine();
+                        setSoundOn(!soundOn);
+                      }}
+                      aria-label={soundOn ? copy.story.soundOff : copy.story.soundOn}
+                      aria-pressed={soundOn}
+                      className="inline-flex h-12 w-12 items-center justify-center rounded-full text-cream hover:bg-white/10"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M11 5 6 9H3v6h3l5 4z" />
+                        {soundOn ? (
+                          <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+                        ) : (
+                          <path d="m16 9 6 6M22 9l-6 6" />
+                        )}
+                      </svg>
+                    </button>
+                  )}
+                </div>
+              </div>
+              {audioFailed && (
+                <p role="status" className="mt-2 rounded-2xl bg-white/10 px-4 py-2 text-sm text-cream">
+                  {copy.story.audioFailed}
                 </p>
-              ) : (
-                <p className="text-sm text-cream/75">{copy.story.captionsHidden}</p>
               )}
+              {finished ? (
+                <p role="status" className="mt-4 text-center text-sm text-cream">{copy.story.finished}</p>
+              ) : lineEnded && soundOn && !audioFailed && (
+                <p className="mt-4 text-center text-sm text-cream/85">
+                  {isLast ? copy.story.finalHint : copy.story.pauseHint}
+                </p>
+              )}
+              {followVoice && !soundOn && <p className="mt-2 text-center text-sm">{copy.story.listenHint}</p>}
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-4">
+              <section aria-labelledby="transcript-title"
+                className="order-2 rounded-3xl border border-white/15 bg-night/50 p-4 lg:order-1 lg:p-5">
+                <h2 id="transcript-title" className="font-heading text-xl font-bold">{copy.story.transcript}</h2>
+                <p className="mb-3 mt-1 text-sm text-cream/75">{copy.story.jump}</p>
+                <ol className="flex flex-col gap-1">
+                  {story.scenes.map((item, i) => (
+                    <li key={item.id}>
+                      <button type="button" aria-current={i === index ? 'true' : undefined}
+                        onClick={() => {
+                          if (i === index) restartLine();
+                          else goToScene(i);
+                          document.getElementById('main')?.focus({ preventScroll: true });
+                          document.documentElement.scrollTop = 0;
+                        }}
+                        className={`flex min-h-14 w-full items-start gap-3 rounded-xl p-3 text-left text-sm leading-relaxed ${i === index ? 'bg-peach text-peach-ink' : 'text-cream/90 hover:bg-white/10'}`}>
+                        <span className="sr-only">{copy.story.transcriptScene.replace('{n}', String(i + 1))}</span>
+                        <span aria-hidden="true" className="font-bold tabular-nums">0{i + 1}</span>
+                        {item.caption}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+              <div className="order-1 flex flex-col items-center lg:order-2">
+                <Link to={`/path/${path.id}/write`} className={buttonClasses('secondary', 'w-full')}>
+                  {copy.story.watched} <span aria-hidden="true">→</span>
+                </Link>
+                <Link to={`/path/${path.id}/exercise`} className="inline-flex min-h-12 items-center text-sm font-bold underline underline-offset-4">
+                  {copy.story.skip}
+                </Link>
+              </div>
             </div>
           </div>
-
-          <div className="mt-4 flex items-center justify-between gap-3 text-sm text-cream/80">
-            <span>
-              {copy.story.sceneCounter
-                .replace('{n}', String(index + 1))
-                .replace('{total}', String(total))}
-            </span>
-            <span>
-              {followVoice && !soundOn ? copy.story.listenHint : copy.story.timeOf
-                .replace('{elapsed}', String(Math.min(elapsed, displaySeconds)))
-                .replace('{total}', String(displaySeconds))}
-            </span>
-          </div>
-
-          <input
-            type="range"
-            min={0}
-            max={displaySeconds}
-            step={1}
-            value={Math.min(elapsed, displaySeconds)}
-            onChange={(event) => {
-              const time = Number(event.target.value);
-              setElapsed(time);
-              const audio = audioRef.current;
-              setLineEnded(Boolean(audio && time >= audio.duration));
-              if (audio && Number.isFinite(audio.duration)) {
-                audio.currentTime = Math.min(time, audio.duration);
-                if (playing && soundOn && audio.paused && time < audio.duration) {
-                  setReplay((value) => value + 1);
-                }
-              }
-            }}
-            aria-label={copy.story.seekLabel}
-            className="h-11 w-full cursor-pointer accent-peach"
-          />
-
-          {hasAudio && audioPath && (
-            <audio
-              ref={audioRef}
-              src={audioPath}
-              preload="none"
-              onError={() => setAudioFailed(true)}
-              onEnded={() => setLineEnded(true)}
-              onLoadedMetadata={(event) => {
-                const audio = event.currentTarget;
-                if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-                setClip({ src: audioPath, seconds: Math.ceil(audio.duration) });
-                audio.currentTime = Math.min(elapsed, audio.duration);
-                setLineEnded(elapsed >= audio.duration);
-              }}
-              className="hidden"
-            />
-          )}
-          <div className="grid grid-cols-2 gap-3 text-sm text-cream">
-            <label className="flex min-w-0 flex-col gap-1">
-              {copy.story.voiceLabel}
-              <select
-                value={voice}
-                onChange={(event) => {
-                  setVoice(event.target.value as NarrationVoice);
-                  setLineEnded(false);
-                  if ((playing && soundOn) || finished) setElapsed(0);
-                  setAudioFailed(false);
-                }}
-                className="min-h-11 w-full rounded-xl bg-night-mid px-2 text-cream"
-              >
-                <option value="male">{copy.story.maleVoice}</option>
-                <option value="female">{copy.story.femaleVoice}</option>
-              </select>
-            </label>
-            <label className="flex min-w-0 flex-col gap-1">
-              {copy.story.paceLabel}
-              <select
-                value={followVoice ? 'voice' : 'fixed'}
-                onChange={(event) => setFollowVoice(event.target.value === 'voice')}
-                className="min-h-11 w-full rounded-xl bg-night-mid px-2 text-cream"
-              >
-                <option value="fixed">{copy.story.fixedPace}</option>
-                <option value="voice">{copy.story.voicePace}</option>
-              </select>
-            </label>
-          </div>
-          <button
-            type="button"
-            className={buttonClasses('primary', 'mt-3 w-full')}
-            onClick={() => {
-              restartLine();
-              setSoundOn(true);
-              setPlaying(true);
-            }}
-          >
-            {copy.story.listen}
-          </button>
-          {audioFailed && (
-            <p role="status" className="mt-2 rounded-2xl bg-white/10 px-4 py-2 text-sm text-cream">
-              {copy.story.audioFailed}
-            </p>
-          )}
-
-          <div className="mt-3 flex items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 p-2 backdrop-blur">
-            <button
-              type="button"
-              onClick={() => goToScene(index - 1)}
-              disabled={index === 0}
-              aria-label={copy.story.previous}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full text-cream hover:bg-white/10 disabled:opacity-40"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-                <path d="M6 5h2v14H6zM20 5v14L9 12z" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              onClick={togglePlay}
-              aria-label={playing ? copy.story.pause : finished ? copy.story.replay : copy.story.play}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-peach text-peach-ink hover:bg-peach-hover"
-            >
-              {playing ? (
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-                  <path d="M7 5h4v14H7zM13 5h4v14h-4z" />
-                </svg>
-              ) : (
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-                  <path d="M7 4v16l13-8z" />
-                </svg>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => goToScene(index + 1)}
-              disabled={isLast}
-              aria-label={copy.story.next}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full text-cream hover:bg-white/10 disabled:opacity-40"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-                <path d="M16 5h2v14h-2zM4 5v14l11-7z" />
-              </svg>
-            </button>
-
-            {hasAudio && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (!soundOn && !finished) restartLine();
-                  setSoundOn(!soundOn);
-                }}
-                aria-label={soundOn ? copy.story.soundOff : copy.story.soundOn}
-                aria-pressed={soundOn}
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full text-cream hover:bg-white/10"
-              >
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M11 5 6 9H3v6h3l5 4z" />
-                  {soundOn ? (
-                    <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-                  ) : (
-                    <path d="m16 9 6 6M22 9l-6 6" />
-                  )}
-                </svg>
-              </button>
-            )}
-          </div>
-
-          {finished ? (
-            <p role="status" className="mt-4 text-center text-sm text-cream">{copy.story.finished}</p>
-          ) : lineEnded && soundOn && !audioFailed && (
-            <p className="mt-4 text-center text-sm text-cream/85">
-              {isLast ? copy.story.finalHint : copy.story.pauseHint}
-            </p>
-          )}
-          <div className="mt-5 flex flex-col gap-3">
-            <Link to={`/path/${path.id}/write`} className={buttonClasses('primary', 'w-full')}>
-              {copy.story.watched}
-            </Link>
-            <Link
-              to={`/path/${path.id}/exercise`}
-              className={buttonClasses('secondary', 'w-full')}
-            >
-              {copy.story.skip}
-            </Link>
-          </div>
-
-          <details className="mt-6 rounded-card border border-white/15 bg-white/5 p-4 text-sm text-cream/85">
-            <summary className="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-cream">
-              {copy.story.transcript}
-            </summary>
-            <ol className="mt-2 flex flex-col gap-2">
-              {story.scenes.map((item, i) => (
-                <li key={item.id}>
-                  <span className="text-cream/60">
-                    {copy.story.transcriptScene.replace('{n}', String(i + 1))}.{' '}
-                  </span>
-                  {item.caption}
-                </li>
-              ))}
-            </ol>
-          </details>
         </main>
       </div>
     </div>

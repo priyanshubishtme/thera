@@ -41,7 +41,7 @@ describe('full journey for each path', () => {
       await user.click(screen.getByRole('link', { name: 'Start journey' }));
       expect(screen.getAllByText(STORIES[pathId].scenes[0].caption).length).toBeGreaterThan(0);
 
-      await user.click(screen.getByRole('link', { name: 'I watched the story' }));
+      await user.click(screen.getByRole('link', { name: 'Next: Private writing' }));
       expect(screen.getByRole('heading', { name: 'Your space to reflect' })).toBeInTheDocument();
       expect(screen.getByLabelText(copy.write.prompts[pathId])).toBeInTheDocument();
 
@@ -100,7 +100,7 @@ describe('every step can be skipped', () => {
     const user = userEvent.setup();
     renderApp('/path/overthinking');
     await user.click(screen.getByRole('link', { name: 'Start journey' }));
-    await user.click(screen.getByRole('link', { name: 'I watched the story' }));
+    await user.click(screen.getByRole('link', { name: 'Next: Private writing' }));
     await user.click(screen.getByRole('link', { name: 'Done writing' }));
     await user.click(screen.getByRole('link', { name: 'Next: Practice ladder' }));
     await user.click(screen.getByRole('link', { name: 'Next: Why it works' }));

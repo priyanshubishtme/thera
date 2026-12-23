@@ -19,6 +19,7 @@ export function SceneIllustration({ pathId, sceneIndex: n, motion = 'still' }: P
   const palette = palettes[pathId];
   return (
     <svg aria-hidden="true" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"
+      data-visual={motion === 'still' ? 'still' : 'animated'}
       data-motion={motion} className="illustration h-full w-full">
       <defs>
         <linearGradient id={id} x2="0" y2="1">
