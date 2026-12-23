@@ -147,6 +147,45 @@ export const copy = {
     next: 'Next: Practice ladder',
     skip: 'Skip to practice',
   },
+  why: {
+    heading: 'Why it works',
+    practisedHeading: 'What you practised',
+    foundHeading: 'What research found',
+    limitsHeading: 'What it does not show',
+    caution:
+      'This is a hypothesis we are testing. No study we found tests this exact combination.',
+    next: 'Continue to Done',
+    skip: 'Skip to Done',
+    byPath: {
+      stage: {
+        practised:
+          'You practised noticing your body, naming excitement and saying your first sentence. You also chose one ladder step that feels small enough to try today.',
+        found:
+          'In one lab task, people who said "I am excited" before a short speech felt more excited and rated their own performance higher (E2). A 2025 replication matched the self-reported feelings, not how observers rated the performance.',
+        limits:
+          'That study looked at one brief task in a lab. It did not test going blank on stage. It does not show this will stop your mind going blank.',
+        evidenceIds: ['E2'],
+      },
+      ask: {
+        practised:
+          'You wrote your question and said it aloud while letting the worry stay. You chose one ladder step for asking.',
+        found:
+          'In a review of 53 trials of self-guided ACT programmes, there was a small effect on anxiety compared with waiting lists (g = 0.30) (E1). Many of those trials included some human support.',
+        limits:
+          'The review tested whole programmes, not one short exercise. It does not show that one exercise will make asking easy for you.',
+        evidenceIds: ['E1'],
+      },
+      overthinking: {
+        practised:
+          'You chose a later time for your worry and practised saying "Later" to the thought. You can also unhook the thought by repeating one word. You chose one ladder step.',
+        found:
+          'A review of 7 trials found a small effect of a worry window on how long people worried (d ≈ 0.31–0.36) and how often (d = 0.19) (E5). Lab studies found that repeating a word from a thought can make it feel less believable and less upsetting (E6).',
+        limits:
+          'The worry window trials were mostly with women and had no long-term follow-up. The papers report two different duration values. The unhooking studies measured feelings right after the task. None of this shows it works for everyone.',
+        evidenceIds: ['E5', 'E6'],
+      },
+    },
+  },
   paths: {
     invalidTitle: "We couldn't find that path",
     invalidBody: 'Choose one of the three paths from the home screen.',
