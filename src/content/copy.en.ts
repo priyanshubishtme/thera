@@ -155,6 +155,7 @@ export const copy = {
     caution:
       'This is a hypothesis we are testing. No study we found tests this exact combination.',
     next: 'Continue to Done',
+    backToPractice: 'Back to practice',
     skip: 'Skip to Done',
     byPath: {
       stage: {

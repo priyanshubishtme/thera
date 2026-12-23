@@ -64,5 +64,17 @@ describe('why it works', () => {
       'href',
       '/path/stage/done',
     );
+    expect(screen.getByRole('link', { name: 'Back to practice' })).toHaveAttribute(
+      'href',
+      '/path/stage/practice',
+    );
+  });
+
+  it('shows a still brain when WebGL is not available and keeps all controls working', () => {
+    const view = renderWhy('stage');
+    const still = view.container.querySelector('[data-visual="still"]');
+    expect(still).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Continue to Done' })).toBeInTheDocument();
   });
 });
