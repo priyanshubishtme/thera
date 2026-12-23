@@ -43,3 +43,20 @@ export function prefersReducedMotion(): boolean {
     return false;
   }
 }
+
+interface SaveDataNavigator extends Navigator {
+  connection?: { saveData?: boolean };
+}
+
+/** True when motion should stop: system setting, saved setting, or data saver. */
+export function shouldReduceMotion(): boolean {
+  if (prefersReducedMotion()) return true;
+  try {
+    if (typeof navigator !== 'undefined' && (navigator as SaveDataNavigator).connection?.saveData) {
+      return true;
+    }
+  } catch {
+    /* navigator unavailable */
+  }
+  return loadSettings().reduceMotion;
+}

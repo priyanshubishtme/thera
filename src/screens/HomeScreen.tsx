@@ -1,8 +1,22 @@
+import { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
+import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { copy } from '../content/copy.en';
 import { PATHS } from '../content/paths';
-import { DawnHero } from '../visuals/DawnHero';
+import { shouldReduceMotion } from '../lib/settings';
+
+const DawnHero = lazy(() =>
+  import('../visuals/DawnHero').then((module) => ({ default: module.DawnHero })),
+);
+
+function HeroStill() {
+  return (
+    <div aria-hidden="true" data-visual="still" className="pointer-events-none absolute inset-0">
+      <div className="absolute left-1/2 top-[54%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/45 blur-3xl" />
+    </div>
+  );
+}
 
 const CARD_MARKS: Record<string, string> = {
   stage: 'M18 40 C18 24 30 14 40 14 C50 14 62 24 62 40 C62 46 58 50 52 50 L28 50 C22 50 18 46 18 40 Z',
@@ -27,11 +41,35 @@ function CardMark({ id }: { id: string }) {
 }
 
 export function HomeScreen() {
+  const still = shouldReduceMotion();
+
   return (
     <>
       <Header />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-        <DawnHero />
+        <section
+          aria-labelledby="home-title"
+          className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#F6E3D8_0%,#E6DEF0_38%,#C9D7EE_72%,#A8BEDF_100%)] pb-[250px] sm:pb-[310px]"
+        >
+          <Suspense fallback={<HeroStill />}>
+            <DawnHero still={still} />
+          </Suspense>
+
+          <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 pt-10 text-center sm:pt-14">
+            <h1
+              id="home-title"
+              className="max-w-3xl font-display text-5xl leading-[1.04] text-teal-deep sm:text-6xl md:text-7xl"
+            >
+              {copy.home.headline}
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-teal-deep/90 sm:text-lg">
+              {copy.home.sub}
+            </p>
+            <a href="#paths" className={buttonClasses('primary', 'mt-7')}>
+              {copy.home.choosePath}
+            </a>
+          </div>
+        </section>
 
         <section
           id="paths"
