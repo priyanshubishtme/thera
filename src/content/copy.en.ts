@@ -128,6 +128,15 @@ export const copy = {
     clearConfirmYes: 'Yes, clear it',
     clearConfirmNo: 'Keep my writing',
   },
+  practice: {
+    heading: 'Small steps, your pace',
+    lead: 'Start wherever feels manageable.',
+    tick: 'I did this',
+    ticked: 'Ticked',
+    note: 'No score, no streak. Tick a step only if you did it. Unticked steps are not a failure.',
+    next: 'Next: Why it works',
+    skip: 'Skip to why it works',
+  },
   paths: {
     invalidTitle: "We couldn't find that path",
     invalidBody: 'Choose one of the three paths from the home screen.',
