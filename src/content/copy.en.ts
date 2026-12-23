@@ -4,10 +4,10 @@
  */
 export const copy = {
   app: {
-    name: 'Mind Therapy',
+    name: 'Thera',
     draftLabel: 'Draft, not yet expert reviewed',
     disclaimer:
-      'Mind Therapy is self-help practice, not therapy or medical care. If this feels severe or keeps going, please talk to a qualified professional.',
+      'Thera is self-help practice, not therapy or medical care. If this feels severe or keeps going, please talk to a qualified professional.',
   },
   nav: {
     home: 'Home',
@@ -24,14 +24,14 @@ export const copy = {
   },
   ageGate: {
     title: 'Before we begin',
-    intro: 'Mind Therapy is made for adults, 18 and older.',
+    intro: 'Thera is made for adults, 18 and older.',
     older: 'I am 18 or older',
     under: 'I am under 18',
     savedNote: 'Your choice is saved only on this device.',
     blockedNote: "This browser can't save. You will see this question again when you reload the page.",
     underTitle: 'Thank you for checking.',
     underBody:
-      'Mind Therapy is made for adults. If things feel hard right now, please talk to someone you trust or a qualified professional. You can also call the numbers below.',
+      'Thera is made for adults. If things feel hard right now, please talk to someone you trust or a qualified professional. You can also call the numbers below.',
     underBack: 'Go back',
     helpNote: 'Need to talk to someone now?',
   },
@@ -78,7 +78,7 @@ export const copy = {
       body: 'Survey charts with their sources and samples. Built in the evidence phase.',
     },
     about: {
-      title: 'About Mind Therapy',
+      title: 'About Thera',
       body: 'A self-help website for adults 18+. Not therapy or medical care.',
     },
     privacy: {

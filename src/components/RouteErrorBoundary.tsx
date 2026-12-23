@@ -23,7 +23,7 @@ export class RouteErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error) {
     // Local only. No network reporting and no user input is logged.
-    console.error('Mind Therapy screen error:', error.name);
+    console.error('Thera screen error:', error.name);
   }
 
   render() {

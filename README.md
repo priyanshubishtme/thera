@@ -1,6 +1,6 @@
-# Mind Therapy
+# Thera
 
-A self-help website for adults 18+ who go blank on stage, hesitate to ask questions, or replay conversations. It is self-help practice, not therapy or medical care.
+Thera is a self-help website for adults 18+ who go blank on stage, hesitate to ask questions, or replay conversations. It is self-help practice, not therapy or medical care.
 
 ## Status
 
