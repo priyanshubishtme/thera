@@ -1,8 +1,10 @@
 import type { PathId } from '../content/paths';
+import { useDocumentHidden } from '../lib/useDocumentHidden';
 
 interface NightSceneProps {
   pathId: PathId;
   variant?: 'intro' | 'story';
+  still?: boolean;
   className?: string;
 }
 
@@ -25,17 +27,20 @@ const STAR_SEEDS: Record<PathId, Array<[number, number, number]>> = {
  * Original night landscape used behind the intro and story scenes.
  * Decorative only; text always sits on a scrim above it.
  */
-export function NightScene({ pathId, className = '' }: NightSceneProps) {
+export function NightScene({ pathId, still = false, className = '' }: NightSceneProps) {
+  const hidden = useDocumentHidden();
   const stars = STAR_SEEDS[pathId];
   const glow =
     pathId === 'stage' ? '#E8A87C' : pathId === 'ask' ? '#F2C98B' : '#9FC4E8';
+  const moving = !still;
 
   return (
     <svg
       aria-hidden="true"
+      data-visual={still ? 'still' : 'animated'}
       viewBox="0 0 640 380"
       preserveAspectRatio="xMidYMax slice"
-      className={`absolute inset-0 h-full w-full ${className}`}
+      className={`absolute inset-0 h-full w-full ${moving && hidden ? 'visual-paused' : ''} ${className}`}
     >
       <defs>
         <linearGradient id={`night-sky-${pathId}`} x1="0" y1="0" x2="0" y2="1">
@@ -51,17 +56,44 @@ export function NightScene({ pathId, className = '' }: NightSceneProps) {
 
       <rect width="640" height="380" fill={`url(#night-sky-${pathId})`} />
       {stars.map(([cx, cy, r], index) => (
-        <circle key={index} cx={cx} cy={cy} r={r} fill="#F5F1ED" opacity={0.55 + (index % 3) * 0.15} />
+        <circle
+          key={index}
+          cx={cx}
+          cy={cy}
+          r={r}
+          fill="#F5F1ED"
+          opacity={0.55 + (index % 3) * 0.15}
+        />
       ))}
+
+      {moving && (
+        <g stroke="#F5F1ED" strokeLinecap="round" opacity="0.85">
+          <line className="star-shoot" x1="520" y1="44" x2="560" y2="26" strokeWidth="2" />
+          <line
+            className="star-shoot star-shoot-delay"
+            x1="160"
+            y1="62"
+            x2="192"
+            y2="46"
+            strokeWidth="1.5"
+          />
+        </g>
+      )}
 
       {/* Moon */}
       <circle cx="520" cy="74" r="26" fill="#F5F1ED" opacity="0.92" />
       <circle cx="531" cy="68" r="22" fill="#0C2549" opacity="0.85" />
 
       {/* Far mountain ridge */}
-      <path d="M0 270 L110 190 L190 240 L290 150 L390 232 L470 196 L560 250 L640 210 L640 380 L0 380 Z" fill="#0A1F3E" />
+      <path
+        d="M0 270 L110 190 L190 240 L290 150 L390 232 L470 196 L560 250 L640 210 L640 380 L0 380 Z"
+        fill="#0A1F3E"
+      />
       {/* Near ridge */}
-      <path d="M0 320 L90 270 L210 304 L330 250 L450 300 L560 272 L640 302 L640 380 L0 380 Z" fill="#081A34" />
+      <path
+        d="M0 320 L90 270 L210 304 L330 250 L450 300 L560 272 L640 302 L640 380 L0 380 Z"
+        fill="#081A34"
+      />
       {/* Warm ground glow */}
       <rect width="640" height="380" fill={`url(#night-glow-${pathId})`} />
 
@@ -88,7 +120,11 @@ export function NightScene({ pathId, className = '' }: NightSceneProps) {
       </g>
 
       {/* Quiet foreground path */}
-      <path d="M250 380 C290 340 330 322 360 316 C392 322 428 342 462 380 Z" fill="#0E2C55" opacity="0.85" />
+      <path
+        d="M250 380 C290 340 330 322 360 316 C392 322 428 342 462 380 Z"
+        fill="#0E2C55"
+        opacity="0.85"
+      />
     </svg>
   );
 }

@@ -221,7 +221,7 @@
   transform-origin: 50% 20%;
 }
 
-.dawn-paused * {
+.visual-paused * {
   animation-play-state: paused !important;
 }
 

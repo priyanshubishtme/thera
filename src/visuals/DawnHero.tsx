@@ -10,7 +10,7 @@ interface DawnHeroProps {
  */
 export function DawnHero({ still = false }: DawnHeroProps) {
   const hidden = useDocumentHidden();
-  const paused = hidden ? 'dawn-paused' : '';
+  const paused = hidden ? 'visual-paused' : '';
   const driftA = still ? '' : 'cloud-drift-a';
   const driftB = still ? '' : 'cloud-drift-b';
   const swayGrass = still ? '' : 'grass-sway';
