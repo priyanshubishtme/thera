@@ -69,8 +69,10 @@ The site is static. Build with `npm run build:preview` (or `npm run build` after
 
 ## Before public launch (human tasks)
 
+These items remain outstanding and require human review or participation.
+
 - A qualified psychologist reviews stories, exercises, ladders and help wording.
 - A person opens every study and survey link and matches every number, then marks records `checked` with name and date.
 - Legal advice on India's data rules and age checks. The 18+ choice is not legal compliance.
 - Test with 8-10 adult students (not anyone in crisis), then ask after a week if they practised and would return.
-- Narration: record the files listed in `src/assets/captions/story-script.en.md` into `public/audio/` and add each `audio` path to `src/content/stories.ts`.
+- Narration audio has not been recorded. Record the files listed in `src/assets/captions/story-script.en.md` into `public/audio/` and add each `audio` path to `src/content/stories.ts`. The story player works without sound and shows an audio-failed message if a file is missing.

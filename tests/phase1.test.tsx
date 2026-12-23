@@ -142,9 +142,9 @@ describe('robustness', () => {
     const blocked = () => {
       throw new DOMException('blocked', 'SecurityError');
     };
-    vi.spyOn(window.localStorage, 'setItem').mockImplementation(blocked);
-    vi.spyOn(window.localStorage, 'getItem').mockImplementation(blocked);
-    vi.spyOn(window.localStorage, 'removeItem').mockImplementation(blocked);
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'setItem').mockImplementation(blocked);
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'getItem').mockImplementation(blocked);
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'removeItem').mockImplementation(blocked);
 
     const user = userEvent.setup();
     renderApp('/');

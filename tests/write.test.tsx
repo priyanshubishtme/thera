@@ -97,10 +97,10 @@ describe('private writing', () => {
   });
 
   it('still lets the person write when storage is blocked', async () => {
-    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'setItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
-    vi.spyOn(window.localStorage, 'getItem').mockImplementation(() => {
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'getItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
 
