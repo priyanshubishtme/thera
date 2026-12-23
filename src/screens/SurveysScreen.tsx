@@ -28,9 +28,7 @@ export function SurveysScreen() {
               className="rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft sm:p-6"
             >
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">
-                {survey.note.includes('%') || survey.bars.some((bar) => bar.value % 1 !== 0)
-                  ? copy.surveysPage.percentLabel
-                  : copy.surveysPage.surveyLabel}
+                {copy.surveysPage.percentLabel}
               </p>
               <h2
                 id={`${survey.id}-title`}

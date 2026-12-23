@@ -12,7 +12,9 @@ export function NotFoundScreen() {
         tabIndex={-1}
         className="mx-auto flex w-full max-w-column flex-1 flex-col justify-center px-4 pb-10 pt-8 focus:outline-none"
       >
-        <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">404</p>
+        <p className="text-sm font-bold uppercase tracking-[0.14em] text-accent">
+          {copy.screens.notFound.eyebrow}
+        </p>
         <h1 className="mt-2 text-3xl font-extrabold leading-tight">
           {copy.screens.notFound.title}
         </h1>

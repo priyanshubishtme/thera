@@ -16,7 +16,7 @@ export function PrivacyScreen() {
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
           {copy.privacyPage.eyebrow}
         </p>
-        <h1 className="mt-1.5 font-display text-4xl leading-tight text-teal sm:text-5xl">
+        <h1 className="mt-1.5 font-heading text-3xl font-extrabold leading-tight text-teal sm:text-4xl">
           {copy.privacyPage.heading}
         </h1>
         <p className="mt-4 text-base leading-relaxed text-teal">{copy.privacyPage.lead}</p>

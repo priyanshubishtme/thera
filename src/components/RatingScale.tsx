@@ -37,11 +37,6 @@ export function RatingScale({ label, hint, value, onChange }: RatingScaleProps) 
           </label>
         ))}
       </div>
-      {value !== null && (
-        <p className="mt-3 text-sm font-medium text-saved" role="status">
-          {value}
-        </p>
-      )}
     </fieldset>
   );
 }

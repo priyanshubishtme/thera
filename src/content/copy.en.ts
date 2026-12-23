@@ -346,6 +346,7 @@ export const copy = {
       body: 'Sound, captions, reduced motion, and deleting your data.',
     },
     notFound: {
+      eyebrow: '404',
       title: 'Page not found',
       body: "We couldn't find that page. You can go to the home screen or open Help.",
       goHome: 'Go to home',

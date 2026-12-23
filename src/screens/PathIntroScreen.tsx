@@ -75,7 +75,7 @@ export function PathIntroScreen() {
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-peach">
               {path.title}
             </p>
-            <h1 className="mt-2 font-display text-4xl leading-tight text-cream sm:text-5xl">
+            <h1 className="mt-2 font-heading text-3xl font-extrabold leading-tight text-cream sm:text-4xl">
               {copy.paths.introTitle}
             </h1>
             <p className="mt-3 text-base leading-relaxed text-cream/85">{copy.intro.lead}</p>

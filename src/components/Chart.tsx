@@ -11,9 +11,10 @@ interface ChartProps {
   suffix?: string;
 }
 
-const VIEW_WIDTH = 480;
-const MAX_BAR_WIDTH = 400;
-const ROW_HEIGHT = 62;
+// Narrow viewBox keeps labels readable at 320px wide screens (about 14px text).
+const VIEW_WIDTH = 400;
+const MAX_BAR_WIDTH = 364;
+const ROW_HEIGHT = 74;
 const TOP_PAD = 8;
 
 /** Simple horizontal SVG bar chart with value labels and a screen-reader table. */
@@ -38,34 +39,34 @@ export function Chart({ title, bars, suffix = '' }: ChartProps) {
           const rowTop = TOP_PAD + index * ROW_HEIGHT;
           const barWidth = Math.max(6, (bar.value / max) * MAX_BAR_WIDTH);
           const labelX = 4;
-          const inside = barWidth >= 64;
+          const inside = barWidth >= 78;
           return (
             <g key={bar.label}>
               <text
                 x={labelX}
-                y={rowTop + 16}
+                y={rowTop + 20}
                 fill="#1B5E5E"
-                fontSize="14"
+                fontSize="20"
                 fontWeight="600"
                 fontFamily="Satoshi, system-ui, sans-serif"
               >
                 {bar.label}
               </text>
-              <rect x={0} y={rowTop + 24} width={MAX_BAR_WIDTH} height="20" rx="7" fill="#E7E0D9" />
+              <rect x={0} y={rowTop + 30} width={MAX_BAR_WIDTH} height="24" rx="8" fill="#E7E0D9" />
               <rect
                 x={0}
-                y={rowTop + 24}
+                y={rowTop + 30}
                 width={barWidth}
-                height="20"
-                rx="7"
+                height="24"
+                rx="8"
                 fill="#1B5E5E"
               />
               <text
-                x={inside ? barWidth - 9 : barWidth + 9}
-                y={rowTop + 39}
+                x={inside ? barWidth - 10 : barWidth + 10}
+                y={rowTop + 48}
                 textAnchor={inside ? 'end' : 'start'}
                 fill={inside ? '#F5F1ED' : '#1B5E5E'}
-                fontSize="13"
+                fontSize="17"
                 fontWeight="700"
                 fontFamily="Satoshi, system-ui, sans-serif"
               >

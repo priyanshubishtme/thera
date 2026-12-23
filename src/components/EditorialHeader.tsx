@@ -27,7 +27,7 @@ export function EditorialHeader({ eyebrow, title, lead }: EditorialHeaderProps) 
           className="pointer-events-none absolute right-1.5 top-1.5 h-3 w-3 rounded-full bg-peach"
         />
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">{eyebrow}</p>
-        <h1 className="mt-2 font-display text-4xl leading-tight text-teal sm:text-5xl">
+        <h1 className="mt-2 font-heading text-3xl font-extrabold leading-tight text-teal sm:text-4xl">
           {title}
         </h1>
         {lead && (
