@@ -53,11 +53,12 @@ describe('private writing', () => {
     });
     const openSpy = vi.spyOn(XMLHttpRequest.prototype, 'open');
     const sendSpy = vi.spyOn(XMLHttpRequest.prototype, 'send');
-    const beaconSpy = vi
-      .spyOn(navigator, 'sendBeacon')
-      .mockImplementation(() => {
-        throw new Error('beacon must not happen');
-      });
+    const beaconSpy =
+      typeof navigator.sendBeacon === 'function'
+        ? vi.spyOn(navigator, 'sendBeacon').mockImplementation(() => {
+            throw new Error('beacon must not happen');
+          })
+        : null;
 
     const user = userEvent.setup();
     const view = renderWrite('stage');
@@ -65,7 +66,7 @@ describe('private writing', () => {
 
     await user.type(textarea, 'My first line');
     expect(textarea).toHaveValue('My first line');
-    expect(screen.getByText('12 / 1000')).toBeInTheDocument();
+    expect(screen.getByText('13 / 1000')).toBeInTheDocument();
     expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(window.localStorage.getItem(STORAGE_KEYS.writing('stage'))).toBe('My first line');
 
@@ -92,7 +93,7 @@ describe('private writing', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(openSpy).not.toHaveBeenCalled();
     expect(sendSpy).not.toHaveBeenCalled();
-    expect(beaconSpy).not.toHaveBeenCalled();
+    if (beaconSpy) expect(beaconSpy).not.toHaveBeenCalled();
   });
 
   it('still lets the person write when storage is blocked', async () => {
@@ -105,6 +106,8 @@ describe('private writing', () => {
 
     const user = userEvent.setup();
     renderWrite('ask');
+    // Storage cannot hold the age choice either, so accept it in memory.
+    await user.click(screen.getByRole('button', { name: 'I am 18 or older' }));
     expect(
       screen.getByText(
         "This browser can't save. Your writing will be gone when you close the page.",
