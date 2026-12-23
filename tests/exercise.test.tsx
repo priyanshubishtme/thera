@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
 import { BREATHING, EXERCISES } from '../src/content/exercises';
 
@@ -18,6 +18,45 @@ beforeEach(() => {
 });
 
 describe('exercise screen', () => {
+  it('opens private writing from the exercise without losing checked steps', () => {
+    renderExercise('ask');
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    fireEvent.click(screen.getByRole('link', { name: 'Write a private note' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'A sample question' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Return to exercise' }));
+    expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
+    expect(screen.getByText('A sample question')).not.toBeVisible();
+    fireEvent.click(screen.getByText('Read your private writing'));
+    expect(screen.getByText('A sample question')).toBeVisible();
+  });
+
+  it('runs the optional two-minute timer, pauses on Help, resumes and resets', () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      renderExercise('overthinking');
+      const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+      const tick = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+      click('Start timer');
+      tick(3000);
+      expect(screen.getByRole('timer')).toHaveTextContent('1:57');
+      click('Pause timer');
+      tick(3000);
+      expect(screen.getByRole('timer')).toHaveTextContent('1:57');
+      click('Resume timer');
+      click('Help');
+      tick(5000);
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(screen.getByRole('timer')).toHaveTextContent('1:57');
+      click('Resume timer');
+      tick(117000);
+      expect(screen.getByText(/Time is up/)).toBeInTheDocument();
+      click('Reset');
+      expect(screen.getByRole('timer')).toHaveTextContent('2:00');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('shows the stage exercise, note and evidence link', () => {
     renderExercise('stage');
     expect(screen.getByRole('heading', { name: 'Call it excitement' })).toBeInTheDocument();

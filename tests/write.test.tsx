@@ -96,6 +96,19 @@ describe('private writing', () => {
     if (beaconSpy) expect(beaconSpy).not.toHaveBeenCalled();
   });
 
+  it('reports blocked deletion instead of claiming that a saved note was cleared', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(STORAGE_KEYS.writing('stage'), 'Sample note');
+    renderWrite();
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'removeItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    await user.click(screen.getByRole('button', { name: 'Clear and start over' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, clear it' }));
+    expect(screen.getByText(copy.write.clearFailed)).toBeInTheDocument();
+    expect(screen.getByRole('textbox')).toHaveValue('Sample note');
+  });
+
   it('still lets the person write when storage is blocked', async () => {
     vi.spyOn(Object.getPrototypeOf(window.localStorage), 'setItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');

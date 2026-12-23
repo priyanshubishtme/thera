@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useVisitState } from '../app/visit';
 import { buttonClasses } from '../components/Button';
+import { BreathingTimer } from '../components/BreathingTimer';
 import { EvidenceLink } from '../components/EvidenceLink';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
@@ -39,13 +40,20 @@ export function ExerciseScreen() {
           </p>
         </div>
 
-        {reflection && (
+        {reflection ? (
           <details className="mt-4 rounded-card bg-white px-4 py-2">
             <summary className="cursor-pointer py-2 font-medium">{copy.exercise.showReflection}</summary>
             <p className="whitespace-pre-wrap break-words pb-2">{reflection}</p>
+            <Link to={`/path/${path.id}/write`} state={{ fromExercise: true }}
+              className="inline-flex min-h-11 items-center underline">{copy.exercise.edit}</Link>
           </details>
+        ) : (
+          <Link to={`/path/${path.id}/write`} state={{ fromExercise: true }}
+            className="mt-2 inline-flex min-h-11 items-center font-medium underline underline-offset-4">
+            {copy.exercise.write}
+          </Link>
         )}
-        <p role="status" className="mt-5 text-sm font-medium text-neutralink">
+        <p role="status" className="mt-3 text-sm font-medium text-neutralink">
           {copy.exercise.completed.replace('{n}', String(done.length)).replace('{total}', String(exercise.steps.length))}
         </p>
         <ol className="mt-2 flex flex-col gap-3">
@@ -105,6 +113,7 @@ export function ExerciseScreen() {
             ))}
           </ol>
           <p className="mt-3 text-sm font-medium text-accent">{BREATHING.caution}</p>
+          <BreathingTimer />
           <EvidenceLink evidenceIds={BREATHING.evidenceIds} className="mt-1" />
         </section>
 

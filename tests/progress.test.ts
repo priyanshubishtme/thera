@@ -58,6 +58,12 @@ describe('ladder ticks', () => {
 });
 
 describe('ratings', () => {
+  it('does not compare a new before rating with a previous after rating', () => {
+    saveRatingAfter('stage', 2);
+    saveRatingBefore('stage', 8);
+    expect(loadRating('stage')).toEqual({ before: 8 });
+  });
+
   it('saves before and after without overwriting each other', () => {
     saveRatingBefore('stage', 7);
     saveRatingAfter('stage', 6);

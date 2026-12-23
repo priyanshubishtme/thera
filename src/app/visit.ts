@@ -8,6 +8,7 @@ interface Visit {
   voice: NarrationVoice;
   followVoice: boolean;
   steps: string[];
+  breathingSeconds: number;
 }
 
 export type Visits = Map<string, Partial<Visit>>;

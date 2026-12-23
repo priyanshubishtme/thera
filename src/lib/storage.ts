@@ -63,12 +63,15 @@ export function writeKey(key: string, value: string): boolean {
   }
 }
 
-export function removeKey(key: string): void {
-  if (!isOwnKey(key)) return;
+export function removeKey(key: string): boolean {
+  if (!isOwnKey(key)) return false;
   try {
-    getStore()?.removeItem(key);
+    const store = getStore();
+    if (!store) return false;
+    store.removeItem(key);
+    return true;
   } catch {
-    /* storage blocked: nothing to remove */
+    return false;
   }
 }
 

@@ -29,8 +29,8 @@ export function saveWriting(pathId: PathId, text: string): boolean {
   return writeKey(STORAGE_KEYS.writing(pathId), text.slice(0, WRITING_MAX));
 }
 
-export function clearWriting(pathId: PathId): void {
-  removeKey(STORAGE_KEYS.writing(pathId));
+export function clearWriting(pathId: PathId): boolean {
+  return removeKey(STORAGE_KEYS.writing(pathId));
 }
 
 export function loadLadderTicks(pathId: PathId): string[] {
@@ -50,7 +50,7 @@ export function saveRating(pathId: PathId, rating: Rating): boolean {
 }
 
 export function saveRatingBefore(pathId: PathId, value: number): boolean {
-  return saveRating(pathId, { ...loadRating(pathId), before: value });
+  return saveRating(pathId, { before: value });
 }
 
 export function saveRatingAfter(pathId: PathId, value: number): boolean {

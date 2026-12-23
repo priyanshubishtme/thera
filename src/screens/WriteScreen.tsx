@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
@@ -9,10 +9,12 @@ import { getPath } from '../content/paths';
 import { WRITING_MAX, clearWriting, loadWriting, saveWriting } from '../lib/progress';
 import { isStorageAvailable } from '../lib/storage';
 
-type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+type SaveState = 'idle' | 'saving' | 'saved' | 'error' | 'clearFailed';
 
 export function WriteScreen() {
   const { id } = useParams();
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const path = getPath(id);
   const [text, setText] = useState(() => (path ? loadWriting(path.id) : ''));
   const [status, setStatus] = useState<SaveState>(() => (text ? 'saved' : 'idle'));
@@ -46,15 +48,16 @@ export function WriteScreen() {
   };
 
   const confirmClear = () => {
-    clearWriting(path.id);
-    setText('');
-    setStatus('idle');
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    const removed = clearWriting(path.id);
+    if (removed || !storageOk) setText('');
+    setStatus(removed ? 'idle' : 'clearFailed');
     setConfirmingClear(false);
     textareaRef.current?.focus();
   };
 
   const statusLabel =
-    status === 'saved'
+    status === 'clearFailed' ? copy.write.clearFailed : status === 'saved'
       ? copy.write.saved
       : status === 'saving'
         ? copy.write.saving
@@ -111,7 +114,7 @@ export function WriteScreen() {
 
           <div className="mt-2 flex items-center justify-between gap-3 text-sm">
             <p id="writing-privacy" className="font-medium text-saved">
-              {copy.write.privacy}
+              {storageOk && copy.write.privacy}
             </p>
             <p id="writing-counter" className="shrink-0 tabular-nums text-neutralink">
               {copy.write.counter
@@ -122,7 +125,7 @@ export function WriteScreen() {
 
           <p className="mt-2 min-h-[20px] text-sm" aria-live="polite">
             {statusLabel && (
-              <span className={status === 'error' ? 'font-medium text-coral' : 'font-medium text-saved'}>
+              <span className={status === 'error' || status === 'clearFailed' ? 'font-medium text-coral' : 'font-medium text-saved'}>
                 {statusLabel}
               </span>
             )}
@@ -166,6 +169,11 @@ export function WriteScreen() {
           </div>
         )}
 
+        {state?.fromExercise ? (
+          <Button className="mt-6 w-full" onClick={() => navigate(-1)}>
+            {copy.write.returnToExercise}
+          </Button>
+        ) : (
         <div className="mt-6 flex flex-col gap-3">
           <Link to={`/path/${path.id}/exercise`} className={buttonClasses('primary', 'w-full')}>
             {copy.write.done}
@@ -174,6 +182,7 @@ export function WriteScreen() {
             {copy.write.skip}
           </Link>
         </div>
+        )}
       </main>
     </>
   );
