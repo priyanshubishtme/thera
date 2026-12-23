@@ -8,7 +8,7 @@ import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { EXERCISES } from '../content/exercises';
 import { getPath } from '../content/paths';
-import { saveRatingBefore } from '../lib/progress';
+import { loadRating, saveRatingBefore } from '../lib/progress';
 import { shouldReduceMotion } from '../lib/settings';
 
 const NightScene = lazy(() =>
@@ -29,7 +29,7 @@ function NightStill() {
 export function PathIntroScreen() {
   const { id } = useParams();
   const path = getPath(id);
-  const [rating, setRating] = useState<number | null>(null);
+  const [rating, setRating] = useState<number | null>(() => path ? loadRating(path.id).before ?? null : null);
   const still = shouldReduceMotion();
 
   if (!path) return <InvalidPath />;
@@ -90,20 +90,23 @@ export function PathIntroScreen() {
       >
         <ol className="flex flex-col gap-2.5">
           {rows.map((row, index) => (
-            <li
-              key={row.key}
-              className="flex items-center gap-3 rounded-2xl border border-teal/10 bg-white p-4 shadow-sm"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream font-heading text-sm font-bold text-accent"
+            <li key={row.key}>
+              <Link
+                to={`/path/${path.id}/${row.key}`}
+                className="flex items-center gap-3 rounded-2xl border border-teal/10 bg-white p-4 shadow-sm hover:border-teal/40"
               >
-                {index + 1}
-              </span>
-              <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <span className="font-medium text-teal">{row.title}</span>
-                <span className="text-sm text-neutralink">{row.meta}</span>
-              </span>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream font-heading text-sm font-bold text-accent"
+                >
+                  {index + 1}
+                </span>
+                <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                  <span className="font-medium text-teal">{row.title}</span>
+                  <span className="text-sm text-neutralink">{row.meta}</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
             </li>
           ))}
         </ol>

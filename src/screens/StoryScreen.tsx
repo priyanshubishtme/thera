@@ -8,18 +8,13 @@ import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
 import { narrationPath, STORIES, type NarrationVoice } from '../content/stories';
-import { loadSettings, shouldReduceMotion } from '../lib/settings';
+import { loadSettings } from '../lib/settings';
 
 const SceneIllustration = lazy(() =>
   import('../visuals/SceneIllustration').then((module) => ({
     default: module.SceneIllustration,
   })),
 );
-const NightScene = lazy(() =>
-  import('../visuals/NightScene').then((module) => ({ default: module.NightScene })),
-);
-const GlowTrail = lazy(() => import('../visuals/GlowTrail'));
-
 function SceneStill() {
   return (
     <div
@@ -41,7 +36,7 @@ export function StoryScreen() {
   const [voice, setVoice] = useState<NarrationVoice>('male');
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const still = shouldReduceMotion();
+  const [replay, setReplay] = useState(0);
 
   const story = path ? STORIES[path.id] : null;
   const total = story ? story.scenes.length : 0;
@@ -78,6 +73,7 @@ export function StoryScreen() {
       audio.currentTime = Math.min(elapsed, audio.duration);
     }
     let cancelled = false;
+    if (Number.isFinite(audio.duration) && elapsed >= audio.duration) return;
     audio.play().catch(() => {
       if (!cancelled) setAudioFailed(true);
     });
@@ -85,7 +81,7 @@ export function StoryScreen() {
       cancelled = true;
       audio.pause();
     };
-  }, [playing, soundOn, audioPath]);
+  }, [playing, soundOn, audioPath, replay]);
 
 
   if (!path || !story || !scene) return <InvalidPath />;
@@ -111,20 +107,7 @@ export function StoryScreen() {
 
   return (
     <div className="on-dark relative isolate flex flex-1 flex-col overflow-hidden bg-night text-cream">
-      <VisualBoundary fallback={<SceneStill />}>
-        <Suspense fallback={<SceneStill />}>
-          <NightScene pathId={path.id} variant="story" still={still} className="opacity-40" />
-        </Suspense>
-      </VisualBoundary>
-      <div aria-hidden="true" className="absolute inset-0 bg-night/60" />
-      {!still && (
-        <VisualBoundary fallback={null}>
-          <Suspense fallback={null}>
-            <GlowTrail />
-          </Suspense>
-        </VisualBoundary>
-      )}
-
+      <SceneStill />
       <div className="relative z-10 flex flex-1 flex-col">
         <Header backTo={`/path/${path.id}`} tone="dark" />
 
@@ -134,12 +117,12 @@ export function StoryScreen() {
           className="mx-auto flex w-full max-w-column flex-1 flex-col px-4 pb-8 pt-2 focus:outline-none"
         >
           <ProgressDots current="story" tone="dark" />
-          <h1 className="sr-only">{copy.story.heading.replace('{path}', path.title)}</h1>
+          <h1 className="mt-3 font-heading text-xl font-bold">{copy.story.heading.replace('{path}', path.title)}</h1>
 
-          <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-card-lg border border-white/10 bg-night-mid shadow-card">
+          <div className="relative mt-4 h-[clamp(12rem,32dvh,20rem)] overflow-hidden rounded-card-lg border border-white/10 bg-night-mid shadow-card">
             <VisualBoundary fallback={<SceneStill />}>
               <Suspense fallback={<SceneStill />}>
-                <div key={scene.id} className="scene-fade absolute inset-0">
+                <div key={scene.id} className="absolute inset-0">
                   <SceneIllustration pathId={path.id} sceneIndex={index} />
                 </div>
               </Suspense>
@@ -153,7 +136,7 @@ export function StoryScreen() {
                 <p
                   key={scene.id}
                   aria-live="polite"
-                  className="scene-caption font-display text-2xl leading-snug text-cream sm:text-3xl"
+                  className="font-display text-2xl leading-snug text-cream sm:text-3xl"
                 >
                   {scene.caption}
                 </p>
@@ -185,7 +168,13 @@ export function StoryScreen() {
             onChange={(event) => {
               const time = Number(event.target.value);
               setElapsed(time);
-              if (audioRef.current) audioRef.current.currentTime = time;
+              const audio = audioRef.current;
+              if (audio && Number.isFinite(audio.duration)) {
+                audio.currentTime = Math.min(time, audio.duration);
+                if (playing && soundOn && audio.paused && time < audio.duration) {
+                  setReplay((value) => value + 1);
+                }
+              }
             }}
             aria-label={copy.story.seekLabel}
             className="mt-2 h-11 w-full cursor-pointer accent-peach"
@@ -210,6 +199,7 @@ export function StoryScreen() {
               value={voice}
               onChange={(event) => {
                 setVoice(event.target.value as NarrationVoice);
+                if (playing && soundOn) setElapsed(0);
                 setAudioFailed(false);
               }}
               className="min-h-11 rounded-xl bg-night-mid px-3 text-cream"
@@ -218,6 +208,19 @@ export function StoryScreen() {
               <option value="female">{copy.story.femaleVoice}</option>
             </select>
           </label>
+          <button
+            type="button"
+            className={buttonClasses('primary', 'mt-3 w-full')}
+            onClick={() => {
+              setElapsed(0);
+              setAudioFailed(false);
+              setSoundOn(true);
+              setPlaying(true);
+              setReplay((value) => value + 1);
+            }}
+          >
+            {copy.story.listen}
+          </button>
           {audioFailed && (
             <p role="status" className="mt-2 rounded-2xl bg-white/10 px-4 py-2 text-sm text-cream">
               {copy.story.audioFailed}

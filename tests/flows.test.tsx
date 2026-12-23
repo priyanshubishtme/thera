@@ -110,6 +110,17 @@ describe('every step can be skipped', () => {
 });
 
 describe('back buttons and story controls', () => {
+  it('returns to the overview after opening an exercise directly', async () => {
+    const user = userEvent.setup();
+    renderApp('/path/ask');
+    await user.click(screen.getByRole('link', { name: /One exercise/ }));
+    const step = screen.getAllByRole('checkbox')[0];
+    await user.click(step);
+    expect(step).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('link', { name: 'Start journey' })).toBeInTheDocument();
+  });
+
   it('goes back to the previous step', async () => {
     const user = userEvent.setup();
     renderApp('/path/stage/write');

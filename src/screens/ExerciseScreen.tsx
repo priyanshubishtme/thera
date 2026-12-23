@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { EvidenceLink } from '../components/EvidenceLink';
@@ -6,11 +7,14 @@ import { InvalidPath } from '../components/InvalidPath';
 import { ProgressDots } from '../components/ProgressDots';
 import { copy } from '../content/copy.en';
 import { BREATHING, EXERCISES } from '../content/exercises';
+import { loadWriting } from '../lib/progress';
 import { getPath } from '../content/paths';
 
 export function ExerciseScreen() {
   const { id } = useParams();
   const path = getPath(id);
+  const [done, setDone] = useState<string[]>([]);
+  const [reflection] = useState(() => path ? loadWriting(path.id) : '');
   if (!path) return <InvalidPath />;
 
   const exercise = EXERCISES[path.id];
@@ -34,19 +38,30 @@ export function ExerciseScreen() {
           </p>
         </div>
 
-        <ol className="mt-5 flex flex-col gap-3">
+        {reflection && (
+          <details className="mt-4 rounded-card bg-white px-4 py-2">
+            <summary className="cursor-pointer py-2 font-medium">{copy.exercise.showReflection}</summary>
+            <p className="whitespace-pre-wrap break-words pb-2">{reflection}</p>
+          </details>
+        )}
+        <p role="status" className="mt-5 text-sm font-medium text-neutralink">
+          {copy.exercise.completed.replace('{n}', String(done.length)).replace('{total}', String(exercise.steps.length))}
+        </p>
+        <ol className="mt-2 flex flex-col gap-3">
           {exercise.steps.map((step, index) => (
-            <li
-              key={step}
-              className="flex items-start gap-3 rounded-card border border-teal/10 bg-white p-5 shadow-soft"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream font-heading text-sm font-bold text-accent"
-              >
-                {index + 1}
-              </span>
-              <p className="pt-1 text-base leading-relaxed text-teal">{step}</p>
+            <li key={step}>
+              <label className="flex cursor-pointer items-start gap-3 rounded-card border border-teal/10 bg-white p-4 shadow-soft">
+                <input
+                  type="checkbox"
+                  checked={done.includes(step)}
+                  onChange={(event) => {
+                    const checked = event.target.checked;
+                    setDone((items) => checked ? [...items, step] : items.filter((item) => item !== step));
+                  }}
+                  className="mt-1 h-5 w-5 shrink-0 accent-teal"
+                />
+                <span><strong>{index + 1}. </strong><span>{step}</span></span>
+              </label>
             </li>
           ))}
         </ol>

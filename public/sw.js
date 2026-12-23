@@ -30,7 +30,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET') return;
+  // Let the browser handle partial media requests, including seeking.
+  if (request.method !== 'GET' || request.headers.has('range')) return;
 
   let url;
   try {

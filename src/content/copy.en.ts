@@ -88,6 +88,7 @@ export const copy = {
   },
   story: {
     heading: '{path} story',
+    listen: 'Listen from start of scene',
     play: 'Play story',
     pause: 'Pause story',
     previous: 'Previous scene',
@@ -141,6 +142,8 @@ export const copy = {
     skip: 'Skip to why it works',
   },
   exercise: {
+    showReflection: 'Read your private writing',
+    completed: '{n} of {total} exercise steps completed',
     crumb: 'One exercise',
     minutes: '{n} min',
     optionalCard: 'Optional second card',

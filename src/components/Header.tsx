@@ -18,12 +18,11 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
   const onDark = tone === 'dark';
 
   const goBack = () => {
-    if (backTo === 'history') {
-      if (location.key !== 'default') navigate(-1);
-      else navigate('/');
-      return;
-    }
-    if (backTo) navigate(backTo);
+    const index = window.history.state?.idx;
+    const canPop = typeof index === 'number' ? index > 0 :
+      location.key !== 'default' && !location.state?.directEntry;
+    if (canPop) navigate(-1);
+    else navigate(backTo === 'history' ? '/' : backTo ?? '/', { replace: true, state: { directEntry: true } });
   };
 
   return (
@@ -63,7 +62,7 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
 
       <div className="flex items-center gap-2">
         <HelpButton tone={tone} />
-        <Link
+        {location.pathname !== '/settings' && <Link
           to="/settings"
           aria-label={copy.nav.settings}
           className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-sm transition-colors ${
@@ -86,7 +85,7 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
             <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.64 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" />
           </svg>
           <span className="hidden sm:inline">{copy.nav.settings}</span>
-        </Link>
+        </Link>}
       </div>
     </header>
   );

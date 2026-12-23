@@ -10,7 +10,7 @@ All build phases are in the repo:
 2. Designed screens: home, intro, story player, private writing, practice ladder.
 3. Missing screens: exercises, why it works, done and ratings, settings, about, privacy, errors.
 4. Evidence and surveys: records E1-E8, searchable Sources page, SVG survey charts, build validation.
-5. Visual layer: dawn hero, night scenes, glow trail, lazy particle brain, editorial pages, transitions.
+5. Visual layer: dawn hero, night scenes, glow trail, lazy particle brain, editorial pages, illustrated stories.
 6. Hardening: accessibility tests, offline service worker, strict headers, flow tests.
 
 ## Commands
@@ -45,7 +45,7 @@ Every evidence record starts as `unchecked`. Only a person who has opened the st
 
 ```
 src/
-  app/          routes, layout, age gate, error boundary, page transitions
+  app/          routes, layout, age gate, error boundary, route focus and scrolling
   components/   Header, HelpSheet, Button, Chart, EditorialHeader, fallbacks
   content/      copy.en.ts (strings), paths, stories, exercises, ladders,
                 evidence, surveys
@@ -69,7 +69,9 @@ The site is static. Build with `npm run build:preview` (or `npm run build` after
 
 ### Story narration
 
-Each story has male and female narration choices. Sound is off by default; select a voice and turn sound on to hear it. Captions remain available and are shown if audio fails. All clips are bundled under `public/audio/{male,female}/` and played from the same origin, with no voice-service requests from visitors. Each file corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within its 22-second scene.
+On a path overview, choose any activity card or start the journey in order. Back returns to the screen you came from, including after a skip. Each exercise has a checklist for the current visit and can show your saved reflection on request.
+
+Each story has male and female narration choices. Use **Listen from start of scene** to hear the current caption immediately or replay it. The story uses still illustrations so you can follow the narration at your own pace. Sound is off by default; select a voice and turn sound on to hear it. Captions remain available and are shown if audio fails. All clips are bundled under `public/audio/{male,female}/` and played from the same origin, with no voice-service requests from visitors. Each file corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within its 22-second scene.
 
 The voices were generated locally using an authorized voice sample, with altered pitch and speech delivery. The original recording and generation tools are not included in the repository. Voice transformation does not guarantee anonymity. Before publishing replacement narration, review every clip for accuracy, clarity and pacing, and check playback and fallback on target devices.
 
