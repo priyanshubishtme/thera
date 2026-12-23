@@ -134,6 +134,22 @@ export const copy = {
     watched: 'Next: Private writing',
     jump: 'Choose any line to go to that scene.',
     repeat: 'Replay this line',
+    ending: 'One small step',
+    tryIt: 'Try the exercise',
+    endings: {
+      stage: {
+        moment: 'You glance down at your notes. One line comes back. You look up and say it.',
+        example: '“I want to start with something I noticed yesterday.”',
+      },
+      ask: {
+        moment: 'As the room empties, you write the question in the margin. Now you have words you can use.',
+        example: '“Could you walk me through that last example again?”',
+      },
+      overthinking: {
+        moment: 'You jot down the part you keep replaying, close the notebook and turn off the lamp.',
+        example: '“I’m wondering how that came across. I can come back to it tomorrow.”',
+      },
+    },
     skip: 'Skip story, go to exercise',
     transcript: 'Read the transcript',
     transcriptScene: 'Scene {n}',
@@ -171,6 +187,9 @@ export const copy = {
     lead: 'Start wherever feels manageable.',
     tick: 'I did this',
     ticked: 'Ticked',
+    choose: 'Choose for later',
+    selected: 'My next step',
+    plan: 'Choose one step to take with you to Done, or tick one you’ve already tried.',
     note: 'No score, no streak. Tick a step only if you did it. Unticked steps are not a failure.',
     next: 'Next: Why it works',
     skip: 'Skip to why it works',
@@ -207,7 +226,7 @@ export const copy = {
     byPath: {
       stage: {
         practised:
-          'You practised noticing your body, naming excitement and saying your first sentence. You also chose one ladder step that feels small enough to try today.',
+          'The exercise invites you to notice what your body is doing, call the feeling excitement and say your first sentence.',
         found:
           'In one lab task, people who said "I am excited" before a short speech felt more excited and rated their own performance higher (E2). A 2025 replication matched the self-reported feelings, not how observers rated the performance.',
         limits:
@@ -216,7 +235,7 @@ export const copy = {
       },
       ask: {
         practised:
-          'You wrote your question and said it aloud while letting the worry stay. You chose one ladder step for asking.',
+          'The exercise invites you to put a question into words and say it aloud, even if the worry is still there.',
         found:
           'In a review of 53 trials of self-guided ACT programmes, there was a small effect on anxiety compared with waiting lists (g = 0.30) (E1). Many of those trials included some human support.',
         limits:
@@ -225,7 +244,7 @@ export const copy = {
       },
       overthinking: {
         practised:
-          'You chose a later time for your worry and practised saying "Later" to the thought. You can also unhook the thought by repeating one word. You chose one ladder step.',
+          'The exercise invites you to choose a time to return to a worry and practise saying “Later” when the thought returns.',
         found:
           'A review of 7 trials found a small effect of a worry window on how long people worried (d ≈ 0.31–0.36) and how often (d = 0.19) (E5). Lab studies found that repeating a word from a thought can make it feel less believable and less upsetting (E6).',
         limits:

@@ -30,6 +30,22 @@ describe('full journey for each path', () => {
   for (const pathId of PATH_IDS) {
     const path = PATHS.find((item) => item.id === pathId)!;
 
+    it(`connects the ${pathId} ending to an exercise and an optional plan`, async () => {
+      const user = userEvent.setup();
+      renderApp(`/path/${pathId}/story`);
+      await user.click(screen.getByRole('button', { name: /Scene 6 / }));
+      expect(screen.getByText('Scene 6 of 6')).toBeInTheDocument();
+      expect(screen.getByText(copy.story.endings[pathId].moment)).toBeInTheDocument();
+      expect(screen.getByText(copy.write.prompts[pathId])).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: 'Try the exercise' }));
+      expect(screen.getByRole('heading', { name: EXERCISES[pathId].title })).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: 'Practice' }));
+      await user.click(screen.getAllByRole('button', { name: /Choose for later/ })[1]);
+      expect(screen.getAllByRole('checkbox')[1]).not.toBeChecked();
+      await user.click(screen.getByRole('link', { name: 'Done' }));
+      expect(screen.getByRole('heading', { name: LADDERS[pathId].steps[1].title })).toBeInTheDocument();
+    });
+
     it(`completes the ${pathId} path from home to Done`, async () => {
       const user = userEvent.setup();
       renderApp('/');

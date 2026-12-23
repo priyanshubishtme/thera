@@ -8,6 +8,7 @@ import { InvalidPath } from '../components/InvalidPath';
 import { RatingScale } from '../components/RatingScale';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
+import { LADDERS } from '../content/ladders';
 import { loadRating, saveRatingAfter } from '../lib/progress';
 import { removeAllMtData } from '../lib/storage';
 import type { Rating } from '../lib/progress';
@@ -23,6 +24,7 @@ export function DoneScreen() {
   if (!path) return <InvalidPath />;
 
   const before = rating.before;
+  const plan = LADDERS[path.id].steps.find((step) => step.id === visits.get(path.id)?.plannedStep);
   const after = rating.after;
   const beforeText = before === undefined ? copy.done.notRated : String(before);
   const afterText = after === undefined ? copy.done.notRated : String(after);
@@ -61,6 +63,13 @@ export function DoneScreen() {
           lead={copy.done.body}
         />
 
+        {plan && (
+          <section className="mt-5 rounded-card bg-teal p-6 text-white" aria-labelledby="next-step">
+            <p className="text-sm font-bold text-peach">{copy.practice.selected}</p>
+            <h2 id="next-step" className="mt-1 text-2xl font-bold">{plan.title}</h2>
+            <p className="mt-2 leading-relaxed">{plan.detail}</p>
+          </section>
+        )}
         <section className="mt-6" aria-labelledby="after-heading">
           <h2 id="after-heading" className="mb-3 text-lg font-bold text-teal">
             {copy.done.afterHeading}

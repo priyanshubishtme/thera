@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useVisitState } from '../app/visit';
 import { Link, useParams } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { EvidenceLink } from '../components/EvidenceLink';
@@ -12,6 +13,7 @@ import { loadLadderTicks, saveLadderTicks } from '../lib/progress';
 export function PracticeScreen() {
   const { id } = useParams();
   const path = getPath(id);
+  const [planned, setPlanned] = useVisitState('plannedStep', '');
   const [ticks, setTicks] = useState<string[]>(() =>
     path ? loadLadderTicks(path.id) : [],
   );
@@ -25,6 +27,7 @@ export function PracticeScreen() {
       ? Array.from(new Set([...ticks, stepId]))
       : ticks.filter((item) => item !== stepId);
     setTicks(next);
+    if (checked && planned === stepId) setPlanned('');
     saveLadderTicks(path.id, next);
   };
 
@@ -43,6 +46,7 @@ export function PracticeScreen() {
           {copy.practice.heading}
         </h1>
         <p className="mt-2 text-base leading-relaxed text-neutralink">{copy.practice.lead}</p>
+        <p className="mt-1 text-sm leading-relaxed">{copy.practice.plan}</p>
 
         <ol className="mt-5 flex flex-col gap-3">
           {ladder.steps.map((step) => {
@@ -52,7 +56,7 @@ export function PracticeScreen() {
               <li
                 key={step.id}
                 className={`rounded-card border bg-white p-5 shadow-soft transition-colors ${
-                  checked ? 'border-saved/50' : 'border-teal/10'
+                  planned === step.id ? 'border-teal ring-1 ring-teal' : checked ? 'border-saved/50' : 'border-teal/10'
                 }`}
               >
                 <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">
@@ -62,7 +66,7 @@ export function PracticeScreen() {
                   {step.title}
                 </h2>
                 <p className="mt-1.5 text-sm leading-relaxed text-neutralink">{step.detail}</p>
-                <div className="mt-3 flex items-center justify-between gap-3 border-t border-teal/10 pt-2">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-teal/10 pt-2">
                   <label
                     htmlFor={checkboxId}
                     className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-full text-sm font-medium text-teal"
@@ -77,6 +81,14 @@ export function PracticeScreen() {
                     />
                     {copy.practice.tick}
                   </label>
+                  {!checked && (
+                    <button type="button" aria-pressed={planned === step.id}
+                      aria-label={`${copy.practice.choose} · ${step.title}`}
+                      className="min-h-11 rounded-full bg-cream px-4 text-sm font-bold aria-pressed:bg-teal aria-pressed:text-white"
+                      onClick={() => setPlanned(planned === step.id ? '' : step.id)}>
+                      {planned === step.id ? copy.practice.selected : copy.practice.choose}
+                    </button>
+                  )}
                   {checked && (
                     <span className="text-sm font-medium text-saved">{copy.practice.ticked}</span>
                   )}

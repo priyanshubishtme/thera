@@ -11,6 +11,7 @@ interface Visit {
   followVoice: boolean;
   steps: string[];
   breathingSeconds: number;
+  plannedStep: string;
   last: Activity;
 }
 

@@ -6,13 +6,15 @@ Thera is a self-help website for adults 18+ who go blank on stage, hesitate to a
 
 This is a preview pending evidence and professional review. Choose **Stage Freeze**, **Hesitant to Ask** or **Overthinking** on the home page. Each path supports a full journey or direct entry into any activity.
 
-1. Listen to or read a six-scene story. A transcript is available below the player.
+1. Listen to or read a six-scene story. Choose a line in the transcript to jump to it. The ending offers a written example and a reflection prompt. The example is separate from the narrated captions.
 2. Optionally write a private reflection. Someone else using the same browser can see saved writing.
 3. Try one exercise. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. The optional two-minute breathing timer has pause, resume and reset controls.
-4. Pick a practice ladder step. Ticks are saved on this device when browser storage is available.
+4. Pick a practice ladder step. **Choose for later** carries one intention through to Done in this tab. **I did this** records a completed step on this device when browser storage is available. Completing a planned step clears that intention.
 5. Read the explanation and its limits, then continue to **Done**. Ratings are optional. Selecting a new starting rating clears the previous ending rating for that path.
 
-**Home** leaves a path directly. **Back** follows the route you took, including skips and visits to Settings or Sources. On a direct link with no previous page in Thera, Back uses the preceding step or home. **Help** is available throughout.
+The step bar links directly to Story, Write, Exercise, Practice, Why and Done. The highlighted item is your location, not a score. **Overview** shows all five activities, the optional starting rating and the most recently visited activity. **Start journey** restarts temporary progress. **Resume** continues it.
+
+**Home** shows the most recently visited unfinished path above the three journey cards. **Back** follows the route you took, including skips and visits to Settings or Sources. On a direct link with no previous page in Thera, Back uses the preceding step or home. **Help** is available throughout.
 
 ## Commands
 
@@ -37,7 +39,7 @@ Every evidence record starts as `unchecked`. Only a person who has opened the st
 
 - No accounts, backend, database, analytics or third-party requests. All writing stays on the device.
 - Private writing, practice ladder ticks, ratings, settings and age confirmation use `localStorage` keys starting with `mt:v1:`. Only `src/lib/storage.ts` touches `localStorage`, and every call is guarded.
-- The last 50 activity visits can retain scene position, voice, timing, exercise ticks and timer position in tab memory. Back restores these with playback and timers paused. Reloading, opening a fresh activity or deleting data resets this temporary progress. The visit cache contains no private notes.
+- Each journey keeps its last activity, scene, voice, timing, exercise ticks, timer position and optional plan in tab memory. Switching activities preserves this state with playback and timers paused. Reloading or deleting data clears all temporary progress. The visit cache contains no private notes.
 - A Help button is on every screen, including the age gate and error fallback. It shows Tele-MANAS numbers `14416` and `1-800-891-4416` as `tel:` links and text, plus 112 for immediate danger.
 - Under-18 choice saves nothing and shows the help numbers.
 - "Delete all my data" removes every `mt:v1:` key after in-page confirmation.
@@ -72,6 +74,8 @@ The site is static. Build with `npm run build:preview` (or `npm run build` after
 ### Story narration
 
 Sound starts off unless enabled in Settings. Choose a male or female voice and press **Listen from start of scene** to hear or repeat the current line. **Play story** respects the sound toggle. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
+
+Illustrations use local SVG layers. Motion follows playback. Thera's reduced motion setting, system preference and data saver keep the scenes still. The caption area sits below the illustration to keep the words readable.
 
 - **22 seconds** is the default. After the spoken line there is quiet time to reflect. Use **Next scene** to move ahead early.
 - **Follow voice** advances when each spoken line finishes. Muted playback and audio failures use the 22-second caption timer. Failed audio always restores captions.

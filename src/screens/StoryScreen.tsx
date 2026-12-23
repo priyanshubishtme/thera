@@ -101,6 +101,8 @@ export function StoryScreen() {
   const hasAudio = Boolean(audioPath);
   const isLast = index === total - 1;
   const finished = isLast && elapsed >= scene.seconds;
+  const closing = isLast && (finished || lineEnded || !playing);
+  const ending = copy.story.endings[path.id];
   const displaySeconds = followVoice && soundOn && !audioFailed && clip && clip.src === audioPath
     ? Math.min(scene.seconds, clip.seconds)
     : scene.seconds;
@@ -346,12 +348,22 @@ export function StoryScreen() {
                   ))}
                 </ol>
               </section>
-              <div className="order-1 flex flex-col items-center lg:order-2">
+              <div className={`order-1 flex flex-col items-center ${closing ? 'rounded-3xl bg-white/10 p-5' : 'lg:order-2'}`}>
+                {closing && (
+                  <section className="mb-5 w-full" aria-labelledby="story-ending">
+                    <h2 id="story-ending" className="text-lg font-bold text-peach">{copy.story.ending}</h2>
+                    <p className="mt-2 leading-relaxed">{ending.moment}</p>
+                    <blockquote className="mt-3 border-l-2 border-peach pl-4 font-display text-2xl italic">
+                      {ending.example}
+                    </blockquote>
+                    <p className="mt-4 font-bold">{copy.write.prompts[path.id]}</p>
+                  </section>
+                )}
                 <Link to={`/path/${path.id}/write`} className={buttonClasses('secondary', 'w-full')}>
                   {copy.story.watched} <span aria-hidden="true">→</span>
                 </Link>
                 <Link to={`/path/${path.id}/exercise`} className="inline-flex min-h-12 items-center text-sm font-bold underline underline-offset-4">
-                  {copy.story.skip}
+                  {closing ? copy.story.tryIt : copy.story.skip}
                 </Link>
               </div>
             </div>
