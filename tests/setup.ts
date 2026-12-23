@@ -48,6 +48,14 @@ if (typeof window !== 'undefined' && !window.localStorage) {
   });
 }
 
+if (typeof HTMLCanvasElement !== 'undefined') {
+  // jsdom logs "not implemented" for canvas; WebGL detection should just return false.
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    value: () => null,
+    configurable: true,
+  });
+}
+
 if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   window.matchMedia = ((query: string) => ({
     matches: false,
