@@ -6,6 +6,7 @@ import { HelpNumbers } from '../components/HelpNumbers';
 import { Logo } from '../components/Logo';
 import { copy } from '../content/copy.en';
 import { hasAgeConfirmed, isStorageAvailable, setAgeConfirmed } from '../lib/storage';
+import { DawnHero } from '../visuals/DawnHero';
 
 type GateState = 'ask' | 'under' | 'ok';
 
@@ -42,15 +43,17 @@ export function AgeGate({ children }: { children: ReactNode }) {
       <main
         id="main"
         tabIndex={-1}
-        className="flex flex-1 items-center justify-center px-4 py-8 focus:outline-none"
+        className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-8 focus:outline-none"
       >
-        <div className="w-full max-w-column rounded-card-lg bg-white p-6 shadow-card sm:p-8">
+        <DawnHero still />
+        <div className="relative mx-auto w-full max-w-6xl sm:px-6">
+        <div className="w-full max-w-column rounded-card-lg bg-white/95 p-6 shadow-card sm:p-8">
           {state === 'ask' ? (
             <>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
                 {copy.app.name}
               </p>
-              <h1 className="mt-2 text-3xl font-extrabold leading-tight">{copy.ageGate.title}</h1>
+              <h1 className="mt-2 font-display text-5xl leading-tight">{copy.ageGate.title}</h1>
               <p className="mt-3 text-base leading-relaxed text-neutralink">
                 {copy.ageGate.intro}
               </p>
@@ -107,6 +110,7 @@ export function AgeGate({ children }: { children: ReactNode }) {
               </button>
             </>
           )}
+        </div>
         </div>
       </main>
     </div>

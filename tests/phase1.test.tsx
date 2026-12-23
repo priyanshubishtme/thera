@@ -38,7 +38,7 @@ describe('age gate', () => {
     await user.click(screen.getByRole('button', { name: 'I am 18 or older' }));
     expect(window.localStorage.getItem('mt:v1:age-ok')).toBe('true');
     expect(
-      screen.getByRole('heading', { name: "You're not alone in going blank" }),
+      screen.getByRole('heading', { name: "A little space to breathe." }),
     ).toBeInTheDocument();
   });
 
@@ -152,7 +152,7 @@ describe('robustness', () => {
     expect(screen.getByText(/This browser can't save/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'I am 18 or older' }));
     expect(
-      screen.getByRole('heading', { name: "You're not alone in going blank" }),
+      screen.getByRole('heading', { name: "A little space to breathe." }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Help' }));
