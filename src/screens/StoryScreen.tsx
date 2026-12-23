@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useVisitState } from '../app/visit';
 import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
@@ -28,12 +29,12 @@ function SceneStill() {
 export function StoryScreen() {
   const { id } = useParams();
   const path = getPath(id);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useVisitState('scene', 0);
   const [playing, setPlaying] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
+  const [elapsed, setElapsed] = useVisitState('elapsed', 0);
   const [settings] = useState(() => loadSettings());
   const [soundOn, setSoundOn] = useState(settings.sound);
-  const [voice, setVoice] = useState<NarrationVoice>('male');
+  const [voice, setVoice] = useVisitState('voice', 'male');
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [replay, setReplay] = useState(0);

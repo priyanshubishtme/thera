@@ -61,6 +61,11 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
       )}
 
       <div className="flex items-center gap-2">
+        {backTo && (
+          <Link to="/" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-sm font-bold underline-offset-4 hover:underline">
+            {copy.nav.home}
+          </Link>
+        )}
         <HelpButton tone={tone} />
         {location.pathname !== '/settings' && <Link
           to="/settings"

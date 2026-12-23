@@ -68,14 +68,15 @@ export function HomeScreen() {
             <p className="mt-5 max-w-xl text-base leading-relaxed text-teal-deep/90 sm:text-lg">
               {copy.home.sub}
             </p>
-            <a href="#paths" className={buttonClasses('primary', 'mt-7')}>
+            <Link to="#paths" replace className={buttonClasses('primary', 'mt-7')}>
               {copy.home.choosePath}
-            </a>
+            </Link>
           </div>
         </section>
 
         <section
           id="paths"
+          tabIndex={-1}
           aria-labelledby="paths-title"
           className="mx-auto w-full max-w-5xl scroll-mt-4 px-4 pb-12 pt-10"
         >

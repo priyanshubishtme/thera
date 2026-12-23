@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useVisits } from '../app/visit';
 import { Link, useParams } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
 import { EditorialHeader } from '../components/EditorialHeader';
@@ -12,6 +13,7 @@ import { removeAllMtData } from '../lib/storage';
 import type { Rating } from '../lib/progress';
 
 export function DoneScreen() {
+  const visits = useVisits();
   const { id } = useParams();
   const path = getPath(id);
   const [rating, setRating] = useState<Rating>(() => (path ? loadRating(path.id) : {}));
@@ -34,6 +36,7 @@ export function DoneScreen() {
   };
 
   const confirmDelete = () => {
+    visits.clear();
     const ok = removeAllMtData();
     setConfirmingDelete(false);
     if (ok) {

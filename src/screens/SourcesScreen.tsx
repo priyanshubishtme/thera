@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useMemo, useState } from 'react';
 import { Button, buttonClasses } from '../components/Button';
 import { EditorialHeader } from '../components/EditorialHeader';
 import { Header } from '../components/Header';
@@ -31,21 +30,9 @@ function pathTitles(ids: PathId[]): string {
 }
 
 export function SourcesScreen() {
-  const location = useLocation();
   const [query, setQuery] = useState('');
   const [pathFilter, setPathFilter] = useState<PathFilter>('all');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-
-  useEffect(() => {
-    const id = decodeURIComponent(location.hash.replace(/^#/, ''));
-    if (!id) return;
-    const element = document.getElementById(id);
-    if (!element) return;
-    if (typeof element.scrollIntoView === 'function') {
-      element.scrollIntoView({ block: 'start' });
-    }
-    element.focus({ preventScroll: true });
-  }, [location.hash]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -72,7 +59,9 @@ export function SourcesScreen() {
 
   return (
     <>
-      <Header backTo="history" />
+      <div className="sticky top-0 z-20 bg-cream shadow-sm">
+        <Header backTo="history" />
+      </div>
       <main
         id="main"
         tabIndex={-1}
@@ -167,7 +156,7 @@ export function SourcesScreen() {
                   id={record.id}
                   tabIndex={-1}
                   aria-labelledby={`${record.id}-title`}
-                  className="study-card scroll-mt-4 rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:p-6"
+                  className="study-card scroll-mt-24 rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:p-6"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -251,9 +240,12 @@ export function SourcesScreen() {
         )}
 
         <p className="mt-8">
-          <a href="#main" className={buttonClasses('ghost', 'text-sm')}>
+          <button type="button" className={buttonClasses('ghost', 'text-sm')} onClick={() => {
+            document.documentElement.scrollTop = 0;
+            document.getElementById('main')?.focus({ preventScroll: true });
+          }}>
             {copy.sourcesPage.backToTop}
-          </a>
+          </button>
         </p>
       </main>
     </>

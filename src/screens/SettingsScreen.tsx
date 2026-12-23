@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useVisits } from '../app/visit';
 import { Button } from '../components/Button';
 import { Header } from '../components/Header';
 import { copy } from '../content/copy.en';
@@ -17,6 +18,7 @@ const OPTIONS: Array<{ key: keyof Settings; title: string; body: string }> = [
 ];
 
 export function SettingsScreen() {
+  const visits = useVisits();
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [storageOk] = useState<boolean>(() => isStorageAvailable());
   const [confirming, setConfirming] = useState(false);
@@ -30,6 +32,7 @@ export function SettingsScreen() {
   };
 
   const confirmDelete = () => {
+    visits.clear();
     const ok = removeAllMtData();
     setConfirming(false);
     if (ok) {

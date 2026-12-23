@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useVisitState } from '../app/visit';
 import { buttonClasses } from '../components/Button';
 import { EvidenceLink } from '../components/EvidenceLink';
 import { Header } from '../components/Header';
@@ -13,7 +14,7 @@ import { getPath } from '../content/paths';
 export function ExerciseScreen() {
   const { id } = useParams();
   const path = getPath(id);
-  const [done, setDone] = useState<string[]>([]);
+  const [done, setDone] = useVisitState('steps', []);
   const [reflection] = useState(() => path ? loadWriting(path.id) : '');
   if (!path) return <InvalidPath />;
 

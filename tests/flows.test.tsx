@@ -110,6 +110,56 @@ describe('every step can be skipped', () => {
 });
 
 describe('back buttons and story controls', () => {
+  it('returns to the path chooser and offers a way home from a deep link', async () => {
+    const user = userEvent.setup();
+    renderApp('/');
+    await user.click(screen.getByRole('link', { name: 'Choose a path' }));
+    expect(document.getElementById('paths')).toHaveFocus();
+    await user.click(screen.getByRole('link', { name: new RegExp(PATHS[0].title) }));
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(document.getElementById('paths')).toHaveFocus();
+    await user.click(screen.getByRole('link', { name: new RegExp(PATHS[0].title) }));
+    await user.click(screen.getByRole('link', { name: /One exercise/ }));
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+    expect(screen.getByRole('heading', { name: copy.home.headline })).toBeInTheDocument();
+  });
+
+  it('keeps checked steps across a source visit and clears them on deletion', async () => {
+    const user = userEvent.setup();
+    renderApp('/path/ask/exercise');
+    const step = () => screen.getAllByRole('checkbox')[0];
+    await user.click(step());
+    await user.click(screen.getAllByRole('link', { name: copy.common.whatBasedOn })[0]);
+    expect(document.activeElement?.tagName).toBe('ARTICLE');
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(step()).toBeChecked();
+    await user.click(screen.getAllByRole('link', { name: 'Settings' })[0]);
+    await user.click(screen.getByRole('button', { name: 'Delete all my data' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, delete everything' }));
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(step()).not.toBeChecked();
+  });
+
+  it('restores a paused scene on Back but starts fresh on a new visit', async () => {
+    const user = userEvent.setup();
+    renderApp('/path/stage');
+    await user.click(screen.getByRole('link', { name: 'Start journey' }));
+    await user.click(screen.getByRole('button', { name: 'Next scene' }));
+    await user.selectOptions(screen.getByLabelText('Narration voice'), 'female');
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '9' } });
+    await user.click(screen.getByRole('button', { name: 'Play story' }));
+    await user.click(screen.getByRole('link', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('button', { name: 'Play story' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Narration voice')).toHaveValue('female');
+    expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
+    expect(screen.getByRole('slider')).toHaveValue('9');
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await user.click(screen.getByRole('link', { name: 'Start journey' }));
+    expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
+    expect(screen.getByRole('slider')).toHaveValue('0');
+  });
+
   it('returns to the overview after opening an exercise directly', async () => {
     const user = userEvent.setup();
     renderApp('/path/ask');
