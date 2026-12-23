@@ -137,6 +137,16 @@ export const copy = {
     next: 'Next: Why it works',
     skip: 'Skip to why it works',
   },
+  exercise: {
+    crumb: 'One exercise',
+    minutes: '{n} min',
+    optionalCard: 'Optional second card',
+    optional: 'Optional',
+    breathingTitle: 'Slow breathing',
+    breathingMinutes: '2 min',
+    next: 'Next: Practice ladder',
+    skip: 'Skip to practice',
+  },
   paths: {
     invalidTitle: "We couldn't find that path",
     invalidBody: 'Choose one of the three paths from the home screen.',
