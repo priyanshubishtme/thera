@@ -64,17 +64,32 @@ export function StoryScreen() {
   }, [elapsed, scene, index, story]);
 
   useEffect(() => {
-    if (!story || !scene?.audio || !soundOn) return;
     const audio = audioRef.current;
     if (!audio) return;
-    audio.play().catch(() => setAudioFailed(true));
-  }, [soundOn, index, scene, story]);
+    if (!playing || !soundOn) {
+      audio.pause();
+      return;
+    }
+    // Align narration when sound is enabled or the story is resumed mid-scene.
+    if (Number.isFinite(audio.duration)) {
+      audio.currentTime = Math.min(elapsed, audio.duration);
+    }
+    let cancelled = false;
+    audio.play().catch(() => {
+      if (!cancelled) setAudioFailed(true);
+    });
+    return () => {
+      cancelled = true;
+      audio.pause();
+    };
+  }, [playing, soundOn, scene?.audio]);
+
 
   if (!path || !story || !scene) return <InvalidPath />;
 
   const hasAudio = story.scenes.some((item) => Boolean(item.audio));
   const isLast = index === total - 1;
-  const showCaptions = settings.captions || !hasAudio;
+  const showCaptions = settings.captions || !hasAudio || !soundOn || audioFailed;
 
   const goToScene = (nextIndex: number) => {
     setIndex(Math.max(0, Math.min(total - 1, nextIndex)));
@@ -163,7 +178,11 @@ export function StoryScreen() {
             max={scene.seconds}
             step={1}
             value={Math.min(elapsed, scene.seconds)}
-            onChange={(event) => setElapsed(Number(event.target.value))}
+            onChange={(event) => {
+              const time = Number(event.target.value);
+              setElapsed(time);
+              if (audioRef.current) audioRef.current.currentTime = time;
+            }}
             aria-label={copy.story.seekLabel}
             className="mt-2 h-11 w-full cursor-pointer accent-peach"
           />
@@ -172,10 +191,8 @@ export function StoryScreen() {
             <audio
               ref={audioRef}
               src={scene.audio}
+              preload="none"
               onError={() => setAudioFailed(true)}
-              onEnded={() => {
-                if (isLast) setPlaying(false);
-              }}
               className="hidden"
             />
           )}

@@ -152,8 +152,7 @@ describe('back buttons and story controls', () => {
 
       expect(screen.getByText('Read the transcript')).toBeInTheDocument();
       expect(screen.getAllByText(/Scene 6/).length).toBeGreaterThan(0);
-      // No sound button when there is no audio file.
-      expect(screen.queryByRole('button', { name: /sound/i })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /turn sound on/i })).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

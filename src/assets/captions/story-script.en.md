@@ -1,10 +1,10 @@
 # Story narration script (English)
 
-Record each scene as a separate audio file. Keep a calm, slow pace.
-Each scene is about 20–25 seconds (the player timer is 22 seconds).
+Computer-generated narration is included for each scene. Before launch, listen to every clip and replace unsuitable clips with human recordings. Keep a calm, slow pace.
+The player displays each scene for 22 seconds; narration should fit within that time.
 
 Put the files in `public/audio/` using the file names below.
-Then add the path to each scene in `src/content/stories.ts`, for example:
+The paths are already registered in `src/content/stories.ts`, for example:
 
 ```ts
 { id: 'stage-1', illustration: 'stage-1', caption: '...', seconds: 22, audio: '/audio/stage-1.mp3' }
