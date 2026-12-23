@@ -147,8 +147,3 @@ export function getEvidence(id: string): Evidence | undefined {
   return EVIDENCE.find((record) => record.id === id);
 }
 
-export function statusLabel(status: EvidenceStatus): string {
-  if (status === 'checked') return 'Checked';
-  if (status === 'no-study') return 'No study';
-  return 'Not yet checked';
-}
