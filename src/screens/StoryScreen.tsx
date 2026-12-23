@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useVisitState } from '../app/visit';
 import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
+import { useHelp } from '../components/HelpSheet';
 import { InvalidPath } from '../components/InvalidPath';
 import { ProgressDots } from '../components/ProgressDots';
 import { VisualBoundary } from '../components/VisualBoundary';
@@ -10,6 +11,7 @@ import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
 import { narrationPath, STORIES, type NarrationVoice } from '../content/stories';
 import { loadSettings } from '../lib/settings';
+import { useDocumentHidden } from '../lib/useDocumentHidden';
 
 const SceneIllustration = lazy(() =>
   import('../visuals/SceneIllustration').then((module) => ({
@@ -35,9 +37,13 @@ export function StoryScreen() {
   const [settings] = useState(() => loadSettings());
   const [soundOn, setSoundOn] = useState(settings.sound);
   const [voice, setVoice] = useVisitState('voice', 'male');
+  const [followVoice, setFollowVoice] = useVisitState('followVoice', false);
+  const [lineEnded, setLineEnded] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [replay, setReplay] = useState(0);
+  const { isHelpOpen } = useHelp();
+  const hidden = useDocumentHidden();
 
   const story = path ? STORIES[path.id] : null;
   const total = story ? story.scenes.length : 0;
@@ -45,39 +51,46 @@ export function StoryScreen() {
   const audioPath = scene ? narrationPath(scene, voice) : undefined;
 
   useEffect(() => {
+    if (hidden || isHelpOpen) setPlaying(false);
+  }, [hidden, isHelpOpen]);
+
+  useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => setElapsed((value) => value + 1), 1000);
     return () => window.clearInterval(timer);
-  }, [playing]);
+  }, [playing, index, replay, voice]);
 
   useEffect(() => {
     if (!story || !scene) return;
-    if (elapsed < scene.seconds) return;
+    const advance = followVoice && soundOn && playing && lineEnded && !audioFailed;
+    if (elapsed < scene.seconds && !advance) return;
+    setLineEnded(false);
     if (index < story.scenes.length - 1) {
       setIndex(index + 1);
       setElapsed(0);
       setAudioFailed(false);
     } else {
+      setElapsed(scene.seconds);
       setPlaying(false);
     }
-  }, [elapsed, scene, index, story]);
+  }, [elapsed, scene, index, story, followVoice, soundOn, playing, lineEnded, audioFailed]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
-    if (!playing || !soundOn) {
-      audio.pause();
-      return;
-    }
-    // Align narration when sound is enabled or the story is resumed mid-scene.
+    if (!audio || !playing || !soundOn) return;
+    // Retain sub-second position on resume. Explicit replays and seeks reset it.
     if (Number.isFinite(audio.duration)) {
-      audio.currentTime = Math.min(elapsed, audio.duration);
+      if (elapsed >= audio.duration || audio.ended) {
+        setLineEnded(true);
+        return;
+      }
+      if (Math.abs(audio.currentTime - elapsed) >= 1) audio.currentTime = elapsed;
     }
     let cancelled = false;
-    if (Number.isFinite(audio.duration) && elapsed >= audio.duration) return;
-    audio.play().catch(() => {
-      if (!cancelled) setAudioFailed(true);
-    });
+    audio.play().then(
+      () => { if (!cancelled) setAudioFailed(false); },
+      () => { if (!cancelled) setAudioFailed(true); },
+    );
     return () => {
       cancelled = true;
       audio.pause();
@@ -89,20 +102,27 @@ export function StoryScreen() {
 
   const hasAudio = Boolean(audioPath);
   const isLast = index === total - 1;
+  const finished = isLast && elapsed >= scene.seconds;
   const showCaptions = settings.captions || !hasAudio || !soundOn || audioFailed;
 
   const goToScene = (nextIndex: number) => {
+    setLineEnded(false);
     setIndex(Math.max(0, Math.min(total - 1, nextIndex)));
     setElapsed(0);
     setAudioFailed(false);
   };
 
+  const restartLine = () => {
+    if (audioRef.current?.error) audioRef.current.load();
+    else if (audioRef.current) audioRef.current.currentTime = 0;
+    setLineEnded(false);
+    setElapsed(0);
+    setAudioFailed(false);
+    setReplay((value) => value + 1);
+  };
+
   const togglePlay = () => {
-    if (!playing && isLast && elapsed >= scene.seconds) {
-      setIndex(0);
-      setElapsed(0);
-      setAudioFailed(false);
-    }
+    if (!playing && finished) goToScene(0);
     setPlaying((value) => !value);
   };
 
@@ -120,7 +140,7 @@ export function StoryScreen() {
           <ProgressDots current="story" tone="dark" />
           <h1 className="mt-3 font-heading text-xl font-bold">{copy.story.heading.replace('{path}', path.title)}</h1>
 
-          <div className="relative mt-4 h-[clamp(12rem,32dvh,20rem)] overflow-hidden rounded-card-lg border border-white/10 bg-night-mid shadow-card">
+          <div className="relative mt-4 flex min-h-[clamp(12rem,30dvh,20rem)] items-end overflow-hidden rounded-card-lg border border-white/10 bg-night-mid shadow-card">
             <VisualBoundary fallback={<SceneStill />}>
               <Suspense fallback={<SceneStill />}>
                 <div key={scene.id} className="absolute inset-0">
@@ -132,7 +152,7 @@ export function StoryScreen() {
               aria-hidden="true"
               className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/85 to-transparent"
             />
-            <div className="absolute inset-x-0 bottom-0 p-5">
+            <div className="relative w-full p-5">
               {showCaptions ? (
                 <p
                   key={scene.id}
@@ -170,6 +190,7 @@ export function StoryScreen() {
               const time = Number(event.target.value);
               setElapsed(time);
               const audio = audioRef.current;
+              setLineEnded(Boolean(audio && time >= audio.duration));
               if (audio && Number.isFinite(audio.duration)) {
                 audio.currentTime = Math.min(time, audio.duration);
                 if (playing && soundOn && audio.paused && time < audio.duration) {
@@ -178,7 +199,7 @@ export function StoryScreen() {
               }
             }}
             aria-label={copy.story.seekLabel}
-            className="mt-2 h-11 w-full cursor-pointer accent-peach"
+            className="h-11 w-full cursor-pointer accent-peach"
           />
 
           {hasAudio && audioPath && (
@@ -187,6 +208,7 @@ export function StoryScreen() {
               src={audioPath}
               preload="none"
               onError={() => setAudioFailed(true)}
+              onEnded={() => setLineEnded(true)}
               onLoadedMetadata={(event) => {
                 const audio = event.currentTarget;
                 if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(elapsed, audio.duration);
@@ -194,30 +216,42 @@ export function StoryScreen() {
               className="hidden"
             />
           )}
-          <label className="mt-3 flex flex-col gap-2 text-sm text-cream">
-            {copy.story.voiceLabel}
-            <select
-              value={voice}
-              onChange={(event) => {
-                setVoice(event.target.value as NarrationVoice);
-                if (playing && soundOn) setElapsed(0);
-                setAudioFailed(false);
-              }}
-              className="min-h-11 rounded-xl bg-night-mid px-3 text-cream"
-            >
-              <option value="male">{copy.story.maleVoice}</option>
-              <option value="female">{copy.story.femaleVoice}</option>
-            </select>
-          </label>
+          <div className="grid grid-cols-2 gap-3 text-sm text-cream">
+            <label className="flex min-w-0 flex-col gap-1">
+              {copy.story.voiceLabel}
+              <select
+                value={voice}
+                onChange={(event) => {
+                  setVoice(event.target.value as NarrationVoice);
+                  setLineEnded(false);
+                  if (playing && soundOn) setElapsed(0);
+                  setAudioFailed(false);
+                }}
+                className="min-h-11 w-full rounded-xl bg-night-mid px-2 text-cream"
+              >
+                <option value="male">{copy.story.maleVoice}</option>
+                <option value="female">{copy.story.femaleVoice}</option>
+              </select>
+            </label>
+            <label className="flex min-w-0 flex-col gap-1">
+              {copy.story.paceLabel}
+              <select
+                value={followVoice ? 'voice' : 'fixed'}
+                onChange={(event) => setFollowVoice(event.target.value === 'voice')}
+                className="min-h-11 w-full rounded-xl bg-night-mid px-2 text-cream"
+              >
+                <option value="fixed">{copy.story.fixedPace}</option>
+                <option value="voice">{copy.story.voicePace}</option>
+              </select>
+            </label>
+          </div>
           <button
             type="button"
             className={buttonClasses('primary', 'mt-3 w-full')}
             onClick={() => {
-              setElapsed(0);
-              setAudioFailed(false);
+              restartLine();
               setSoundOn(true);
               setPlaying(true);
-              setReplay((value) => value + 1);
             }}
           >
             {copy.story.listen}
@@ -244,7 +278,7 @@ export function StoryScreen() {
             <button
               type="button"
               onClick={togglePlay}
-              aria-label={playing ? copy.story.pause : copy.story.play}
+              aria-label={playing ? copy.story.pause : finished ? copy.story.replay : copy.story.play}
               className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-peach text-peach-ink hover:bg-peach-hover"
             >
               {playing ? (
@@ -273,7 +307,10 @@ export function StoryScreen() {
             {hasAudio && (
               <button
                 type="button"
-                onClick={() => setSoundOn((value) => !value)}
+                onClick={() => {
+                  if (!soundOn && !finished) restartLine();
+                  setSoundOn(!soundOn);
+                }}
                 aria-label={soundOn ? copy.story.soundOff : copy.story.soundOn}
                 aria-pressed={soundOn}
                 className="inline-flex h-12 w-12 items-center justify-center rounded-full text-cream hover:bg-white/10"
@@ -290,7 +327,14 @@ export function StoryScreen() {
             )}
           </div>
 
-          <div className="mt-6 flex flex-col gap-3">
+          {finished ? (
+            <p role="status" className="mt-4 text-center text-sm text-cream">{copy.story.finished}</p>
+          ) : lineEnded && soundOn && !audioFailed && (
+            <p className="mt-4 text-center text-sm text-cream/85">
+              {isLast ? copy.story.finalHint : copy.story.pauseHint}
+            </p>
+          )}
+          <div className="mt-5 flex flex-col gap-3">
             <Link to={`/path/${path.id}/write`} className={buttonClasses('primary', 'w-full')}>
               {copy.story.watched}
             </Link>

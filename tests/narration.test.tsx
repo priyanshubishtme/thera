@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { existsSync, readFileSync } from 'node:fs';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +10,55 @@ describe('story narration', () => {
     window.localStorage.clear();
     window.localStorage.setItem('mt:v1:age-ok', 'true');
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it('waits by default, follows the voice when requested, then replays from scene one', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const view = render(<MemoryRouter initialEntries={['/path/stage/story']}><App /></MemoryRouter>);
+    const audio = view.container.querySelector('audio')!;
+    fireEvent.click(screen.getByRole('button', { name: 'Listen from start of scene' }));
+    fireEvent.ended(audio);
+    expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Scene timing'), { target: { value: 'voice' } });
+    for (let i = 2; i <= 6; i++) {
+      expect(screen.getByText(`Scene ${i} of 6`)).toBeInTheDocument();
+      expect(audio).toHaveAttribute('src', `/audio/male/stage-${i}.mp3`);
+      fireEvent.ended(audio);
+    }
+    expect(screen.getByRole('status')).toHaveTextContent('Story complete');
+    fireEvent.click(screen.getByRole('button', { name: 'Replay story' }));
+    expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
+    expect(screen.getByRole('slider')).toHaveValue('0');
+    await act(async () => {});
+  });
+
+  it('starts the line when sound is enabled late and pauses for Help and a hidden tab', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const view = render(<MemoryRouter initialEntries={['/path/ask/story']}><App /></MemoryRouter>);
+    const audio = view.container.querySelector('audio')!;
+    Object.defineProperty(audio, 'duration', { configurable: true, value: 4 });
+    fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '16' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Turn sound on' }));
+    expect(play).toHaveBeenCalledOnce();
+    expect(audio.currentTime).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    expect(pause).toHaveBeenCalledOnce();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    fireEvent(document, new Event('visibilitychange'));
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event('visibilitychange'));
+    expect(screen.getByRole('button', { name: 'Play story' })).toBeInTheDocument();
+    expect(pause).toHaveBeenCalledTimes(2);
+    expect(play).toHaveBeenCalledTimes(2);
+  });
 
   it('provides an audio file for every scene', () => {
     const script = readFileSync('src/assets/captions/story-script.en.md', 'utf8');

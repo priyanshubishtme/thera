@@ -6,6 +6,7 @@ interface Visit {
   scene: number;
   elapsed: number;
   voice: NarrationVoice;
+  followVoice: boolean;
   steps: string[];
 }
 
