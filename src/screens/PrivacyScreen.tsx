@@ -1,12 +1,71 @@
-import { PlaceholderScreen } from '../components/PlaceholderScreen';
+import { Link } from 'react-router-dom';
+import { buttonClasses } from '../components/Button';
+import { Header } from '../components/Header';
+import { HelpNumbers } from '../components/HelpNumbers';
 import { copy } from '../content/copy.en';
 
 export function PrivacyScreen() {
   return (
-    <PlaceholderScreen
-      backTo="/"
-      title={copy.screens.privacy.title}
-      body={copy.screens.privacy.body}
-    />
+    <>
+      <Header backTo="history" />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
+      >
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Privacy</p>
+        <h1 className="mt-1.5 font-display text-4xl leading-tight text-teal sm:text-5xl">
+          {copy.privacyPage.heading}
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-teal">{copy.privacyPage.lead}</p>
+
+        <div className="mt-5 flex flex-col gap-3">
+          <section className="rounded-card border border-teal/10 bg-white p-5 shadow-soft">
+            <h2 className="font-heading text-lg font-bold text-teal">
+              {copy.privacyPage.dataHeading}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-neutralink">
+              {copy.privacyPage.dataBody}
+            </p>
+            <p className="mt-3 rounded-2xl bg-cream px-4 py-3 text-sm font-medium text-saved">
+              {copy.write.privacy}
+            </p>
+          </section>
+
+          <section className="rounded-card border border-teal/10 bg-white p-5 shadow-soft">
+            <h2 className="font-heading text-lg font-bold text-teal">
+              {copy.privacyPage.deleteHeading}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-neutralink">
+              {copy.privacyPage.deleteBody}
+            </p>
+            <Link to="/settings" className={buttonClasses('secondary', 'mt-4 w-full')}>
+              {copy.privacyPage.openSettings}
+            </Link>
+          </section>
+
+          <section className="rounded-card border border-teal/10 bg-white p-5 shadow-soft">
+            <h2 className="font-heading text-lg font-bold text-teal">
+              {copy.privacyPage.limitsHeading}
+            </h2>
+            <ul className="mt-2 flex list-disc flex-col gap-2 pl-5 text-sm leading-relaxed text-neutralink marker:text-accent">
+              {copy.privacyPage.limits.map((limit) => (
+                <li key={limit}>{limit}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-card border border-teal/10 bg-white p-5 shadow-soft">
+            <h2 className="font-heading text-lg font-bold text-teal">
+              {copy.privacyPage.helpHeading}
+            </h2>
+            <p className="mt-1.5 text-sm text-neutralink">
+              {copy.help.service} · {copy.help.free} · {copy.help.hours}
+            </p>
+            <HelpNumbers className="mt-3" />
+          </section>
+        </div>
+      </main>
+    </>
   );
 }

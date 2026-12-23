@@ -221,6 +221,45 @@ export const copy = {
     dataBody:
       'Thera has no account and no server. Your writing, ticks and ratings stay in this browser.',
   },
+  aboutPage: {
+    heading: 'About Thera',
+    lead: 'Thera is a small self-help website for adults 18 and older. It is for moments many students recognise: going blank on stage, holding a question back, and replaying a conversation.',
+    whatHeading: 'What this is',
+    whatBody:
+      'Short stories, optional private writing, one small exercise and a practice ladder. You can skip any step, and nothing is scored.',
+    notHeading: 'What this is not',
+    notBody:
+      'Thera is self-help practice, not therapy or medical care. It does not diagnose, treat, cure or heal any condition.',
+    evidenceHeading: 'A hypothesis to test',
+    evidenceBody:
+      'We found studies for some single ideas, but no study tests this exact combination. Every activity links to its study record and limits. Nothing here promises a result.',
+    privacyHeading: 'Private by design',
+    privacyBody:
+      'No account, no server, no analytics. Your writing stays on this device. Thera makes no third-party requests.',
+    linksHeading: 'Read more',
+    sourcesLink: 'See the study records',
+    surveysLink: 'See the survey charts',
+    privacyLink: 'Read privacy and limits',
+  },
+  privacyPage: {
+    heading: 'Privacy and limits',
+    lead: 'Thera is a static website. It has no server, no account and no analytics.',
+    dataHeading: 'What stays on this device',
+    dataBody:
+      'Your age choice, settings, private writing, ladder ticks and ratings are stored in this browser under keys starting with mt:v1:. Anyone who uses this device can see them. They are not sent anywhere. Thera makes no network request when you write.',
+    deleteHeading: 'Deleting your data',
+    deleteBody:
+      'Use Delete all my data in Settings or on the Done screen. This removes every mt:v1: key from this browser.',
+    limitsHeading: 'Limits',
+    limits: [
+      'Thera is self-help practice, not therapy or medical care.',
+      'It does not diagnose, treat, cure or heal any condition.',
+      'One rating number does not show progress or failure.',
+      'If you are in immediate danger, call 112.',
+    ],
+    helpHeading: 'If you need to talk to someone',
+    openSettings: 'Open settings',
+  },
   paths: {
     invalidTitle: "We couldn't find that path",
     invalidBody: 'Choose one of the three paths from the home screen.',
