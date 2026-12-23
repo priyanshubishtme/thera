@@ -22,7 +22,7 @@ describe('about page', () => {
     expect(screen.getByRole('heading', { name: 'About Thera' })).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Thera is self-help practice, not therapy or medical care. If this feels severe or keeps going, please talk to a qualified professional.',
+        'Thera offers self-help activities for adults. It is not therapy or medical care and does not diagnose or treat conditions. It is not an emergency service. If you are in immediate danger in India, call 112. For ongoing concerns, speak with a qualified professional.',
       ),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'What this is' })).toBeInTheDocument();

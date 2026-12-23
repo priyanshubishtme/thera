@@ -28,7 +28,7 @@ describe('age gate', () => {
     expect(screen.getByRole('heading', { name: 'Before we begin' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
     expect(
-      screen.getByText(/self-help practice, not therapy or medical care/i),
+      screen.getByText(/not therapy or medical care and does not diagnose or treat/i),
     ).toBeInTheDocument();
   });
 
