@@ -1,20 +1,141 @@
-import { useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Button, buttonClasses } from '../components/Button';
+import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
-import { PlaceholderScreen } from '../components/PlaceholderScreen';
+import { RatingScale } from '../components/RatingScale';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
+import { loadRating, saveRatingAfter } from '../lib/progress';
+import { removeAllMtData } from '../lib/storage';
+import type { Rating } from '../lib/progress';
 
 export function DoneScreen() {
   const { id } = useParams();
   const path = getPath(id);
+  const [rating, setRating] = useState<Rating>(() => (path ? loadRating(path.id) : {}));
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleteState, setDeleteState] = useState<'idle' | 'done' | 'failed'>('idle');
+
   if (!path) return <InvalidPath />;
 
+  const before = rating.before;
+  const after = rating.after;
+  const beforeText = before === undefined ? copy.done.notRated : String(before);
+  const afterText = after === undefined ? copy.done.notRated : String(after);
+  const summary = copy.done.summaryBeforeNow
+    .replace('{before}', beforeText)
+    .replace('{after}', afterText);
+
+  const handleAfter = (value: number) => {
+    setRating((current) => ({ ...current, after: value }));
+    saveRatingAfter(path.id, value);
+  };
+
+  const confirmDelete = () => {
+    const ok = removeAllMtData();
+    setConfirmingDelete(false);
+    if (ok) {
+      setRating({});
+      setDeleteState('done');
+    } else {
+      setDeleteState('failed');
+    }
+  };
+
   return (
-    <PlaceholderScreen
-      backTo={`/path/${path.id}/why`}
-      crumb={`${path.title} · ${copy.screens.done.crumb}`}
-      title={copy.screens.done.title}
-      body={copy.paths.screenPlaceholder}
-    />
+    <>
+      <Header backTo={`/path/${path.id}/why`} />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
+      >
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">{path.title}</p>
+        <h1 className="mt-1.5 text-3xl font-extrabold leading-tight">{copy.done.heading}</h1>
+        <p className="mt-2 text-base leading-relaxed text-neutralink">{copy.done.body}</p>
+
+        <section className="mt-6" aria-labelledby="after-heading">
+          <h2 id="after-heading" className="mb-3 text-lg font-bold text-teal">
+            {copy.done.afterHeading}
+          </h2>
+          <RatingScale
+            label={copy.done.ratingLabel}
+            hint={copy.done.ratingHint}
+            value={after ?? null}
+            onChange={handleAfter}
+          />
+        </section>
+
+        <div className="mt-4 rounded-card border border-teal/10 bg-white p-5 shadow-soft">
+          <p className="font-heading text-xl font-bold text-teal" role="status" aria-live="polite">
+            {summary}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-neutralink">{copy.done.summaryNote}</p>
+        </div>
+
+        <section className="mt-6" aria-labelledby="next-heading">
+          <h2 id="next-heading" className="mb-3 text-lg font-bold text-teal">
+            {copy.done.nextHeading}
+          </h2>
+          <div className="flex flex-col gap-3">
+            <Link to={`/path/${path.id}/practice`} className={buttonClasses('primary', 'w-full')}>
+              {copy.done.tryLadder}
+            </Link>
+            <Link to="/" className={buttonClasses('secondary', 'w-full')}>
+              {copy.done.anotherPath}
+            </Link>
+          </div>
+        </section>
+
+        <div className="mt-6 border-t border-teal/10 pt-4">
+          {deleteState === 'done' && (
+            <p role="status" className="mb-3 rounded-2xl bg-white px-4 py-3 text-sm font-medium text-saved">
+              {copy.done.deleted}
+            </p>
+          )}
+          {deleteState === 'failed' && (
+            <p role="status" className="mb-3 rounded-2xl bg-white px-4 py-3 text-sm font-medium text-coral">
+              {copy.done.deleteFailed}
+            </p>
+          )}
+
+          {!confirmingDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmingDelete(true)}
+              className="inline-flex min-h-[44px] items-center text-sm font-medium text-coral underline underline-offset-4"
+            >
+              {copy.done.deleteData}
+            </button>
+          ) : (
+            <div
+              role="group"
+              aria-label={copy.done.deleteConfirmTitle}
+              className="rounded-card border border-coral/30 bg-white p-4 shadow-soft"
+            >
+              <p className="font-heading text-lg font-bold text-teal">
+                {copy.done.deleteConfirmTitle}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-neutralink">
+                {copy.done.deleteConfirmBody}
+              </p>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <Button variant="danger" onClick={confirmDelete} className="sm:flex-1">
+                  {copy.done.deleteConfirmYes}
+                </Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => setConfirmingDelete(false)}
+                  className="sm:flex-1"
+                >
+                  {copy.done.deleteConfirmNo}
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    </>
   );
 }

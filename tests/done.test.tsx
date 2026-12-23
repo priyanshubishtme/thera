@@ -1,0 +1,89 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { App } from '../src/app/App';
+import { saveRatingBefore, saveWriting, saveLadderTicks } from '../src/lib/progress';
+import { STORAGE_KEYS } from '../src/lib/storage';
+
+function renderDone(pathId = 'stage') {
+  return render(
+    <MemoryRouter initialEntries={[`/path/${pathId}/done`]}>
+      <App />
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.localStorage.setItem('mt:v1:age-ok', 'true');
+});
+
+describe('done screen', () => {
+  it('shows the after rating, saves it and shows before and now without judging', async () => {
+    saveRatingBefore('stage', 7);
+    const user = userEvent.setup();
+    renderDone('stage');
+
+    expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'After the ladder' })).toBeInTheDocument();
+    expect(screen.getByText('Before: 7. Now: not rated.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: '6' }));
+    expect(screen.getByText('Before: 7. Now: 6.')).toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem(STORAGE_KEYS.rating('stage')) ?? '{}')).toEqual({
+      before: 7,
+      after: 6,
+    });
+    expect(
+      screen.getByText('One number does not show progress or failure. Feelings change from day to day.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows both as not rated when the person skipped both questions', () => {
+    renderDone('ask');
+    expect(screen.getByText('Before: not rated. Now: not rated.')).toBeInTheDocument();
+  });
+
+  it('offers a ladder step and another path', () => {
+    renderDone('stage');
+    expect(screen.getByRole('link', { name: 'Try a ladder step' })).toHaveAttribute(
+      'href',
+      '/path/stage/practice',
+    );
+    expect(screen.getByRole('link', { name: 'Choose another path' })).toHaveAttribute('href', '/');
+  });
+
+  it('deletes every mt:v1 key after in-page confirmation', async () => {
+    saveWriting('stage', 'private words');
+    saveLadderTicks('stage', ['stage-easy']);
+    saveRatingBefore('stage', 5);
+    window.localStorage.setItem('mt:v1:settings', '{"sound":false,"captions":true,"reduceMotion":false}');
+    window.localStorage.setItem('keep-me', 'safe');
+
+    const user = userEvent.setup();
+    renderDone('stage');
+
+    await user.click(screen.getByRole('button', { name: 'Delete all my data' }));
+    expect(screen.getByText('Delete all your data?')).toBeInTheDocument();
+    // Nothing removed before the person confirms.
+    expect(window.localStorage.getItem(STORAGE_KEYS.writing('stage'))).toBe('private words');
+
+    await user.click(screen.getByRole('button', { name: 'Keep my data' }));
+    expect(screen.queryByText('Delete all your data?')).not.toBeInTheDocument();
+    expect(window.localStorage.getItem(STORAGE_KEYS.writing('stage'))).toBe('private words');
+
+    await user.click(screen.getByRole('button', { name: 'Delete all my data' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, delete everything' }));
+
+    const remaining: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith('mt:v1:')) remaining.push(key);
+    }
+    expect(remaining).toEqual([]);
+    expect(window.localStorage.getItem('keep-me')).toBe('safe');
+    expect(screen.getByText('Your saved data was removed from this device.')).toBeInTheDocument();
+    expect(screen.getByText('Before: not rated. Now: not rated.')).toBeInTheDocument();
+  });
+});
