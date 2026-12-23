@@ -9,7 +9,7 @@ import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
 import { narrationPath, STORIES, type NarrationVoice } from '../content/stories';
-import { loadSettings } from '../lib/settings';
+import { loadSettings, shouldReduceMotion } from '../lib/settings';
 import { useDocumentHidden } from '../lib/useDocumentHidden';
 
 const SceneIllustration = lazy(() =>
@@ -34,6 +34,7 @@ export function StoryScreen() {
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useVisitState('elapsed', 0);
   const [settings] = useState(() => loadSettings());
+  const [still] = useState(shouldReduceMotion);
   const [soundOn, setSoundOn] = useState(settings.sound);
   const [voice, setVoice] = useVisitState('voice', 'male');
   const [followVoice, setFollowVoice] = useVisitState('followVoice', false);
@@ -146,7 +147,8 @@ export function StoryScreen() {
             <VisualBoundary fallback={<SceneStill />}>
               <Suspense fallback={<SceneStill />}>
                 <div key={scene.id} className="absolute inset-0">
-                  <SceneIllustration pathId={path.id} sceneIndex={index} />
+                  <SceneIllustration pathId={path.id} sceneIndex={index}
+                    motion={still ? 'still' : playing ? 'playing' : 'paused'} />
                 </div>
               </Suspense>
             </VisualBoundary>

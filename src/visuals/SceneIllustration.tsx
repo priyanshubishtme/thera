@@ -1,202 +1,177 @@
+import { useId } from 'react';
 import type { PathId } from '../content/paths';
 
-interface SceneIllustrationProps {
+type Props = {
   pathId: PathId;
   sceneIndex: number;
-  className?: string;
-}
+  motion?: 'playing' | 'paused' | 'still';
+};
 
-/**
- * Original 2D still scenes for the story player. Decorative only:
- * the caption and transcript carry all meaning.
- */
-export function SceneIllustration({ pathId, sceneIndex, className = '' }: SceneIllustrationProps) {
-  if (pathId === 'stage') return <StageScene sceneIndex={sceneIndex} className={className} />;
-  if (pathId === 'ask') return <AskScene sceneIndex={sceneIndex} className={className} />;
-  return <OverthinkingScene sceneIndex={sceneIndex} className={className} />;
-}
+const palettes = {
+  stage: ['#49273c', '#df795b', '#ffcc85'],
+  ask: ['#67aaa7', '#ffe4ac', '#ef9768'],
+  overthinking: ['#182148', '#4e5898', '#df9fa7'],
+};
 
-function StageScene({ sceneIndex, className }: { sceneIndex: number; className: string }) {
-  const showFigure = sceneIndex !== 2;
-  const showNotes = sceneIndex === 4;
-  const showHeart = sceneIndex === 3;
-  const showStep = sceneIndex === 5;
-
+// Each scene is drawn in layers. Motion is opt-in and follows the player.
+export function SceneIllustration({ pathId, sceneIndex: n, motion = 'still' }: Props) {
+  const id = useId().replace(/:/g, '');
+  const palette = palettes[pathId];
   return (
-    <svg aria-hidden="true" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" className={`h-full w-full ${className}`}>
+    <svg aria-hidden="true" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"
+      data-motion={motion} className="illustration h-full w-full">
       <defs>
-        <linearGradient id="scene-stage-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#07152F" />
-          <stop offset="100%" stopColor="#15305A" />
+        <linearGradient id={id} x2="0" y2="1">
+          {palette.map((color, i) => <stop key={color} offset={i / 2} stopColor={color} />)}
         </linearGradient>
-        <radialGradient id="scene-stage-spot" cx="50%" cy="32%" r="62%">
-          <stop offset="0%" stopColor="#FFF1DC" stopOpacity="0.5" />
-          <stop offset="100%" stopColor="#FFF1DC" stopOpacity="0" />
+        <radialGradient id={id + 'light'}>
+          <stop stopColor="#fff1bf" stopOpacity=".78" />
+          <stop offset="1" stopColor="#fff1bf" stopOpacity="0" />
         </radialGradient>
+        <filter id={id + 'texture'}>
+          <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" />
+        </filter>
       </defs>
-      <rect width="640" height="400" fill="url(#scene-stage-bg)" />
-      <ellipse cx="320" cy="210" rx="250" ry="210" fill="url(#scene-stage-spot)" opacity={showFigure ? 1 : 0.5} />
-      <path d="M0 0 H118 C96 96 94 220 120 400 H0 Z" fill="#47202F" />
-      <path d="M640 0 H522 C544 96 546 220 520 400 H640 Z" fill="#47202F" />
-      <rect x="0" y="0" width="640" height="34" fill="#361824" />
-      <rect x="0" y="328" width="640" height="72" fill="#0B1B33" />
-
-      {showStep && (
-        <g>
-          <circle cx="424" cy="304" r="52" fill="#E8A87C" opacity="0.22" />
-          <rect x="392" y="326" width="66" height="16" rx="4" fill="#E8A87C" opacity="0.85" />
-        </g>
-      )}
-
-      {showFigure && (
-        <g>
-          <path d="M286 330 C288 270 302 242 320 242 C338 242 352 270 354 330 Z" fill="#E8A87C" />
-          <circle cx="320" cy="222" r="25" fill="#F1CDB3" />
-          <path d="M295 220 C295 198 308 188 323 188 C334 196 338 210 333 223 C322 213 310 214 302 229 Z" fill="#1C2C45" />
-          {showNotes && <rect x="352" y="268" width="24" height="32" rx="3" fill="#F5F1ED" opacity="0.92" />}
-          {showHeart && (
-            <g fill="none" stroke="#F5F1ED" strokeWidth="2.5" strokeLinecap="round" opacity="0.75">
-              <circle cx="320" cy="272" r="5" fill="#F5F1ED" stroke="none" />
-              <path d="M304 272 C300 262 308 258 314 264" />
-              <path d="M336 272 C340 262 332 258 326 264" />
-            </g>
-          )}
-        </g>
-      )}
-
-      <g fill="#040D1E">
-        <circle cx="62" cy="392" r="36" />
-        <circle cx="154" cy="398" r="40" />
-        <circle cx="248" cy="394" r="36" />
-        <circle cx="340" cy="398" r="40" />
-        <circle cx="432" cy="394" r="36" />
-        <circle cx="524" cy="398" r="40" />
-        <circle cx="606" cy="392" r="36" />
+      <rect width="640" height="360" fill={`url(#${id})`} />
+      {pathId === 'stage' && <Stage n={n} glow={id + 'light'} />}
+      {pathId === 'ask' && <Classroom n={n} />}
+      {pathId === 'overthinking' && <Midnight n={n} glow={id + 'light'} />}
+      <g className="motes" fill="#fff1c6">
+        {Array.from({ length: 31 }, (_, i) => (
+          <circle key={i} cx={(i * 113) % 640} cy={18 + (i * 47) % 190} r={.6 + i % 3 * .55} opacity=".65" />
+        ))}
       </g>
+      <rect width="640" height="360" filter={`url(#${id}texture)`} opacity=".09" />
     </svg>
   );
 }
 
-function AskScene({ sceneIndex, className }: { sceneIndex: number; className: string }) {
-  const bubbleOpacity = sceneIndex === 0 ? 0 : sceneIndex === 4 ? 0.35 : 1;
-  const showClearQuestion = sceneIndex === 5;
-  const showHand = sceneIndex === 3;
-  const showClassMates = sceneIndex >= 4;
-
+function Stage({ n, glow }: { n: number; glow: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" className={`h-full w-full ${className}`}>
-      <defs>
-        <linearGradient id="scene-ask-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#07152F" />
-          <stop offset="100%" stopColor="#14335D" />
-        </linearGradient>
-      </defs>
-      <rect width="640" height="400" fill="url(#scene-ask-bg)" />
-
-      <rect x="46" y="44" width="150" height="172" rx="8" fill="#0C2549" stroke="#F5F1ED" strokeOpacity="0.25" strokeWidth="3" />
-      <line x1="121" y1="44" x2="121" y2="216" stroke="#F5F1ED" strokeOpacity="0.2" strokeWidth="2" />
-      <line x1="46" y1="130" x2="196" y2="130" stroke="#F5F1ED" strokeOpacity="0.2" strokeWidth="2" />
-      <circle cx="158" cy="88" r="20" fill="#F5F1ED" opacity="0.85" />
-
-      <rect x="368" y="52" width="216" height="128" rx="8" fill="#0E2C4F" stroke="#F5F1ED" strokeOpacity="0.18" strokeWidth="3" />
-      <path d="M392 88 H548 M392 112 H508 M392 136 H530" stroke="#E8A87C" strokeOpacity="0.5" strokeWidth="4" strokeLinecap="round" />
-
-      {showClassMates && (
-        <g opacity="0.85">
-          {[92, 356, 432, 552].map((x) => (
-            <g key={x}>
-              <circle cx={x} cy="252" r="17" fill="#2A4A70" />
-              <circle cx={x} cy="242" r="13" fill="#D9A98B" />
-            </g>
-          ))}
-        </g>
-      )}
-
-      {/* Seated student */}
-      <path d="M140 306 C142 264 158 244 178 244 C198 244 214 264 216 306 Z" fill="#E8A87C" opacity="0.92" />
-      <circle cx="178" cy="224" r="24" fill="#F0C9AE" />
-      <path d="M154 222 C154 202 166 192 182 192 C194 200 198 214 193 227 C184 215 170 215 162 231 Z" fill="#1C2C45" />
-
-      {/* Desk */}
-      <rect x="58" y="298" width="204" height="17" rx="6" fill="#1D3F68" />
-      <rect x="82" y="315" width="10" height="58" fill="#122C4C" />
-      <rect x="228" y="315" width="10" height="58" fill="#122C4C" />
-
-      {showHand && <ellipse cx="238" cy="294" rx="17" ry="8" fill="#F0C9AE" />}
-      {showHand && <rect x="264" y="292" width="4" height="12" rx="2" fill="#F5F1ED" opacity="0.6" />}
-
-      {/* Thought bubble */}
-      <g opacity={bubbleOpacity}>
-        <circle cx="238" cy="170" r="8" fill="#F5F1ED" opacity="0.55" />
-        <circle cx="252" cy="146" r="12" fill="#F5F1ED" opacity="0.65" />
-        <circle cx="280" cy="112" r="34" fill="#F5F1ED" opacity="0.16" stroke="#F5F1ED" strokeOpacity="0.5" strokeWidth="2" />
-        <path d="M268 112 C268 98 292 96 294 110 C295 121 280 124 278 114" fill="none" stroke="#E8A87C" strokeWidth="4" strokeLinecap="round" />
+    <>
+      <circle cx="320" cy="173" r="223" fill={`url(#${glow})`} opacity={n === 2 ? .24 : 1} />
+      <path d="M0 276H640V360H0Z" fill="#552e43" />
+      <ellipse cx="320" cy="280" rx="195" ry="16" fill="#ed9664" />
+      <g className="spotlight" fill="#ffedbf" opacity={n === 2 ? .16 : .45}>
+        <path d="M279 0L131 279Q300 301 509 279L361 0Z" />
+        <path d="M315 0L199 279H419L336 0Z" />
       </g>
-
-      {showClearQuestion && (
-        <g>
-          <circle cx="292" cy="112" r="58" fill="#E8A87C" opacity="0.16" />
-          <rect x="230" y="98" width="124" height="30" rx="15" fill="none" stroke="#E8A87C" strokeWidth="4" />
-          <path d="M248 113 H336" stroke="#F5F1ED" strokeWidth="4" strokeLinecap="round" opacity="0.9" />
+      {[1, -1].map((side) => (
+        <g key={side} transform={side === 1 ? '' : 'translate(640) scale(-1 1)'}>
+          <g className="curtain">
+            <path d="M0 0H230Q193 111 94 153Q115 188 138 291L0 305Z" fill="#6d283b" />
+            <path d="M47 0H174Q170 90 84 142Q131 80 120 0Q116 78 65 144L92 273H35Z" fill="#a43c43" />
+            <path d="M0 0H65Q75 82 29 146L68 291H0Z" fill="#401e35" />
+            <path d="M5 137L99 148L96 162L4 148Z" fill="#e5a05e" />
+          </g>
         </g>
-      )}
-    </svg>
+      ))}
+      <g transform={n === 5 ? 'translate(23 0)' : ''}>
+        <path d="M295 199L302 272L288 277H316L321 215L330 276H357L342 269L346 202Z" fill="#282339" />
+        <g className="speaker">
+          <path d="M308 129L311 105H329L333 133" fill="#995135" />
+          <path d="M301 95Q299 117 318 119Q335 121 339 94L333 82H302Z" fill="#bd7050" />
+          <path d="M301 106Q290 103 294 90Q287 76 304 74Q312 58 328 70Q352 63 345 89L338 102L335 86Q309 94 303 88Z" fill="#352539" />
+          <path d="M310 101h2m13 0h2" stroke="#342539" strokeWidth="3" strokeLinecap="round" />
+          <path d="M310 123Q318 131 332 123Q358 128 365 183L349 187L343 160L349 210Q324 217 291 209L295 161L284 189L269 183Q281 127 310 123" fill="#245a5a" />
+          <path d="M291 210L295 157L300 187L327 212Z" fill="#164345" />
+          <path d="M271 184L276 200Q283 208 287 199L283 187M351 187L354 201Q362 210 364 199L363 184" fill="#b86b4d" />
+          {n === 4 && <path d="M351 181l30 -6l8 43l-34 3Z" fill="#fff4d0" />}
+          {n === 3 && <path className="heartbeat" d="M319 162C283 137 318 130 319 143C327 126 353 143 319 162" fill="#ffab89" />}
+        </g>
+      </g>
+      <path d="M377 277V168L351 147" stroke="#2c2437" strokeWidth="5" fill="none" />
+      <path d="M355 150L343 140" stroke="#2c2437" strokeLinecap="round" strokeWidth="11" />
+      {n === 2 && <path className="ink" d="M381 94q24 -27 46 0t40 0m-85 14h37" stroke="#fff4d0" strokeWidth="4" strokeLinecap="round" fill="none" />}
+      {Array.from({ length: 10 }, (_, i) => (
+        <g key={i} transform={`translate(${i * 73} ${(i % 3) * 9 + (n === 1 ? 273 : 310)})`} fill={i % 2 ? '#291b32' : '#3e2437'}>
+          <circle r="28" /><path d="M-53 58Q-52 15 0 17T53 58V100H-53Z" />
+        </g>
+      ))}
+    </>
   );
 }
 
-function OverthinkingScene({ sceneIndex, className }: { sceneIndex: number; className: string }) {
-  const swirlOpacity = [0.18, 0.55, 0.9, 0.85, 0.45, 0.14][sceneIndex] ?? 0.4;
-  const setAside = sceneIndex === 5;
-
+function Classroom({ n }: { n: number }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" className={`h-full w-full ${className}`}>
-      <defs>
-        <linearGradient id="scene-ot-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#07152F" />
-          <stop offset="100%" stopColor="#0D2246" />
-        </linearGradient>
-      </defs>
-      <rect width="640" height="400" fill="url(#scene-ot-bg)" />
-
-      <rect x="420" y="42" width="162" height="172" rx="8" fill="#0A1F3E" stroke="#F5F1ED" strokeOpacity="0.22" strokeWidth="3" />
-      <circle cx="530" cy="96" r="21" fill="#F5F1ED" opacity="0.88" />
-      <circle cx="541" cy="90" r="17" fill="#0A1F3E" />
-      <line x1="501" y1="42" x2="501" y2="214" stroke="#F5F1ED" strokeOpacity="0.16" strokeWidth="2" />
-      <line x1="420" y1="128" x2="582" y2="128" stroke="#F5F1ED" strokeOpacity="0.16" strokeWidth="2" />
-
-      {/* Bed */}
-      <rect x="56" y="300" width="528" height="46" rx="14" fill="#17335A" />
-      <rect x="74" y="342" width="20" height="52" rx="6" fill="#0E2545" />
-      <rect x="546" y="342" width="20" height="52" rx="6" fill="#0E2545" />
-      <rect x="110" y="280" width="150" height="34" rx="16" fill="#DDE6F2" opacity="0.85" />
-
-      {/* Person lying down */}
-      <path d="M258 300 C300 264 382 264 436 300 Z" fill="#3E5B82" />
-      <circle cx="246" cy="282" r="21" fill="#F0C9AE" />
-      <path d="M222 280 C224 262 240 254 258 258 C266 270 264 286 252 294 C246 282 236 278 222 280 Z" fill="#1C2C45" />
-
-      {/* Thought swirls */}
-      <g opacity={swirlOpacity} fill="none" stroke="#9FC4E8" strokeWidth="3" strokeLinecap="round">
-        <path d="M212 224 C166 204 152 162 184 148 C212 136 232 162 214 178 C200 190 184 178 194 166" />
-        <path d="M122 204 C98 162 122 118 164 122" />
-        <path d="M252 150 C282 118 324 122 340 152" />
-        <path d="M92 132 C62 100 82 58 122 58" />
-        <path d="M286 100 C306 76 338 74 356 94" />
+    <>
+      <circle cx="128" cy="126" r="51" fill="#fff6cd" />
+      <path d="M0 182Q124 96 256 194L427 79V330H0" fill="#7aafa0" />
+      <path d="M0 215Q137 120 345 220V318H0Z" fill="#447a72" />
+      <path d="M38 0V241M191 0V241M0 75H362M0 242H356" stroke="#335854" strokeWidth="14" />
+      <path d="M360 0H640V324H360Z" fill="#e6be8c" />
+      <rect x="391" y="30" width="297" height="163" rx="6" fill="#245554" stroke="#975c41" strokeWidth="10" />
+      <path className="ink" d="M425 79q23 -31 40 -1t48 -6m-87 36h94m-94 20h58M546 130l27 -54l26 54Z" stroke="#eff2cc" opacity=".72" fill="none" strokeWidth="4" strokeLinecap="round" />
+      <path d="M401 195H640V201H401Z" fill="#a66943" />
+      <path d="M0 95L470 277L350 305L0 152Z" fill="#fff2bb" opacity=".24" />
+      {n >= 4 && [80, 538].map((x) => (
+        <g key={x} transform={`translate(${x} 186)`} fill="#31565a">
+          <circle r="26" /><path d="M-51 80Q-50 20 0 19T51 80Z" />
+        </g>
+      ))}
+      <path d="M0 263H640V360H0Z" fill="#88523c" />
+      <path d="M0 257H640V275H0Z" fill="#edb870" />
+      <path d="M316 253L421 236L468 262L348 266Z" fill="#fff6d7" />
+      <g transform="translate(267 0)">
+        <path d="M-55 256Q-44 167 11 174Q74 167 97 240L130 247L121 269H18Z" fill="#cb5739" />
+        <g transform={n === 2 ? 'rotate(13 16 180)' : ''}>
+          <path d="M-1 181L9 135H41L38 181Z" fill="#a8573a" />
+          <path d="M-4 121Q57 78 58 136L66 146L58 150Q58 181 29 165Z" fill="#bf704a" />
+          <path d="M42 134h4" stroke="#362e40" strokeWidth="4" strokeLinecap="round" />
+          <path d="M-19 169Q-49 112 -5 89Q55 65 64 118Q36 110 23 139L16 129Q1 131 16 150L9 168Z" fill="#23323a" />
+          <circle cx="-29" cy="112" r="25" fill="#23323a" />
+        </g>
+        <g className={n === 3 ? 'hesitate' : ''}>
+          <path d="M119 248Q153 232 159 258H120Z" fill="#b36142" />
+          <path d="M129 222L155 261" stroke="#2c4240" strokeWidth="5" />
+        </g>
+        <rect x="-70" y="229" width="128" height="139" rx="16" fill="#294353" />
+        <path d="M-55 255H44M-55 275H44" stroke="#466070" strokeWidth="6" strokeLinecap="round" />
       </g>
-
-      {/* Side table and lamp */}
-      <rect x="500" y="296" width="84" height="12" rx="4" fill="#1B3C63" />
-      <rect x="536" y="308" width="10" height="28" fill="#122C4C" />
-      <circle cx="552" cy="264" r="30" fill="#E8A87C" opacity={setAside ? 0.3 : 0.12} />
-      <path d="M538 292 L566 292 L560 276 L544 276 Z" fill="#E8A87C" opacity="0.75" />
-
-      {setAside && (
-        <g opacity="0.85">
-          <circle cx="548" cy="256" r="14" fill="#9FC4E8" opacity="0.35" />
-          <circle cx="536" cy="252" r="10" fill="#9FC4E8" opacity="0.3" />
-          <circle cx="560" cy="252" r="9" fill="#9FC4E8" opacity="0.3" />
+      {n > 0 && n !== 3 && (
+        <g className="thought">
+          <path d="M120 91Q120 56 158 56H210Q245 56 245 93Q245 128 215 128L224 150L193 128H158Q120 128 120 91" fill="#fff4da" />
+          <path className="ink" d={n === 5 ? 'M149 83H215M149 101H198' : 'M170 84C170 61 207 67 194 87L182 97V100M182 112h1'} fill="none" stroke="#2e5d58" strokeWidth="6" strokeLinecap="round" />
+          {n === 2 && <path d="M105 65l-19 -10M116 50l-10 -17" stroke="#fff4da" strokeWidth="5" />}
         </g>
       )}
-    </svg>
+    </>
+  );
+}
+
+function Midnight({ n, glow }: { n: number; glow: string }) {
+  return (
+    <>
+      <circle cx="457" cy="110" r="91" fill={`url(#${glow})`} opacity=".42" />
+      <path d="M478 72A40 40 0 1 0 498 131A37 37 0 0 1 478 72" fill="#fff2bf" />
+      <path d="M0 174L88 140L207 205L390 134L486 186L590 157L640 168V285H0Z" fill="#363e70" />
+      {Array.from({ length: 18 }, (_, i) => (
+        <g key={i} transform={`translate(${40 * i} ${156 + i * 47 % 68})`}>
+          <path d="M0 0H46V130H0Z" fill="#242c56" />
+          <path d="M8 16h7M22 16h6M8 29h7" stroke="#ffc982" strokeWidth="5" opacity=".7" />
+        </g>
+      ))}
+      <path d="M50 0V254H589V0M368 0V245M0 248H640" fill="none" stroke="#171e3b" strokeWidth="14" />
+      <path d="M0 0H130Q120 100 74 190L116 335H0ZM641 0H565L576 176L529 340H641Z" fill="#312b50" />
+      <path d="M0 280H640V360H0Z" fill="#191c38" />
+      <path d="M37 279C40 199 144 194 216 247L544 276V317H37Z" fill="#8283ae" />
+      <g transform="rotate(18 194 230)">
+        <path d="M145 234Q154 171 214 189L235 207L261 216L243 250L179 259Z" fill="#b76c55" />
+        <path d="M191 215Q197 179 222 187Q185 159 150 187Q104 199 141 252L194 258L199 241Q172 215 191 215Z" fill="#151e39" />
+        <path d={n === 5 ? 'M206 207q5 4 11 -1' : 'M211 206h3'} stroke="#272039" strokeWidth="4" strokeLinecap="round" fill="none" />
+      </g>
+      <path className="blanket" d="M214 279Q249 194 314 218Q376 248 426 236Q556 213 570 321H199Z" fill="#445991" />
+      <path d="M246 277Q280 228 317 250M437 261Q512 236 544 293" stroke="#7186ba" strokeWidth="4" fill="none" />
+      {n < 5 && (
+        <g className="thought" fill="none" stroke="#fff2d6" opacity={[.24, .7, 1, 1, .48][n]} strokeWidth="3.5" strokeLinecap="round">
+          <path className="ink" d="M222 164C259 135 176 124 194 92C230 36 282 142 233 131C201 121 275 50 313 78C343 104 278 146 288 115Q299 76 345 126" />
+          {n === 2 && <path d="M263 52q2 -20 22 -12q10 8 -4 14l-2 6m0 9h1M161 112q2 -20 22 -12q10 8 -4 14l-2 6m0 9h1" />}
+          {n === 3 && <path className="ink" d="M163 118C129 -21 372 15 337 96C300 175 206 132 296 95" />}
+        </g>
+      )}
+      {n >= 4 && <circle cx="571" cy="245" r="123" fill={`url(#${glow})`} opacity={n === 5 ? .35 : .9} />}
+      <path d="M538 250L551 214H588L600 250Z" fill={n === 4 ? '#ffe8aa' : '#a66d72'} />
+      <path d="M570 250V279" stroke="#b78c79" strokeWidth="5" />
+    </>
   );
 }

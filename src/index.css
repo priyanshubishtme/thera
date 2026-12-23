@@ -243,3 +243,32 @@
     transform: none;
   }
 }
+
+/* Keep the cover still until the listener starts playback. */
+.illustration:not([data-motion="still"]) {
+  .speaker, .blanket, .curtain, .spotlight, .thought, .heartbeat, .hesitate {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .motes { animation: drift-up 9s ease-in-out infinite alternate; }
+  .speaker, .blanket { animation: breathe 4s ease-in-out infinite alternate; }
+  .spotlight { animation: widen 3s ease-out both; }
+  .curtain { animation: curtains 3s ease-out both; }
+  .thought { animation: drift-up 3s ease-in-out infinite alternate; }
+  .ink { animation: write-line 3.5s ease-out both; }
+  .heartbeat { transform-origin: center; animation: beat 1.25s ease-in-out infinite; }
+  .hesitate { transform-origin: left bottom; animation: hesitate 3s ease-in-out both; }
+}
+
+.illustration[data-motion="paused"] * { animation-play-state: paused !important; }
+@keyframes drift-up { to { transform: translate(6px, -11px); } }
+@keyframes breathe { to { transform: scaleY(1.035); } }
+@keyframes widen { from { transform: scaleX(.62); opacity: .1; } }
+@keyframes curtains { from { transform: scaleX(1.28); transform-origin: left; } to { transform-origin: left; } }
+@keyframes write-line { from { stroke-dasharray: 0 800; } to { stroke-dasharray: 800 800; } }
+@keyframes beat { 15%, 42% { transform: scale(1.26); } 28%, 58% { transform: scale(1); } }
+@keyframes hesitate { 37% { transform: rotate(-12deg); } 65% { transform: rotate(-7deg); } }
+
+html { scroll-padding-top: 8rem; }
+#paths, #guide, .study-card { scroll-margin-top: 0; }
