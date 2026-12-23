@@ -86,9 +86,15 @@ export const copy = {
     reassurance: "There is no sign-up. You can skip any step. Your writing stays on this device.",
   },
   intro: {
-    lead: 'No pressure. Go at your own pace.',
-    storyTitle: 'Watch story',
-    storyMeta: '2–3 min',
+    lead: 'Follow the steps in order or choose any one to begin.',
+    last: 'Last visited',
+    goals: {
+      stage: 'When the room goes quiet and your mind goes blank, practise getting your first sentence out.',
+      ask: 'Have a question but hesitate to raise your hand? Try putting it into words, then saying it out loud.',
+      overthinking: 'When a conversation keeps replaying, try setting the thought aside and choosing when to return to it.',
+    },
+    storyTitle: 'Listen or read',
+    storyMeta: '6 scenes · 2 voices',
     writeTitle: 'Write privately',
     writeMeta: 'Optional · 3 min',
     exerciseTitle: 'One exercise',

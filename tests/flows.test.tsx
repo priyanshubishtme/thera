@@ -110,6 +110,20 @@ describe('every step can be skipped', () => {
 });
 
 describe('back buttons and story controls', () => {
+  it('can resume from home, keeping each journey separate', async () => {
+    const user = userEvent.setup();
+    renderApp('/path/stage/story');
+    await user.click(screen.getByRole('button', { name: 'Next scene' }));
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+    await user.click(screen.getByRole('link', { name: /Resume Stage Freeze/ }));
+    expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Journey overview' }));
+    await user.click(screen.getByRole('link', { name: 'All journeys' }));
+    await user.click(screen.getByRole('link', { name: /Overthinking/ }));
+    await user.click(screen.getByRole('link', { name: /Listen or read/ }));
+    expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
+  });
+
   it('jumps between activities and resumes each one on the same path', async () => {
     const user = userEvent.setup();
     renderApp('/path/stage/story');

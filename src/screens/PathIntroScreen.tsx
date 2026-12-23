@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useVisits } from '../app/visit';
 import { buttonClasses } from '../components/Button';
@@ -10,28 +10,13 @@ import { copy } from '../content/copy.en';
 import { EXERCISES } from '../content/exercises';
 import { getPath } from '../content/paths';
 import { loadRating, saveRatingBefore } from '../lib/progress';
-import { shouldReduceMotion } from '../lib/settings';
-
-const NightScene = lazy(() =>
-  import('../visuals/NightScene').then((module) => ({ default: module.NightScene })),
-);
-const GlowTrail = lazy(() => import('../visuals/GlowTrail'));
-
-function NightStill() {
-  return (
-    <div
-      aria-hidden="true"
-      data-visual="still"
-      className="absolute inset-0 bg-[linear-gradient(180deg,#07152F_0%,#0C2549_55%,#123A6B_100%)]"
-    />
-  );
-}
+import { SceneIllustration } from '../visuals/SceneIllustration';
+import { ActivityIcon } from '../components/JourneyNav';
 
 export function PathIntroScreen() {
   const { id } = useParams();
   const path = getPath(id);
   const [rating, setRating] = useState<number | null>(() => path ? loadRating(path.id).before ?? null : null);
-  const still = shouldReduceMotion();
   const visits = useVisits();
 
   if (!path) return <InvalidPath />;
@@ -50,92 +35,68 @@ export function PathIntroScreen() {
     },
     { key: 'practice', title: copy.intro.practiceTitle, meta: copy.intro.practiceMeta },
     { key: 'why', title: copy.intro.whyTitle, meta: copy.intro.whyMeta },
-  ];
+  ] as const;
+  const last = visits.get(path.id)?.last;
+  const resume = last && last !== 'done' ? last : undefined;
+  const base = `/path/${path.id}`;
 
   return (
     <>
-      <div className="on-dark relative isolate overflow-hidden bg-night text-cream">
-        <VisualBoundary fallback={<NightStill />}>
-          <Suspense fallback={<NightStill />}>
-            <NightScene pathId={path.id} variant="intro" still={still} />
-          </Suspense>
-        </VisualBoundary>
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-night/70 via-night/45 to-night/85"
-        />
-        {!still && (
-          <VisualBoundary fallback={null}>
-            <Suspense fallback={null}>
-              <GlowTrail />
-            </Suspense>
-          </VisualBoundary>
-        )}
-        <div className="relative z-10">
-          <Header backTo="/" tone="dark" />
-          <div className="mx-auto w-full max-w-column px-4 pb-11 pt-8">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-peach">
-              {path.title}
-            </p>
-            <h1 className="mt-2 font-heading text-3xl font-extrabold leading-tight text-cream sm:text-4xl">
-              {copy.paths.introTitle}
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-cream/85">{copy.intro.lead}</p>
+      <Header backTo="/" />
+      <main id="main" tabIndex={-1}
+        className="mx-auto grid w-full max-w-6xl flex-1 content-start items-start gap-7 px-5 pb-12 pt-4 focus:outline-none sm:px-6 md:grid-cols-2 md:gap-x-10 md:pt-10 lg:gap-x-16">
+        <section className="md:row-span-2">
+          <Link to="/#paths" className="mb-3 inline-flex min-h-11 items-center gap-2 font-bold hover:underline">
+            <span aria-hidden="true">←</span> {copy.steps.all}
+          </Link>
+          <div className="aspect-[2.55] overflow-hidden rounded-card bg-night md:aspect-[1.9]">
+            <VisualBoundary fallback={null}><SceneIllustration pathId={path.id} sceneIndex={0} /></VisualBoundary>
           </div>
-        </div>
-      </div>
-
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-6 focus:outline-none"
-      >
-        <ol className="flex flex-col gap-2.5">
-          {rows.map((row, index) => (
-            <li key={row.key}>
-              <Link
-                to={`/path/${path.id}/${row.key}`}
-                className="flex items-center gap-3 rounded-2xl border border-teal/10 bg-white p-4 shadow-sm hover:border-teal/40"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream font-heading text-sm font-bold text-accent"
-                >
-                  {index + 1}
-                </span>
-                <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                  <span className="font-medium text-teal">{row.title}</span>
-                  <span className="text-sm text-neutralink">{row.meta}</span>
-                </span>
-                <span aria-hidden="true">→</span>
+          <h1 className="mt-5 font-display text-5xl leading-none tracking-tight text-teal-deep lg:text-7xl">{path.title}</h1>
+          <p className="mt-3 max-w-md text-lg leading-relaxed text-[#435956]">{copy.intro.goals[path.id]}</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1">
+            {resume && (
+              <Link to={`${base}/${resume}`} className={buttonClasses('primary')}>
+                {copy.steps.resume} {copy.steps.short[resume]} <span aria-hidden="true">→</span>
               </Link>
-            </li>
-          ))}
-        </ol>
+            )}
+            <Link to={`${base}/story`} onClick={(event) => {
+              if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) visits.delete(path.id);
+            }} className={resume ? 'inline-flex min-h-12 items-center font-bold underline' : buttonClasses('primary')}>
+              {copy.intro.start} <span aria-hidden="true" className="ml-2">→</span>
+            </Link>
+            <Link to={`${base}/exercise`} className="inline-flex min-h-12 items-center font-bold underline underline-offset-4">
+              {copy.intro.skipToExercise}
+            </Link>
+          </div>
+        </section>
 
-        <div className="mt-6">
-          <RatingScale
-            label={copy.intro.ratingLabel}
-            hint={copy.intro.ratingHint}
-            value={rating}
-            onChange={(value) => {
-              setRating(value);
-              saveRatingBefore(path.id, value);
-            }}
-          />
-        </div>
-
-        <div className="mt-6 flex flex-col gap-3">
-          <Link to={`/path/${path.id}/story`} onClick={() => visits.delete(path.id)} className={buttonClasses('primary', 'w-full')}>
-            {copy.intro.start}
-          </Link>
-          <Link
-            to={`/path/${path.id}/exercise`}
-            className={buttonClasses('secondary', 'w-full')}
-          >
-            {copy.intro.skipToExercise}
-          </Link>
-        </div>
+        <section className="md:pt-2">
+          <h2 className="text-2xl font-bold text-teal-deep sm:text-3xl">{copy.paths.introTitle}</h2>
+          <p className="mt-2 text-[#435956]">{copy.intro.lead}</p>
+          <ol className="mt-4 divide-y divide-teal/10 overflow-hidden rounded-3xl bg-white shadow-soft">
+            {rows.map(({ key, title, meta }, i) => (
+              <li key={key}>
+                <Link to={`${base}/${key}`} className="flex items-center gap-3 p-4 hover:bg-teal/5 focus-visible:-outline-offset-4">
+                  <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${key === resume ? 'bg-teal text-white' : 'bg-[#e4eeea]'}`}>
+                    <ActivityIcon step={key} />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block font-bold">{i + 1}. {title}</span>
+                    <span className="block text-sm text-[#536661]">{meta}</span>
+                  </span>
+                  {key === resume && <span className="text-xs font-bold text-accent">{copy.intro.last}</span>}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <RatingScale label={copy.intro.ratingLabel} hint={copy.intro.ratingHint} value={rating}
+          onChange={(value) => {
+            setRating(value);
+            saveRatingBefore(path.id, value);
+          }} />
       </main>
     </>
   );
