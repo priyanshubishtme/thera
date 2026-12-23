@@ -88,6 +88,10 @@
     border-radius: 6px;
   }
 
+  .on-dark :focus-visible {
+    outline-color: #e8a87c;
+  }
+
   button,
   a {
     touch-action: manipulation;

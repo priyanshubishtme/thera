@@ -5,14 +5,16 @@ import { Logo } from './Logo';
 
 interface HeaderProps {
   backTo?: string;
+  tone?: 'light' | 'dark';
 }
 
 /**
  * Every screen uses this header, so Help is always one tap away.
  * Inner screens show Back beside Help and Settings; the home header shows the logo.
  */
-export function Header({ backTo }: HeaderProps) {
+export function Header({ backTo, tone = 'light' }: HeaderProps) {
   const navigate = useNavigate();
+  const onDark = tone === 'dark';
 
   return (
     <header className="safe-top mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 pb-2">
@@ -20,7 +22,9 @@ export function Header({ backTo }: HeaderProps) {
         <button
           type="button"
           onClick={() => navigate(backTo)}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 pr-4 text-sm font-bold text-teal hover:bg-teal/5"
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 pr-4 text-sm font-bold ${
+            onDark ? 'text-cream hover:bg-white/10' : 'text-teal hover:bg-teal/5'
+          }`}
         >
           <svg
             aria-hidden="true"
@@ -48,11 +52,15 @@ export function Header({ backTo }: HeaderProps) {
       )}
 
       <div className="flex items-center gap-2">
-        <HelpButton />
+        <HelpButton tone={tone} />
         <Link
           to="/settings"
           aria-label={copy.nav.settings}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-teal/25 bg-white px-3 text-sm font-medium text-teal shadow-sm transition-colors hover:border-teal/50"
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-sm transition-colors ${
+            onDark
+              ? 'border-cream/30 bg-white/10 text-cream hover:border-cream/60'
+              : 'border-teal/25 bg-white text-teal hover:border-teal/50'
+          }`}
         >
           <svg
             aria-hidden="true"

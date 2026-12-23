@@ -1,14 +1,24 @@
 import { copy } from '../content/copy.en';
 import { useHelp } from './HelpSheet';
 
-export function HelpButton({ className = '' }: { className?: string }) {
+export function HelpButton({
+  className = '',
+  tone = 'light',
+}: {
+  className?: string;
+  tone?: 'light' | 'dark';
+}) {
   const { openHelp } = useHelp();
   return (
     <button
       type="button"
       onClick={openHelp}
       aria-haspopup="dialog"
-      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-teal/25 bg-white px-4 text-sm font-bold text-teal shadow-sm transition-colors hover:border-teal/50 ${className}`}
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-sm font-bold shadow-sm transition-colors ${
+        tone === 'dark'
+          ? 'border-cream/30 bg-white/10 text-cream hover:border-cream/60'
+          : 'border-teal/25 bg-white text-teal hover:border-teal/50'
+      } ${className}`}
     >
       <svg
         aria-hidden="true"
