@@ -4,6 +4,7 @@ import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
 import { RatingScale } from '../components/RatingScale';
+import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { EXERCISES } from '../content/exercises';
 import { getPath } from '../content/paths';
@@ -52,17 +53,21 @@ export function PathIntroScreen() {
   return (
     <>
       <div className="on-dark relative isolate overflow-hidden bg-night text-cream">
-        <Suspense fallback={<NightStill />}>
-          <NightScene pathId={path.id} variant="intro" still={still} />
-        </Suspense>
+        <VisualBoundary fallback={<NightStill />}>
+          <Suspense fallback={<NightStill />}>
+            <NightScene pathId={path.id} variant="intro" still={still} />
+          </Suspense>
+        </VisualBoundary>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-night/70 via-night/45 to-night/85"
         />
         {!still && (
-          <Suspense fallback={null}>
-            <GlowTrail />
-          </Suspense>
+          <VisualBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <GlowTrail />
+            </Suspense>
+          </VisualBoundary>
         )}
         <div className="relative z-10">
           <Header backTo="/" tone="dark" />

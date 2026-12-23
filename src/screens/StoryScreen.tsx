@@ -4,6 +4,7 @@ import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
 import { ProgressDots } from '../components/ProgressDots';
+import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
 import { STORIES } from '../content/stories';
@@ -91,14 +92,18 @@ export function StoryScreen() {
 
   return (
     <div className="on-dark relative isolate flex flex-1 flex-col overflow-hidden bg-night text-cream">
-      <Suspense fallback={<SceneStill />}>
-        <NightScene pathId={path.id} variant="story" still={still} className="opacity-40" />
-      </Suspense>
+      <VisualBoundary fallback={<SceneStill />}>
+        <Suspense fallback={<SceneStill />}>
+          <NightScene pathId={path.id} variant="story" still={still} className="opacity-40" />
+        </Suspense>
+      </VisualBoundary>
       <div aria-hidden="true" className="absolute inset-0 bg-night/60" />
       {!still && (
-        <Suspense fallback={null}>
-          <GlowTrail />
-        </Suspense>
+        <VisualBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <GlowTrail />
+          </Suspense>
+        </VisualBoundary>
       )}
 
       <div className="relative z-10 flex flex-1 flex-col">
@@ -113,11 +118,13 @@ export function StoryScreen() {
           <h1 className="sr-only">{copy.story.heading.replace('{path}', path.title)}</h1>
 
           <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-card-lg border border-white/10 bg-night-mid shadow-card">
-            <Suspense fallback={<SceneStill />}>
-              <div key={scene.id} className="scene-fade absolute inset-0">
-                <SceneIllustration pathId={path.id} sceneIndex={index} />
-              </div>
-            </Suspense>
+            <VisualBoundary fallback={<SceneStill />}>
+              <Suspense fallback={<SceneStill />}>
+                <div key={scene.id} className="scene-fade absolute inset-0">
+                  <SceneIllustration pathId={path.id} sceneIndex={index} />
+                </div>
+              </Suspense>
+            </VisualBoundary>
             <div
               aria-hidden="true"
               className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-night/85 to-transparent"

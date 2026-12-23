@@ -2,6 +2,7 @@ import { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
+import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { PATHS } from '../content/paths';
 import { shouldReduceMotion } from '../lib/settings';
@@ -51,9 +52,11 @@ export function HomeScreen() {
           aria-labelledby="home-title"
           className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#F6E3D8_0%,#E6DEF0_38%,#C9D7EE_72%,#A8BEDF_100%)] pb-[250px] sm:pb-[310px]"
         >
-          <Suspense fallback={<HeroStill />}>
-            <DawnHero still={still} />
-          </Suspense>
+          <VisualBoundary fallback={<HeroStill />}>
+            <Suspense fallback={<HeroStill />}>
+              <DawnHero still={still} />
+            </Suspense>
+          </VisualBoundary>
 
           <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-4 pt-10 text-center sm:pt-14">
             <h1

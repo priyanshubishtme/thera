@@ -68,9 +68,11 @@ export function WhyScreen() {
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-night/50 via-night/20 to-night/75"
       />
       {!still && (
-        <Suspense fallback={null}>
-          <GlowTrail />
-        </Suspense>
+        <VisualBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <GlowTrail />
+          </Suspense>
+        </VisualBoundary>
       )}
 
       <div className="relative z-10 flex flex-1 flex-col">
