@@ -14,6 +14,10 @@ export const copy = {
   },
   steps: {
     progressLabel: 'Journey progress',
+    short: { story: 'Story', write: 'Write', exercise: 'Exercise', practice: 'Practice', why: 'Why', done: 'Done' },
+    overview: 'Journey overview',
+    all: 'All journeys',
+    resume: 'Resume',
     story: 'Story',
     write: 'Private writing',
     exercise: 'One exercise',
@@ -23,6 +27,7 @@ export const copy = {
   },
   nav: {
     home: 'Home',
+    overview: 'Overview',
     about: 'About',
     sources: 'Sources',
     surveys: 'Surveys',
@@ -62,6 +67,9 @@ export const copy = {
     close: 'Close help',
   },
   home: {
+    explore: 'Explore Thera',
+    journeys: 'Journeys',
+    guide: 'How it works',
     headline: "You're not alone in going blank",
     sub: "Choose what you're feeling right now. We'll take it one small step at a time.",
     choosePath: 'Choose a path',

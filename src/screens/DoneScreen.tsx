@@ -53,7 +53,7 @@ export function DoneScreen() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
+        className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-4 focus:outline-none"
       >
         <EditorialHeader
           eyebrow={copy.done.eyebrow.replace('{path}', path.title)}

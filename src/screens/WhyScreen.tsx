@@ -5,7 +5,6 @@ import { buttonClasses } from '../components/Button';
 import { EvidenceLink } from '../components/EvidenceLink';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
-import { ProgressDots } from '../components/ProgressDots';
 import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
@@ -51,7 +50,7 @@ export function WhyScreen() {
   const showBrain = !still && hasWebGL();
 
   return (
-    <div className="on-dark relative isolate flex flex-1 flex-col overflow-hidden bg-[radial-gradient(circle_at_50%_0%,#123A6B_0%,#07152F_62%)] text-cream">
+    <div className="on-dark relative isolate flex flex-1 flex-col overflow-clip bg-[radial-gradient(circle_at_50%_0%,#123A6B_0%,#07152F_62%)] text-cream">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         {showBrain ? (
           <VisualBoundary fallback={<BrainStill />}>
@@ -80,9 +79,8 @@ export function WhyScreen() {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-2 focus:outline-none"
+          className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-2 focus:outline-none"
         >
-          <ProgressDots current="why" tone="dark" />
           <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-peach">
             {path.title}
           </p>
@@ -91,7 +89,7 @@ export function WhyScreen() {
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-cream/85">{copy.why.caution}</p>
 
-          <div className="mt-8 flex flex-col gap-24 pb-10">
+          <div className="mt-8 flex flex-col gap-5 pb-10">
             {sections.map((section, index) => (
               <section
                 key={section.key}

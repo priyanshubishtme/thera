@@ -14,7 +14,7 @@ export function HelpButton({
       type="button"
       onClick={openHelp}
       aria-haspopup="dialog"
-      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-sm font-bold shadow-sm transition-colors ${
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-2.5 sm:px-4 text-sm font-bold shadow-sm transition-colors ${
         tone === 'dark'
           ? 'border-cream/30 bg-white/10 text-cream hover:border-cream/60'
           : 'border-teal/25 bg-white text-teal hover:border-teal/50'

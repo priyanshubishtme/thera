@@ -1,5 +1,6 @@
 import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useVisits } from '../app/visit';
 import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
@@ -31,6 +32,7 @@ export function PathIntroScreen() {
   const path = getPath(id);
   const [rating, setRating] = useState<number | null>(() => path ? loadRating(path.id).before ?? null : null);
   const still = shouldReduceMotion();
+  const visits = useVisits();
 
   if (!path) return <InvalidPath />;
 
@@ -124,7 +126,7 @@ export function PathIntroScreen() {
         </div>
 
         <div className="mt-6 flex flex-col gap-3">
-          <Link to={`/path/${path.id}/story`} className={buttonClasses('primary', 'w-full')}>
+          <Link to={`/path/${path.id}/story`} onClick={() => visits.delete(path.id)} className={buttonClasses('primary', 'w-full')}>
             {copy.intro.start}
           </Link>
           <Link

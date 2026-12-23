@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from 'react';
 import { useLocation, useOutletContext } from 'react-router-dom';
 import type { NarrationVoice } from '../content/stories';
+import { getPath } from '../content/paths';
+import { activities, type Activity } from '../components/JourneyNav';
 
 interface Visit {
   scene: number;
@@ -9,6 +11,7 @@ interface Visit {
   followVoice: boolean;
   steps: string[];
   breathingSeconds: number;
+  last: Activity;
 }
 
 export type Visits = Map<string, Partial<Visit>>;
@@ -17,16 +20,30 @@ export function useVisits() {
   return useOutletContext<Visits>();
 }
 
-/** Keep only non-text activity state, scoped to this tab and history entry. */
+// A journey lives in this tab only. All links into a path share the same
+// checkpoint, including the step bar, overview and home resume shortcut.
+export function useCurrentJourney() {
+  const visits = useVisits();
+  const { pathname } = useLocation();
+  const [, , id, step] = pathname.split('/');
+  useLayoutEffect(() => {
+    const path = getPath(id);
+    const last = activities.find((item) => item === step);
+    if (!path || !last) return;
+    const checkpoint = visits.get(id);
+    visits.delete(id);
+    visits.set(id, { ...checkpoint, last });
+  }, [id, step, visits]);
+}
+
 export function useVisitState<K extends keyof Visit>(field: K, initial: Visit[K]) {
   const visits = useVisits();
-  const { key } = useLocation();
-  const [value, setValue] = useState<Visit[K]>(() => visits.get(key)?.[field] ?? initial);
+  const id = useLocation().pathname.split('/')[2];
+  const [value, setValue] = useState<Visit[K]>(() => visits.get(id)?.[field] ?? initial);
 
   useLayoutEffect(() => {
-    visits.set(key, { ...visits.get(key), [field]: value });
-    if (visits.size > 50) visits.delete(visits.keys().next().value!);
-  }, [visits, key, field, value]);
+    if (getPath(id)) visits.set(id, { ...visits.get(id), [field]: value });
+  }, [visits, id, field, value]);
 
   return [value, setValue] as const;
 }

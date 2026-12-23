@@ -6,7 +6,6 @@ import { BreathingTimer } from '../components/BreathingTimer';
 import { EvidenceLink } from '../components/EvidenceLink';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
-import { ProgressDots } from '../components/ProgressDots';
 import { copy } from '../content/copy.en';
 import { BREATHING, EXERCISES } from '../content/exercises';
 import { loadWriting } from '../lib/progress';
@@ -27,9 +26,8 @@ export function ExerciseScreen() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-3 focus:outline-none"
+        className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-3 focus:outline-none"
       >
-        <ProgressDots current="exercise" />
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-accent">
           {path.title} · {copy.exercise.crumb}
         </p>

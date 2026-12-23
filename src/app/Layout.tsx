@@ -10,6 +10,8 @@ export function Layout() {
   const { pathname, hash } = useLocation();
   const [visits] = useState<Visits>(() => new Map());
   useLayoutEffect(() => {
+    const mainTitle = document.querySelector('h1')?.textContent;
+    document.title = mainTitle ? `${mainTitle} · ${copy.app.name}` : copy.app.name;
     const target = hash && document.getElementById(hash.slice(1));
     if (target) {
       target.scrollIntoView?.({ block: 'start', behavior: 'instant' });

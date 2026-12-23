@@ -5,7 +5,6 @@ import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { useHelp } from '../components/HelpSheet';
 import { InvalidPath } from '../components/InvalidPath';
-import { ProgressDots } from '../components/ProgressDots';
 import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
@@ -131,7 +130,7 @@ export function StoryScreen() {
   };
 
   return (
-    <div className="on-dark relative isolate flex flex-1 flex-col overflow-hidden bg-night text-cream">
+    <div className="on-dark relative isolate flex flex-1 flex-col overflow-clip bg-night text-cream">
       <SceneStill />
       <div className="relative z-10 flex flex-1 flex-col">
         <Header backTo={`/path/${path.id}`} tone="dark" />
@@ -139,9 +138,8 @@ export function StoryScreen() {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto flex w-full max-w-column flex-1 flex-col px-4 pb-8 pt-2 focus:outline-none"
+          className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-8 pt-2 focus:outline-none"
         >
-          <ProgressDots current="story" tone="dark" />
           <h1 className="mt-3 font-heading text-xl font-bold">{copy.story.heading.replace('{path}', path.title)}</h1>
 
           <div className="relative mt-4 flex min-h-[clamp(12rem,30dvh,20rem)] items-end overflow-hidden rounded-card-lg border border-white/10 bg-night-mid shadow-card">

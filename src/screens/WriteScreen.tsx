@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
-import { ProgressDots } from '../components/ProgressDots';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
 import { WRITING_MAX, clearWriting, loadWriting, saveWriting } from '../lib/progress';
@@ -73,9 +72,8 @@ export function WriteScreen() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-3 focus:outline-none"
+        className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-3 focus:outline-none"
       >
-        <ProgressDots current="write" />
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-accent">
           {path.title}
         </p>

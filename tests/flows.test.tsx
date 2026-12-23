@@ -110,6 +110,22 @@ describe('every step can be skipped', () => {
 });
 
 describe('back buttons and story controls', () => {
+  it('jumps between activities and resumes each one on the same path', async () => {
+    const user = userEvent.setup();
+    renderApp('/path/stage/story');
+    const progress = () => screen.getByRole('navigation', { name: 'Journey progress' });
+    expect(progress().querySelector('[aria-current="step"]')).toHaveTextContent('Story');
+    await user.click(screen.getByRole('button', { name: 'Next scene' }));
+    await user.click(screen.getByRole('link', { name: 'Exercise' }));
+    await user.click(screen.getAllByRole('checkbox')[1]);
+    await user.click(screen.getByRole('link', { name: 'Story' }));
+    expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Exercise' }));
+    expect(screen.getAllByRole('checkbox')[1]).toBeChecked();
+    await user.click(screen.getByRole('link', { name: 'Journey overview' }));
+    expect(screen.getByRole('link', { name: 'Start journey' })).toHaveAttribute('href', '/path/stage/story');
+  });
+
   it('returns to the path chooser and offers a way home from a deep link', async () => {
     const user = userEvent.setup();
     renderApp('/');

@@ -4,7 +4,6 @@ import { buttonClasses } from '../components/Button';
 import { EvidenceLink } from '../components/EvidenceLink';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
-import { ProgressDots } from '../components/ProgressDots';
 import { copy } from '../content/copy.en';
 import { LADDERS } from '../content/ladders';
 import { getPath } from '../content/paths';
@@ -35,9 +34,8 @@ export function PracticeScreen() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-3 focus:outline-none"
+        className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-3 focus:outline-none"
       >
-        <ProgressDots current="practice" />
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-accent">
           {path.title}
         </p>
