@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
+import { EditorialHeader } from '../components/EditorialHeader';
 import { Header } from '../components/Header';
 import { copy } from '../content/copy.en';
 
@@ -19,11 +20,11 @@ export function AboutScreen() {
         tabIndex={-1}
         className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">About</p>
-        <h1 className="mt-1.5 font-display text-4xl leading-tight text-teal sm:text-5xl">
-          {copy.aboutPage.heading}
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-teal">{copy.aboutPage.lead}</p>
+        <EditorialHeader
+          eyebrow={copy.aboutPage.eyebrow}
+          title={copy.aboutPage.heading}
+          lead={copy.aboutPage.lead}
+        />
 
         <p className="mt-5 rounded-card border border-accent/25 bg-white px-5 py-4 text-sm font-medium leading-relaxed text-accent shadow-soft">
           {copy.app.disclaimer}

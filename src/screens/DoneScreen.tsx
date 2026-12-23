@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
+import { EditorialHeader } from '../components/EditorialHeader';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
 import { RatingScale } from '../components/RatingScale';
@@ -51,9 +52,11 @@ export function DoneScreen() {
         tabIndex={-1}
         className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">{path.title}</p>
-        <h1 className="mt-1.5 text-3xl font-extrabold leading-tight">{copy.done.heading}</h1>
-        <p className="mt-2 text-base leading-relaxed text-neutralink">{copy.done.body}</p>
+        <EditorialHeader
+          eyebrow={copy.done.eyebrow.replace('{path}', path.title)}
+          title={copy.done.heading}
+          lead={copy.done.body}
+        />
 
         <section className="mt-6" aria-labelledby="after-heading">
           <h2 id="after-heading" className="mb-3 text-lg font-bold text-teal">

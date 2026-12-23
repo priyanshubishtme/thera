@@ -13,7 +13,9 @@ export function PrivacyScreen() {
         tabIndex={-1}
         className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Privacy</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
+          {copy.privacyPage.eyebrow}
+        </p>
         <h1 className="mt-1.5 font-display text-4xl leading-tight text-teal sm:text-5xl">
           {copy.privacyPage.heading}
         </h1>

@@ -232,3 +232,42 @@
 .star-shoot-delay {
   animation-delay: 4s;
 }
+
+@keyframes gentle-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+.float-slow {
+  animation: gentle-float 7s ease-in-out infinite alternate;
+}
+
+.float-slower {
+  animation: gentle-float 10s ease-in-out infinite alternate-reverse;
+}
+
+.study-card {
+  transform: rotate(-0.5deg);
+  transition: transform 200ms ease;
+}
+
+.study-card:nth-child(even) {
+  transform: rotate(0.5deg);
+}
+
+.study-card:hover,
+.study-card:focus,
+.study-card:focus-within {
+  transform: rotate(0deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-card,
+  .study-card:nth-child(even) {
+    transform: none;
+  }
+}

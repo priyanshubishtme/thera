@@ -1,4 +1,5 @@
 import { Chart } from '../components/Chart';
+import { EditorialHeader } from '../components/EditorialHeader';
 import { Header } from '../components/Header';
 import { copy } from '../content/copy.en';
 import { SURVEYS, TEXT_STATS } from '../content/surveys';
@@ -12,15 +13,11 @@ export function SurveysScreen() {
         tabIndex={-1}
         className="mx-auto w-full max-w-3xl flex-1 px-4 pb-12 pt-4 focus:outline-none"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
-          {copy.surveysPage.eyebrow}
-        </p>
-        <h1 className="mt-1.5 font-display text-4xl leading-tight text-teal sm:text-5xl">
-          {copy.surveysPage.heading}
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutralink">
-          {copy.surveysPage.lead}
-        </p>
+        <EditorialHeader
+          eyebrow={copy.surveysPage.eyebrow}
+          title={copy.surveysPage.heading}
+          lead={copy.surveysPage.lead}
+        />
 
         <div className="mt-6 flex flex-col gap-5">
           {SURVEYS.map((survey) => (

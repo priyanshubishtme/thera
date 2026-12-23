@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
+import { EditorialHeader } from '../components/EditorialHeader';
 import { Header } from '../components/Header';
 import { copy } from '../content/copy.en';
 import { EVIDENCE } from '../content/evidence';
@@ -77,13 +78,11 @@ export function SourcesScreen() {
         tabIndex={-1}
         className="mx-auto w-full max-w-3xl flex-1 px-4 pb-12 pt-4 focus:outline-none"
       >
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Evidence</p>
-        <h1 className="mt-1.5 font-display text-4xl leading-tight text-teal sm:text-5xl">
-          {copy.sourcesPage.heading}
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutralink">
-          {copy.sourcesPage.note}
-        </p>
+        <EditorialHeader
+          eyebrow={copy.sourcesPage.eyebrow}
+          title={copy.sourcesPage.heading}
+          lead={copy.sourcesPage.note}
+        />
 
         <div className="mt-6 rounded-card-lg border border-teal/10 bg-white p-4 shadow-soft sm:p-5">
           <label htmlFor="sources-search" className="block text-sm font-bold text-teal">
@@ -168,7 +167,7 @@ export function SourcesScreen() {
                   id={record.id}
                   tabIndex={-1}
                   aria-labelledby={`${record.id}-title`}
-                  className="scroll-mt-4 rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft transition-transform duration-200 focus:outline-none focus-visible:rotate-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:p-6"
+                  className="study-card scroll-mt-4 rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal sm:p-6"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>

@@ -188,6 +188,7 @@ export const copy = {
     },
   },
   done: {
+    eyebrow: '{path}',
     heading: 'Well done',
     body: 'You gave this some time. That is enough for today.',
     afterHeading: 'After the ladder',
@@ -223,6 +224,7 @@ export const copy = {
       'Thera has no account and no server. Your writing, ticks and ratings stay in this browser.',
   },
   aboutPage: {
+    eyebrow: 'About',
     heading: 'About Thera',
     lead: 'Thera is a small self-help website for adults 18 and older. It is for moments many students recognise: going blank on stage, holding a question back, and replaying a conversation.',
     whatHeading: 'What this is',
@@ -243,6 +245,7 @@ export const copy = {
     privacyLink: 'Read privacy and limits',
   },
   privacyPage: {
+    eyebrow: 'Privacy',
     heading: 'Privacy and limits',
     lead: 'Thera is a static website. It has no server, no account and no analytics.',
     dataHeading: 'What stays on this device',
@@ -262,6 +265,7 @@ export const copy = {
     openSettings: 'Open settings',
   },
   sourcesPage: {
+    eyebrow: 'Evidence',
     heading: 'Sources',
     note: 'A study link shows where an idea comes from. It does not promise it will work for you.',
     searchLabel: 'Search sources',
