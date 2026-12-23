@@ -1,20 +1,180 @@
-import { useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Button, buttonClasses } from '../components/Button';
+import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
-import { PlaceholderScreen } from '../components/PlaceholderScreen';
+import { ProgressDots } from '../components/ProgressDots';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
+import { WRITING_MAX, clearWriting, loadWriting, saveWriting } from '../lib/progress';
+import { isStorageAvailable } from '../lib/storage';
+
+type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
 export function WriteScreen() {
   const { id } = useParams();
   const path = getPath(id);
+  const [text, setText] = useState(() => (path ? loadWriting(path.id) : ''));
+  const [status, setStatus] = useState<SaveState>(() => (text ? 'saved' : 'idle'));
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [storageOk] = useState<boolean>(() => isStorageAvailable());
+  const timerRef = useRef<number | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
   if (!path) return <InvalidPath />;
 
+  const prompt = copy.write.prompts[path.id];
+
+  const handleChange = (value: string) => {
+    const next = value.slice(0, WRITING_MAX);
+    setText(next);
+    if (!storageOk) {
+      setStatus('error');
+      return;
+    }
+    const ok = saveWriting(path.id, next);
+    setStatus(ok ? 'saving' : 'error');
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setStatus(ok ? 'saved' : 'error'), 400);
+  };
+
+  const confirmClear = () => {
+    clearWriting(path.id);
+    setText('');
+    setStatus('idle');
+    setConfirmingClear(false);
+    textareaRef.current?.focus();
+  };
+
+  const statusLabel =
+    status === 'saved'
+      ? copy.write.saved
+      : status === 'saving'
+        ? copy.write.saving
+        : status === 'error'
+          ? storageOk
+            ? copy.write.saveFailed
+            : ''
+          : '';
+
   return (
-    <PlaceholderScreen
-      backTo={`/path/${path.id}/story`}
-      crumb={`${path.title} · ${copy.screens.write.crumb}`}
-      title={copy.screens.write.title}
-      body={copy.paths.screenPlaceholder}
-    />
+    <>
+      <Header backTo={`/path/${path.id}/story`} />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-3 focus:outline-none"
+      >
+        <ProgressDots current="write" />
+        <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-accent">
+          {path.title}
+        </p>
+        <h1 className="mt-1.5 text-3xl font-extrabold leading-tight">{copy.write.heading}</h1>
+
+        {!storageOk && (
+          <p
+            role="alert"
+            className="mt-4 rounded-2xl border border-accent/25 bg-white px-4 py-3 text-sm font-medium leading-relaxed text-accent"
+          >
+            {copy.write.storageUnavailable}
+          </p>
+        )}
+
+        <div className="mt-5 rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft">
+          <div className="flex items-start justify-between gap-3">
+            <label
+              htmlFor="private-writing"
+              className="block font-heading text-xl font-bold leading-snug text-teal"
+            >
+              {prompt}
+            </label>
+          </div>
+
+          <textarea
+            ref={textareaRef}
+            id="private-writing"
+            value={text}
+            maxLength={WRITING_MAX}
+            rows={7}
+            onChange={(event) => handleChange(event.target.value)}
+            placeholder={copy.write.placeholder}
+            aria-describedby="writing-privacy writing-counter"
+            className="mt-4 w-full resize-y rounded-2xl border border-teal/20 bg-cream p-4 text-base leading-relaxed text-teal placeholder:text-neutralink/70 focus:border-teal"
+          />
+
+          <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+            <p id="writing-privacy" className="font-medium text-saved">
+              {copy.write.privacy}
+            </p>
+            <p id="writing-counter" className="shrink-0 tabular-nums text-neutralink">
+              {copy.write.counter
+                .replace('{count}', String(text.length))
+                .replace('{max}', String(WRITING_MAX))}
+            </p>
+          </div>
+
+          <p className="mt-2 min-h-[20px] text-sm" aria-live="polite">
+            {statusLabel && (
+              <span className={status === 'error' ? 'font-medium text-coral' : 'font-medium text-saved'}>
+                {statusLabel}
+              </span>
+            )}
+          </p>
+
+          <p className="mt-1 text-sm text-neutralink">
+            <a href="tel:14416" className="underline underline-offset-4 hover:text-teal">
+              {copy.write.helpline}
+            </a>
+          </p>
+        </div>
+
+        {!confirmingClear ? (
+          <button
+            type="button"
+            onClick={() => setConfirmingClear(true)}
+            className="mt-4 inline-flex min-h-[44px] items-center text-sm font-medium text-teal underline underline-offset-4 hover:text-teal-deep"
+          >
+            {copy.write.clear}
+          </button>
+        ) : (
+          <div
+            role="group"
+            aria-label={copy.write.clearConfirmTitle}
+            className="mt-4 rounded-card border border-coral/30 bg-white p-4 shadow-soft"
+          >
+            <p className="font-heading text-lg font-bold text-teal">{copy.write.clearConfirmTitle}</p>
+            <p className="mt-1 text-sm leading-relaxed text-neutralink">{copy.write.clearConfirmBody}</p>
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <Button variant="danger" onClick={confirmClear} className="sm:flex-1">
+                {copy.write.clearConfirmYes}
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => setConfirmingClear(false)}
+                className="sm:flex-1"
+              >
+                {copy.write.clearConfirmNo}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-col gap-3">
+          <Link to={`/path/${path.id}/exercise`} className={buttonClasses('primary', 'w-full')}>
+            {copy.write.done}
+          </Link>
+          <Link to={`/path/${path.id}/exercise`} className={buttonClasses('ghost', 'w-full')}>
+            {copy.write.skip}
+          </Link>
+        </div>
+      </main>
+    </>
   );
 }
