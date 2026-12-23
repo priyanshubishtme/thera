@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { existsSync } from 'node:fs';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -43,5 +43,27 @@ describe('story narration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Sound could not play');
     expect(screen.getAllByText(STORIES.stage.scenes[0].caption).length).toBeGreaterThan(0);
+  });
+
+  it('clears an audio failure when the story advances to a new scene', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play')
+      .mockRejectedValueOnce(new Error('blocked'))
+      .mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    render(<MemoryRouter initialEntries={['/path/stage/story']}><App /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn sound on' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Sound could not play');
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      // Restart the timer after fake timers are installed.
+      fireEvent.click(screen.getByRole('button', { name: 'Pause story' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+      await act(async () => { await vi.advanceTimersByTimeAsync(22000); });
+      expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

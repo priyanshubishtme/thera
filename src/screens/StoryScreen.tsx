@@ -58,6 +58,7 @@ export function StoryScreen() {
     if (index < story.scenes.length - 1) {
       setIndex(index + 1);
       setElapsed(0);
+      setAudioFailed(false);
     } else {
       setPlaying(false);
     }
@@ -101,6 +102,7 @@ export function StoryScreen() {
     if (!playing && isLast && elapsed >= scene.seconds) {
       setIndex(0);
       setElapsed(0);
+      setAudioFailed(false);
     }
     setPlaying((value) => !value);
   };
