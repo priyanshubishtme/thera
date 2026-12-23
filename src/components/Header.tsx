@@ -1,10 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { copy } from '../content/copy.en';
 import { HelpButton } from './HelpButton';
 import { Logo } from './Logo';
 
 interface HeaderProps {
-  backTo?: string;
+  backTo?: string | 'history';
   tone?: 'light' | 'dark';
 }
 
@@ -14,14 +14,24 @@ interface HeaderProps {
  */
 export function Header({ backTo, tone = 'light' }: HeaderProps) {
   const navigate = useNavigate();
+  const location = useLocation();
   const onDark = tone === 'dark';
+
+  const goBack = () => {
+    if (backTo === 'history') {
+      if (location.key !== 'default') navigate(-1);
+      else navigate('/');
+      return;
+    }
+    if (backTo) navigate(backTo);
+  };
 
   return (
     <header className="safe-top mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 pb-2">
       {backTo ? (
         <button
           type="button"
-          onClick={() => navigate(backTo)}
+          onClick={goBack}
           className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 pr-4 text-sm font-bold ${
             onDark ? 'text-cream hover:bg-white/10' : 'text-teal hover:bg-teal/5'
           }`}

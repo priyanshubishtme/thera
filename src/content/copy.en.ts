@@ -207,6 +207,20 @@ export const copy = {
     deleted: 'Your saved data was removed from this device.',
     deleteFailed: 'This browser could not delete the saved data.',
   },
+  settingsPage: {
+    heading: 'Settings',
+    intro: 'These choices are saved only on this device.',
+    playbackHeading: 'Sound and motion',
+    soundTitle: 'Sound',
+    soundBody: 'Narration and audio in stories. Off by default. Nothing plays automatically.',
+    captionsTitle: 'Captions',
+    captionsBody: 'Show captions on story scenes.',
+    motionTitle: 'Reduce motion',
+    motionBody: 'Show still images and turn off movement.',
+    dataHeading: 'Your data',
+    dataBody:
+      'Thera has no account and no server. Your writing, ticks and ratings stay in this browser.',
+  },
   paths: {
     invalidTitle: "We couldn't find that path",
     invalidBody: 'Choose one of the three paths from the home screen.',
