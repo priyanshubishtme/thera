@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+.env*
+design/refs/
+.cloud-attachments/
+.freebuff/
+coverage
+test-results
+playwright-report
+.playwright
+*.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
