@@ -21,6 +21,12 @@ describe('story narration', () => {
     const view = render(<MemoryRouter initialEntries={['/path/stage/story']}><App /></MemoryRouter>);
     const audio = view.container.querySelector('audio')!;
     fireEvent.click(screen.getByRole('button', { name: 'Listen from start of scene' }));
+    Object.defineProperty(audio, 'duration', { configurable: true, value: 3.4 });
+    fireEvent.loadedMetadata(audio);
+    expect(screen.getByRole('slider')).toHaveAttribute('max', '22');
+    fireEvent.change(screen.getByLabelText('Scene timing'), { target: { value: 'voice' } });
+    expect(screen.getByRole('slider')).toHaveAttribute('max', '4');
+    fireEvent.change(screen.getByLabelText('Scene timing'), { target: { value: 'fixed' } });
     fireEvent.ended(audio);
     expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Scene timing'), { target: { value: 'voice' } });

@@ -99,6 +99,7 @@ export const copy = {
     paceLabel: 'Scene timing',
     fixedPace: '22 seconds',
     voicePace: 'Follow voice',
+    listenHint: 'Tap Listen to follow voice',
     pauseHint: 'Time to reflect. Use Next scene to move on now.',
     finalHint: 'Last line. Continue when you’re ready.',
     finished: 'Story complete. Continue to your private reflection or replay the story.',

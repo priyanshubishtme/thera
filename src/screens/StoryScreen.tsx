@@ -39,6 +39,7 @@ export function StoryScreen() {
   const [voice, setVoice] = useVisitState('voice', 'male');
   const [followVoice, setFollowVoice] = useVisitState('followVoice', false);
   const [lineEnded, setLineEnded] = useState(false);
+  const [clip, setClip] = useState<{ src: string; seconds: number }>();
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [replay, setReplay] = useState(0);
@@ -80,7 +81,7 @@ export function StoryScreen() {
     if (!audio || !playing || !soundOn) return;
     // Retain sub-second position on resume. Explicit replays and seeks reset it.
     if (Number.isFinite(audio.duration)) {
-      if (elapsed >= audio.duration || audio.ended) {
+      if (elapsed >= audio.duration || (elapsed > 0 && audio.ended)) {
         setLineEnded(true);
         return;
       }
@@ -103,6 +104,9 @@ export function StoryScreen() {
   const hasAudio = Boolean(audioPath);
   const isLast = index === total - 1;
   const finished = isLast && elapsed >= scene.seconds;
+  const displaySeconds = followVoice && soundOn && !audioFailed && clip && clip.src === audioPath
+    ? Math.min(scene.seconds, clip.seconds)
+    : scene.seconds;
   const showCaptions = settings.captions || !hasAudio || !soundOn || audioFailed;
 
   const goToScene = (nextIndex: number) => {
@@ -174,18 +178,18 @@ export function StoryScreen() {
                 .replace('{total}', String(total))}
             </span>
             <span>
-              {copy.story.timeOf
-                .replace('{elapsed}', String(Math.min(elapsed, scene.seconds)))
-                .replace('{total}', String(scene.seconds))}
+              {followVoice && !soundOn ? copy.story.listenHint : copy.story.timeOf
+                .replace('{elapsed}', String(Math.min(elapsed, displaySeconds)))
+                .replace('{total}', String(displaySeconds))}
             </span>
           </div>
 
           <input
             type="range"
             min={0}
-            max={scene.seconds}
+            max={displaySeconds}
             step={1}
-            value={Math.min(elapsed, scene.seconds)}
+            value={Math.min(elapsed, displaySeconds)}
             onChange={(event) => {
               const time = Number(event.target.value);
               setElapsed(time);
@@ -211,7 +215,10 @@ export function StoryScreen() {
               onEnded={() => setLineEnded(true)}
               onLoadedMetadata={(event) => {
                 const audio = event.currentTarget;
-                if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(elapsed, audio.duration);
+                if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+                setClip({ src: audioPath, seconds: Math.ceil(audio.duration) });
+                audio.currentTime = Math.min(elapsed, audio.duration);
+                setLineEnded(elapsed >= audio.duration);
               }}
               className="hidden"
             />
@@ -224,7 +231,7 @@ export function StoryScreen() {
                 onChange={(event) => {
                   setVoice(event.target.value as NarrationVoice);
                   setLineEnded(false);
-                  if (playing && soundOn) setElapsed(0);
+                  if ((playing && soundOn) || finished) setElapsed(0);
                   setAudioFailed(false);
                 }}
                 className="min-h-11 w-full rounded-xl bg-night-mid px-2 text-cream"

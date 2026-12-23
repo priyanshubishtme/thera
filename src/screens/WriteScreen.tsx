@@ -174,14 +174,14 @@ export function WriteScreen() {
             {copy.write.returnToExercise}
           </Button>
         ) : (
-        <div className="mt-6 flex flex-col gap-3">
-          <Link to={`/path/${path.id}/exercise`} className={buttonClasses('primary', 'w-full')}>
-            {copy.write.done}
-          </Link>
-          <Link to={`/path/${path.id}/exercise`} className={buttonClasses('ghost', 'w-full')}>
-            {copy.write.skip}
-          </Link>
-        </div>
+          <div className="mt-6 flex flex-col gap-3">
+            <Link to={`/path/${path.id}/exercise`} className={buttonClasses('primary', 'w-full')}>
+              {copy.write.done}
+            </Link>
+            <Link to={`/path/${path.id}/exercise`} className={buttonClasses('ghost', 'w-full')}>
+              {copy.write.skip}
+            </Link>
+          </div>
         )}
       </main>
     </>

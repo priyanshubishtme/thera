@@ -18,6 +18,16 @@ A lawyer familiar with India's applicable data and privacy laws should review th
 
 Recruit 8–10 consenting adults, excluding anyone in crisis. Explain that participation is voluntary and that this is not medical care. Test the age gate, help access, story and narration controls, writing, exercises, storage failure and data deletion. Avoid collecting private writing; agree a minimal data handling and consent process before testing. Ask after a week whether participants practised and would return. Summarize findings and resolve serious issues before launch.
 
+## Journey checks before release
+
+Run `npm test` and `npm run build:preview`, then serve the build with `npm run preview`. Use test data in an isolated browser profile for storage and deletion checks.
+
+- On a narrow screen and a desktop, open each path from **Choose a path**. Test both Start journey and direct entry. Verify Back, Home, keyboard focus and the destination of each skip.
+- Try both voices in both timing modes. Check that the default leaves reading time and Follow voice advances after each line. Mute, seek, change voice, interrupt playback with Help, visit Settings, return paused, finish and replay. Block a clip and check that captions and navigation still work.
+- Check a step, follow its evidence link and press Back. Confirm the tick remains. Write a test note from the exercise, return and verify the note stays collapsed until opened.
+- Start the breathing timer. Pause and resume it, open Help, return, reset and let it finish. Confirm the exercise can also be skipped without starting the timer.
+- Complete the ladder, explanation and Done screen. Check ratings, saved ladder ticks, blocked storage and confirmed deletion. Repeat with reduced motion.
+
 ## Narration
 
 The 36 files under `public/audio/male/` and `public/audio/female/` are computer-generated English narration. Listen to both voices in every scene for pronunciation, tone, pacing and caption accuracy; replace any unsuitable clips using the script in `src/assets/captions/story-script.en.md`. Check voice selection, sound on/off, pause, seek, navigation and failure fallback on target devices. Review the voices with the clinical reviewer before launch.

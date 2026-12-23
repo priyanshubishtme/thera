@@ -2,16 +2,17 @@
 
 Thera is a self-help website for adults 18+ who go blank on stage, hesitate to ask questions, or replay conversations. It is self-help practice, not therapy or medical care.
 
-## Status
+## Using Thera
 
-All build phases are in the repo:
+This is a preview pending evidence and professional review. Choose **Stage Freeze**, **Hesitant to Ask** or **Overthinking** on the home page. Each path supports a full journey or direct entry into any activity.
 
-1. Foundation: tooling, tokens, local fonts, header, help sheet, routing, age gate, guarded storage.
-2. Designed screens: home, intro, story player, private writing, practice ladder.
-3. Missing screens: exercises, why it works, done and ratings, settings, about, privacy, errors.
-4. Evidence and surveys: records E1-E8, searchable Sources page, SVG survey charts, build validation.
-5. Visual layer: dawn hero, night scenes, glow trail, lazy particle brain, editorial pages, illustrated stories.
-6. Hardening: accessibility tests, offline service worker, strict headers, flow tests.
+1. Listen to or read a six-scene story. A transcript is available below the player.
+2. Optionally write a private reflection. Someone else using the same browser can see saved writing.
+3. Try one exercise. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. The optional two-minute breathing timer has pause, resume and reset controls.
+4. Pick a practice ladder step. Ticks are saved on this device when browser storage is available.
+5. Read the explanation and its limits, then continue to **Done**. Ratings are optional. Selecting a new starting rating clears the previous ending rating for that path.
+
+**Home** leaves a path directly. **Back** follows the route you took, including skips and visits to Settings or Sources. On a direct link with no previous page in Thera, Back uses the preceding step or home. **Help** is available throughout.
 
 ## Commands
 
@@ -35,7 +36,8 @@ Every evidence record starts as `unchecked`. Only a person who has opened the st
 ## Privacy and safety rules
 
 - No accounts, backend, database, analytics or third-party requests. All writing stays on the device.
-- Private writing, ticking and ratings use `localStorage` keys starting with `mt:v1:`. Only `src/lib/storage.ts` touches `localStorage`, and every call is guarded.
+- Private writing, practice ladder ticks, ratings, settings and age confirmation use `localStorage` keys starting with `mt:v1:`. Only `src/lib/storage.ts` touches `localStorage`, and every call is guarded.
+- The last 50 activity visits can retain scene position, voice, timing, exercise ticks and timer position in tab memory. Back restores these with playback and timers paused. Reloading, opening a fresh activity or deleting data resets this temporary progress. The visit cache contains no private notes.
 - A Help button is on every screen, including the age gate and error fallback. It shows Tele-MANAS numbers `14416` and `1-800-891-4416` as `tel:` links and text, plus 112 for immediate danger.
 - Under-18 choice saves nothing and shows the help numbers.
 - "Delete all my data" removes every `mt:v1:` key after in-page confirmation.
@@ -69,9 +71,12 @@ The site is static. Build with `npm run build:preview` (or `npm run build` after
 
 ### Story narration
 
-On a path overview, choose any activity card or start the journey in order. Back returns to the screen you came from, including after a skip. Each exercise has a checklist for the current visit and can show your saved reflection on request.
+Sound starts off unless enabled in Settings. Choose a male or female voice and press **Listen from start of scene** to hear or repeat the current line. **Play story** respects the sound toggle. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
 
-Each story has male and female narration choices. Use **Listen from start of scene** to hear the current caption immediately or replay it. The story uses still illustrations so you can follow the narration at your own pace. Sound is off by default; select a voice and turn sound on to hear it. Captions remain available and are shown if audio fails. All clips are bundled under `public/audio/{male,female}/` and played from the same origin, with no voice-service requests from visitors. Each file corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within its 22-second scene.
+- **22 seconds** is the default. After the spoken line there is quiet time to reflect. Use **Next scene** to move ahead early.
+- **Follow voice** advances when each spoken line finishes. Muted playback and audio failures use the 22-second caption timer. Failed audio always restores captions.
+
+All 36 clips are bundled under `public/audio/{male,female}/` and played from the same origin. Visitors make no voice-service requests. Each file corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within 22 seconds.
 
 The voices were generated locally using an authorized voice sample, with altered pitch and speech delivery. The original recording and generation tools are not included in the repository. Voice transformation does not guarantee anonymity. Before publishing replacement narration, review every clip for accuracy, clarity and pacing, and check playback and fallback on target devices.
 

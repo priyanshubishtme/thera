@@ -1,7 +1,7 @@
 # Story narration script (English)
 
 Each scene has two generated narration files, one in `public/audio/male/` and one in `public/audio/female/`, using the file names below. The player constructs the local path from the scene ID and selected voice.
-The player displays each scene for 22 seconds; each narration must fit within that time. Review each voice for clear pronunciation, natural pacing and exact agreement with the caption before replacing a clip.
+The default display time is 22 seconds per scene. Each narration must fit within that time. With Follow voice enabled, a scene can advance earlier when its clip ends. Review each voice for clear pronunciation, natural pacing and exact agreement with the caption before replacing a clip.
 
 Sound stays off by default. Nothing plays automatically.
 Captions stay on by default and always match the text below.
