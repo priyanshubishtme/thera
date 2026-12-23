@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
@@ -8,12 +8,28 @@ import { copy } from '../content/copy.en';
 import { EXERCISES } from '../content/exercises';
 import { getPath } from '../content/paths';
 import { saveRatingBefore } from '../lib/progress';
-import { NightScene } from '../visuals/NightScene';
+import { shouldReduceMotion } from '../lib/settings';
+
+const NightScene = lazy(() =>
+  import('../visuals/NightScene').then((module) => ({ default: module.NightScene })),
+);
+const GlowTrail = lazy(() => import('../visuals/GlowTrail'));
+
+function NightStill() {
+  return (
+    <div
+      aria-hidden="true"
+      data-visual="still"
+      className="absolute inset-0 bg-[linear-gradient(180deg,#07152F_0%,#0C2549_55%,#123A6B_100%)]"
+    />
+  );
+}
 
 export function PathIntroScreen() {
   const { id } = useParams();
   const path = getPath(id);
   const [rating, setRating] = useState<number | null>(null);
+  const still = shouldReduceMotion();
 
   if (!path) return <InvalidPath />;
 
@@ -36,12 +52,19 @@ export function PathIntroScreen() {
   return (
     <>
       <div className="on-dark relative isolate overflow-hidden bg-night text-cream">
-        <NightScene pathId={path.id} variant="intro" />
+        <Suspense fallback={<NightStill />}>
+          <NightScene pathId={path.id} variant="intro" still={still} />
+        </Suspense>
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-b from-night/70 via-night/45 to-night/85"
         />
-        <div className="relative">
+        {!still && (
+          <Suspense fallback={null}>
+            <GlowTrail />
+          </Suspense>
+        )}
+        <div className="relative z-10">
           <Header backTo="/" tone="dark" />
           <div className="mx-auto w-full max-w-column px-4 pb-11 pt-8">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-peach">
