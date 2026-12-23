@@ -7,7 +7,7 @@ import { ProgressDots } from '../components/ProgressDots';
 import { VisualBoundary } from '../components/VisualBoundary';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
-import { STORIES } from '../content/stories';
+import { narrationPath, STORIES, type NarrationVoice } from '../content/stories';
 import { loadSettings, shouldReduceMotion } from '../lib/settings';
 
 const SceneIllustration = lazy(() =>
@@ -38,6 +38,7 @@ export function StoryScreen() {
   const [elapsed, setElapsed] = useState(0);
   const [settings] = useState(() => loadSettings());
   const [soundOn, setSoundOn] = useState(settings.sound);
+  const [voice, setVoice] = useState<NarrationVoice>('male');
   const [audioFailed, setAudioFailed] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const still = shouldReduceMotion();
@@ -45,6 +46,7 @@ export function StoryScreen() {
   const story = path ? STORIES[path.id] : null;
   const total = story ? story.scenes.length : 0;
   const scene = story ? story.scenes[index] : null;
+  const audioPath = scene ? narrationPath(scene, voice) : undefined;
 
   useEffect(() => {
     if (!playing) return;
@@ -83,12 +85,12 @@ export function StoryScreen() {
       cancelled = true;
       audio.pause();
     };
-  }, [playing, soundOn, scene?.audio]);
+  }, [playing, soundOn, audioPath]);
 
 
   if (!path || !story || !scene) return <InvalidPath />;
 
-  const hasAudio = story.scenes.some((item) => Boolean(item.audio));
+  const hasAudio = Boolean(audioPath);
   const isLast = index === total - 1;
   const showCaptions = settings.captions || !hasAudio || !soundOn || audioFailed;
 
@@ -189,15 +191,33 @@ export function StoryScreen() {
             className="mt-2 h-11 w-full cursor-pointer accent-peach"
           />
 
-          {hasAudio && scene.audio && (
+          {hasAudio && audioPath && (
             <audio
               ref={audioRef}
-              src={scene.audio}
+              src={audioPath}
               preload="none"
               onError={() => setAudioFailed(true)}
+              onLoadedMetadata={(event) => {
+                const audio = event.currentTarget;
+                if (Number.isFinite(audio.duration)) audio.currentTime = Math.min(elapsed, audio.duration);
+              }}
               className="hidden"
             />
           )}
+          <label className="mt-3 flex flex-col gap-2 text-sm text-cream">
+            {copy.story.voiceLabel}
+            <select
+              value={voice}
+              onChange={(event) => {
+                setVoice(event.target.value as NarrationVoice);
+                setAudioFailed(false);
+              }}
+              className="min-h-11 rounded-xl bg-night-mid px-3 text-cream"
+            >
+              <option value="male">{copy.story.maleVoice}</option>
+              <option value="female">{copy.story.femaleVoice}</option>
+            </select>
+          </label>
           {audioFailed && (
             <p role="status" className="mt-2 rounded-2xl bg-white/10 px-4 py-2 text-sm text-cream">
               {copy.story.audioFailed}

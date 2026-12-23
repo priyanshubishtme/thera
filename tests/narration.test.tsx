@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
@@ -13,10 +13,15 @@ describe('story narration', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('provides an audio file for every scene', () => {
+    const script = readFileSync('src/assets/captions/story-script.en.md', 'utf8');
+    const captions = new Map(Array.from(script.matchAll(/### Scene \d+ — `([^`]+)\.mp3` \(22 s\)\s*\r?\n"(.*?)"/g),
+      ([, id, caption]) => [id, caption]));
     for (const story of Object.values(STORIES)) {
       for (const scene of story.scenes) {
-        expect(scene.audio).toMatch(/^\/audio\/.*\.mp3$/);
-        expect(existsSync(`public${scene.audio}`)).toBe(true);
+        expect(captions.get(scene.id)).toBe(scene.caption);
+        for (const voice of ['male', 'female']) {
+          expect(existsSync(`public/audio/${voice}/${scene.id}.mp3`)).toBe(true);
+        }
       }
     }
   });
@@ -34,6 +39,33 @@ describe('story narration', () => {
     expect(pause).toHaveBeenCalled();
   });
 
+  it('switches local narration voices and follows scene navigation', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const view = render(<MemoryRouter initialEntries={['/path/stage/story']}><App /></MemoryRouter>);
+    const audio = view.container.querySelector('audio')!;
+    expect(audio.getAttribute('src')).toBe('/audio/male/stage-1.mp3');
+    fireEvent.change(screen.getByLabelText('Narration voice'), { target: { value: 'female' } });
+    expect(audio.getAttribute('src')).toBe('/audio/female/stage-1.mp3');
+    expect(play).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Turn sound on' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+    await waitFor(() => expect(play).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'Next scene' }));
+    expect(audio.getAttribute('src')).toBe('/audio/female/stage-2.mp3');
+    fireEvent.change(screen.getByLabelText('Narration voice'), { target: { value: 'male' } });
+    expect(audio.getAttribute('src')).toBe('/audio/male/stage-2.mp3');
+  });
+
+  it.each(['stage', 'ask', 'overthinking'])('offers both voices in the %s story', (path) => {
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const view = render(<MemoryRouter initialEntries={[`/path/${path}/story`]}><App /></MemoryRouter>);
+    const audio = view.container.querySelector('audio')!;
+    expect(audio.getAttribute('src')).toBe(`/audio/male/${path}-1.mp3`);
+    fireEvent.change(screen.getByLabelText('Narration voice'), { target: { value: 'female' } });
+    expect(audio.getAttribute('src')).toBe(`/audio/female/${path}-1.mp3`);
+  });
+
   it('shows captions when playback fails', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('blocked'));
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
@@ -43,6 +75,30 @@ describe('story narration', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Sound could not play');
     expect(screen.getAllByText(STORIES.stage.scenes[0].caption).length).toBeGreaterThan(0);
+  });
+
+  it('clears a previous failure when another voice is selected', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValueOnce(new Error('blocked')).mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    render(<MemoryRouter initialEntries={['/path/stage/story']}><App /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Turn sound on' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('Sound could not play');
+    fireEvent.change(screen.getByLabelText('Narration voice'), { target: { value: 'female' } });
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('aligns a newly loaded voice with the selected scene position', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    const view = render(<MemoryRouter initialEntries={['/path/ask/story']}><App /></MemoryRouter>);
+    const audio = view.container.querySelector('audio')!;
+    Object.defineProperty(audio, 'duration', { configurable: true, value: 5 });
+    fireEvent.change(screen.getByRole('slider', { name: 'Scene progress' }), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText('Narration voice'), { target: { value: 'female' } });
+    audio.currentTime = 0;
+    fireEvent.loadedMetadata(audio);
+    expect(audio.currentTime).toBe(2);
+    expect(audio.getAttribute('src')).toBe('/audio/female/ask-1.mp3');
   });
 
   it('clears an audio failure when the story advances to a new scene', async () => {

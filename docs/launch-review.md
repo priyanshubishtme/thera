@@ -20,4 +20,4 @@ Recruit 8–10 consenting adults, excluding anyone in crisis. Explain that parti
 
 ## Narration
 
-The 18 files in `public/audio/` are computer-generated English narration, not human recordings. Listen to each scene for pronunciation, tone, pacing and caption accuracy; replace any unsuitable clips with recordings of the script in `src/assets/captions/story-script.en.md`. Check sound on/off, pause, seek, navigation and failure fallback on target devices. Review the voice with the clinical reviewer before launch.
+The 36 files under `public/audio/male/` and `public/audio/female/` are computer-generated English narration. Listen to both voices in every scene for pronunciation, tone, pacing and caption accuracy; replace any unsuitable clips using the script in `src/assets/captions/story-script.en.md`. Check voice selection, sound on/off, pause, seek, navigation and failure fallback on target devices. Review the voices with the clinical reviewer before launch.

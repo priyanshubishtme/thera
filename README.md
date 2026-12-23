@@ -67,6 +67,12 @@ The site is static. Build with `npm run build:preview` (or `npm run build` after
 - The service worker (`/sw.js`) precaches the app shell and same-origin assets for offline use, including the help sheet after the first load.
 - No environment variables or secrets are needed.
 
+### Story narration
+
+Each story has male and female narration choices. Sound is off by default; select a voice and turn sound on to hear it. Captions remain available and are shown if audio fails. All clips are bundled under `public/audio/{male,female}/` and played from the same origin, with no voice-service requests from visitors. Each file corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within its 22-second scene.
+
+The voices were generated locally using an authorized voice sample, with altered pitch and speech delivery. The original recording and generation tools are not included in the repository. Voice transformation does not guarantee anonymity. Before publishing replacement narration, review every clip for accuracy, clarity and pacing, and check playback and fallback on target devices.
+
 ## Before public launch (human tasks)
 
 These items remain outstanding and require human review or participation. See [the launch review checklist](docs/launch-review.md) for the handoff and acceptance steps.

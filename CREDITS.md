@@ -17,3 +17,7 @@ The reference stills (`ref-1` to `ref-4`) were used for mood and layout directio
 ## Copy and evidence
 
 All stories, exercises, ladders and evidence notes come from the project brief. No study, statistic, quote or helpline number was invented.
+
+## Narration
+
+The generated narration uses the MIT-licensed [Chatterbox ONNX model](https://huggingface.co/onnx-community/chatterbox-ONNX) and [chatterbox-onnx](https://github.com/TigreGotico/chatterbox-onnx), with an authorized voice sample and locally generated speech. Only the resulting scene audio is shipped; no generation service is called by the website.
