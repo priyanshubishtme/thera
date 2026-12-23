@@ -81,10 +81,10 @@ describe('settings', () => {
 
   it('works when storage is blocked', async () => {
     window.localStorage.clear();
-    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'setItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
-    vi.spyOn(window.localStorage, 'getItem').mockImplementation(() => {
+    vi.spyOn(Object.getPrototypeOf(window.localStorage), 'getItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
 
