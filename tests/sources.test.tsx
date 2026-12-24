@@ -65,7 +65,7 @@ describe('sources page', () => {
     await user.type(search, 'excited');
     expect(document.getElementById('E2')).not.toBeNull();
     expect(document.getElementById('E1')).toBeNull();
-    expect(screen.getByText('Showing 1 of 8 records.')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 10 records.')).toBeInTheDocument();
 
     await user.clear(search);
     await user.type(search, 'Stage Freeze');
@@ -81,17 +81,17 @@ describe('sources page', () => {
     await user.selectOptions(screen.getByLabelText('Filter by path'), 'overthinking');
     expect(document.getElementById('E5')).not.toBeNull();
     expect(document.getElementById('E2')).toBeNull();
-    expect(screen.getByText('Showing 6 of 8 records.')).toBeInTheDocument();
+    expect(screen.getByText('Showing 8 of 10 records.')).toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText('Filter by status'), 'no-study');
     expect(document.getElementById('E8')).not.toBeNull();
-    expect(screen.getByText('Showing 1 of 8 records.')).toBeInTheDocument();
+    expect(screen.getByText('Showing 1 of 10 records.')).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Search sources'), 'zzz');
     expect(screen.getByText('No records match your search.')).toBeInTheDocument();
     const clearButtons = screen.getAllByRole('button', { name: 'Clear filters' });
     await user.click(clearButtons[clearButtons.length - 1]);
-    expect(screen.getByText('Showing 8 of 8 records.')).toBeInTheDocument();
+    expect(screen.getByText('Showing 10 of 10 records.')).toBeInTheDocument();
     expect(screen.getByLabelText('Search sources')).toHaveValue('');
   });
 

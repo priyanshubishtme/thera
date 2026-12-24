@@ -138,7 +138,7 @@ describe('reduced motion and no WebGL', () => {
     const why = renderApp('/path/stage/why');
     expect(why.container.querySelector('[data-visual="still"]')).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'Why it works' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Continue to Done' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Finish and reflect' })).toBeInTheDocument();
     why.unmount();
   });
 
@@ -151,7 +151,7 @@ describe('reduced motion and no WebGL', () => {
     expect(view.container.querySelector('[data-visual="still"]')).not.toBeNull();
     expect(view.container.querySelector('[data-visual="particle-brain"]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Help' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to practice' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review my practice steps' })).toBeInTheDocument();
   });
 
   it('keeps every screen content-first when WebGL is unavailable', () => {

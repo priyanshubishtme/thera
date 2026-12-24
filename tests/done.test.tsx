@@ -26,7 +26,7 @@ describe('done screen', () => {
     renderDone('stage');
 
     expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'After the ladder' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'A moment to check in' })).toBeInTheDocument();
     expect(screen.getByText('Before: 7. Now: not rated.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('radio', { name: '6' }));
@@ -47,11 +47,11 @@ describe('done screen', () => {
 
   it('offers a ladder step and another path', () => {
     renderDone('stage');
-    expect(screen.getByRole('link', { name: 'Try a ladder step' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Review my practice steps' })).toHaveAttribute(
       'href',
       '/path/stage/practice',
     );
-    expect(screen.getByRole('link', { name: 'Choose another path' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Back to all journeys' })).toHaveAttribute('href', '/');
   });
 
   it('deletes every mt:v1 key after in-page confirmation', async () => {

@@ -130,18 +130,15 @@ describe('private writing', () => {
     const textarea = screen.getByLabelText(copy.write.prompts.ask);
     await user.type(textarea, 'Can I ask about the reading?');
     expect(textarea).toHaveValue('Can I ask about the reading?');
-    expect(screen.getByText('Done writing')).toBeInTheDocument();
+    expect(screen.getByText('Continue to exercise')).toBeInTheDocument();
   });
 
   it('offers skip and done links to the exercise', () => {
     renderWrite('stage');
-    expect(screen.getByRole('link', { name: 'Done writing' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Continue to exercise' })).toHaveAttribute(
       'href',
       '/path/stage/exercise',
     );
-    expect(screen.getByRole('link', { name: "I'll skip this" })).toHaveAttribute(
-      'href',
-      '/path/stage/exercise',
-    );
+    expect(screen.getByText(/Writing is optional/)).toBeInTheDocument();
   });
 });

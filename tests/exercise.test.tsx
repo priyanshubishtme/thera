@@ -118,13 +118,10 @@ describe('exercise screen', () => {
 
   it('offers next and skip links to the practice ladder', () => {
     renderExercise('ask');
-    expect(screen.getByRole('link', { name: 'Next: Practice ladder' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Choose a practice step' })).toHaveAttribute(
       'href',
       '/path/ask/practice',
     );
-    expect(screen.getByRole('link', { name: 'Skip to practice' })).toHaveAttribute(
-      'href',
-      '/path/ask/practice',
-    );
+    expect(screen.getByText('You do not have to complete every activity to continue.')).toBeInTheDocument();
   });
 });

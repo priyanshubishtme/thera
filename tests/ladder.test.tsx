@@ -96,13 +96,13 @@ describe('practice ladder', () => {
 
   it('offers next and skip links to the Why step', () => {
     renderPractice('overthinking');
-    expect(screen.getByRole('link', { name: 'Next: Why it works' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Explore the research' })).toHaveAttribute(
       'href',
       '/path/overthinking/why',
     );
-    expect(screen.getByRole('link', { name: 'Skip to why it works' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Finish and reflect' })).toHaveAttribute(
       'href',
-      '/path/overthinking/why',
+      '/path/overthinking/done',
     );
     expect(copy.practice.lead).toBe('Start wherever feels manageable.');
   });
