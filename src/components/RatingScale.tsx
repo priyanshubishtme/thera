@@ -20,6 +20,13 @@ export function RatingScale({ label, hint, value, onChange }: RatingScaleProps) 
         {label}
       </p>
       <p className="mt-1.5 text-sm leading-relaxed text-neutralink">{hint}</p>
+      <div className="mt-4" role="meter" aria-label={label + ' meter'} aria-valuemin={0} aria-valuemax={10}
+        aria-valuenow={value ?? 0} aria-valuetext={value === null ? 'Not answered' : `${value} out of 10`}>
+        <div className="flex h-3 gap-1" aria-hidden="true">
+          {VALUES.slice(1).map(n => <span key={n} className={`flex-1 rounded-sm ${value !== null && n <= value ? 'bg-teal' : 'bg-teal/10'}`} />)}
+        </div>
+        <p className="mt-2 flex justify-between text-xs text-neutralink"><span>Not hard</span><strong>{value === null ? 'Optional' : `${value} / 10`}</strong><span>Very hard</span></p>
+      </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {VALUES.map((n) => (
           <label key={n} className="relative">

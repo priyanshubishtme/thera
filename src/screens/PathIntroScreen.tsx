@@ -11,6 +11,7 @@ import { EXERCISES } from '../content/exercises';
 import { getPath } from '../content/paths';
 import { loadRating, saveRatingBefore } from '../lib/progress';
 import { SceneIllustration } from '../visuals/SceneIllustration';
+import { JourneyCheckIn } from '../components/JourneyCheckIn';
 import { ActivityIcon } from '../components/JourneyNav';
 
 export function PathIntroScreen() {
@@ -92,11 +93,14 @@ export function PathIntroScreen() {
             ))}
           </ol>
         </section>
+        <div className="space-y-4">
         <RatingScale label={copy.intro.ratingLabel} hint={copy.intro.ratingHint} value={rating}
           onChange={(value) => {
             setRating(value);
             saveRatingBefore(path.id, value);
           }} />
+        <JourneyCheckIn pathId={path.id} />
+        </div>
       </main>
     </>
   );

@@ -54,6 +54,9 @@ export function ExerciseScreen() {
         <p role="status" className="mt-3 text-sm font-medium text-neutralink">
           {copy.exercise.completed.replace('{n}', String(done.length)).replace('{total}', String(exercise.steps.length))}
         </p>
+        <progress aria-label="Exercise steps completed" value={done.length} max={exercise.steps.length}
+          className="mt-3 h-2 w-full overflow-hidden rounded-full accent-teal" />
+        <p className="mt-4 text-sm text-neutralink">Try one step at a time. Check it when you have tried it; uncheck it to revisit. Stop or move on whenever you need.</p>
         <ol className="mt-2 flex flex-col gap-3">
           {exercise.steps.map((step, index) => (
             <li key={step}>
@@ -119,9 +122,7 @@ export function ExerciseScreen() {
           <Link to={`/path/${path.id}/practice`} className={buttonClasses('primary', 'w-full')}>
             {copy.exercise.next}
           </Link>
-          <Link to={`/path/${path.id}/practice`} className={buttonClasses('ghost', 'w-full')}>
-            {copy.exercise.skip}
-          </Link>
+          <p className="text-center text-sm text-neutralink">You do not have to complete every activity to continue.</p>
         </div>
       </main>
     </>

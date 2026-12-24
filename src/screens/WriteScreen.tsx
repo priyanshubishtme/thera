@@ -98,6 +98,15 @@ export function WriteScreen() {
             </label>
           </div>
 
+          <div id="writing-guide" className="mt-4 rounded-2xl bg-cream p-4 text-sm leading-relaxed">
+            <p className="font-bold">A few words are enough. Try these three prompts:</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5">
+              <li>Describe one moment, without judging yourself.</li>
+              <li>Name a thought or feeling you noticed.</li>
+              <li>Write one sentence you would like to try next time.</li>
+            </ol>
+            <p className="mt-2">You can leave this blank. There is no right answer, and nobody grades it.</p>
+          </div>
           <textarea
             ref={textareaRef}
             id="private-writing"
@@ -106,7 +115,7 @@ export function WriteScreen() {
             rows={7}
             onChange={(event) => handleChange(event.target.value)}
             placeholder={copy.write.placeholder}
-            aria-describedby="writing-privacy writing-counter"
+            aria-describedby="writing-guide writing-privacy writing-counter"
             className="mt-4 w-full resize-y rounded-2xl border border-teal/20 bg-cream p-4 text-base leading-relaxed text-teal placeholder:text-neutralink/70 focus:border-teal"
           />
 
@@ -176,9 +185,7 @@ export function WriteScreen() {
             <Link to={`/path/${path.id}/exercise`} className={buttonClasses('primary', 'w-full')}>
               {copy.write.done}
             </Link>
-            <Link to={`/path/${path.id}/exercise`} className={buttonClasses('ghost', 'w-full')}>
-              {copy.write.skip}
-            </Link>
+            <p className="text-center text-sm text-neutralink">Writing is optional. Continue whenever you are ready.</p>
           </div>
         )}
       </main>

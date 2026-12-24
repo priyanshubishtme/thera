@@ -106,9 +106,7 @@ export function PracticeScreen() {
           <Link to={`/path/${path.id}/why`} className={buttonClasses('primary', 'w-full')}>
             {copy.practice.next}
           </Link>
-          <Link to={`/path/${path.id}/why`} className={buttonClasses('ghost', 'w-full')}>
-            {copy.practice.skip}
-          </Link>
+<Link to={`/path/${path.id}/done`} className={buttonClasses('secondary', 'w-full')}>Finish and reflect</Link>
         </div>
       </main>
     </>
