@@ -84,3 +84,6 @@ export const BREATHING: BreathingExercise = {
   ],
   caution: 'Stop if you feel dizzy.',
 };
+
+export const WRITING_EVIDENCE = ['E3'];
+export const CALMING_EVIDENCE = { colour: ['E9'], notice: ['E10'] };

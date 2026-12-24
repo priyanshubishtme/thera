@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useVisitState } from '../app/visit';
+import { CALMING_EVIDENCE } from '../content/exercises';
 import { EvidenceLink } from './EvidenceLink';
 const colours = [
   { name: 'Teal', hex: '#1b5e5e' }, { name: 'Clay', hex: '#a3562a' },
@@ -42,7 +43,7 @@ export function CalmingActivities() {
         <button disabled={!painted} className="min-h-11 font-bold text-teal underline disabled:opacity-40" onClick={() => change(Array<string>(12).fill(''))}>Clear garden</button>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-neutralink">Inspired by university colouring research. This digital game has not been tested for anxiety relief.</p>
-      <EvidenceLink evidenceIds={['E9']} />
+      <EvidenceLink evidenceIds={CALMING_EVIDENCE.colour} />
     </details>
     <details className="mt-4 rounded-3xl border border-teal/15 bg-white p-5">
       <summary className="min-h-11 cursor-pointer font-heading text-xl font-bold text-teal">Notice your surroundings</summary>
@@ -56,7 +57,7 @@ export function CalmingActivities() {
         {step > 0 && <button className="min-h-11 px-2 font-bold text-teal underline" onClick={() => setStep(0)}>Start again</button>}
       </div>
       <p className="mt-4 text-xs leading-relaxed text-neutralink">A brief attention exercise inspired by mindfulness. The linked study tested an eight-week course, not this activity.</p>
-      <EvidenceLink evidenceIds={['E10']} />
+      <EvidenceLink evidenceIds={CALMING_EVIDENCE.notice} />
     </details>
   </section>;
 }

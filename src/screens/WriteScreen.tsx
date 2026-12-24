@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
+import { EvidenceLink } from '../components/EvidenceLink';
+import { WRITING_EVIDENCE } from '../content/exercises';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
 import { WRITING_MAX, clearWriting, loadWriting, saveWriting } from '../lib/progress';
@@ -145,6 +147,7 @@ export function WriteScreen() {
           </p>
         </div>
 
+        <EvidenceLink evidenceIds={WRITING_EVIDENCE} className="mt-3" />
         {!confirmingClear ? (
           <button
             type="button"

@@ -89,7 +89,7 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         {!backTo && <details className="relative md:hidden">
           <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-full px-3 text-sm font-bold">Menu</summary>
-          <nav aria-label="Mobile navigation" className="absolute right-0 top-12 z-40 flex w-56 flex-col rounded-2xl border border-teal/20 bg-cream p-3 shadow-card">
+          <nav onClick={event => { const details = event.currentTarget.closest('details'); if (details) details.open = false; }} aria-label="Mobile navigation" className="absolute right-0 top-12 z-40 flex w-56 flex-col rounded-2xl border border-teal/20 bg-cream p-3 shadow-card">
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#paths">Journeys</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#guide">How it works</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/about">About and research</Link>

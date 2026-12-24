@@ -194,7 +194,7 @@ describe('back buttons and story controls', () => {
     await user.selectOptions(screen.getByLabelText('Narration voice'), 'female');
     fireEvent.change(screen.getByRole('slider'), { target: { value: '9' } });
     await user.click(screen.getByRole('button', { name: 'Play story' }));
-    await user.click(screen.getByRole('link', { name: 'Settings' }));
+    await user.click(screen.getAllByRole('link', { name: 'Settings' })[0]);
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('button', { name: 'Play story' })).toBeInTheDocument();
     expect(screen.getByLabelText('Narration voice')).toHaveValue('female');

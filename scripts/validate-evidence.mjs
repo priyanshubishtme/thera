@@ -67,7 +67,7 @@ export function validateEvidence(records, references, options = {}) {
 }
 
 export async function collectReferences() {
-  const [{ STORIES }, { EXERCISES, BREATHING }, { LADDERS }, { copy }] = await Promise.all([
+  const [{ STORIES }, { EXERCISES, BREATHING, WRITING_EVIDENCE, CALMING_EVIDENCE }, { LADDERS }, { copy }] = await Promise.all([
     import('../src/content/stories.ts'),
     import('../src/content/exercises.ts'),
     import('../src/content/ladders.ts'),
@@ -82,7 +82,7 @@ export async function collectReferences() {
     references.push(...exercise.evidenceIds);
     if (exercise.optional) references.push(...exercise.optional.evidenceIds);
   }
-  references.push(...BREATHING.evidenceIds);
+  references.push(...BREATHING.evidenceIds, ...WRITING_EVIDENCE, ...CALMING_EVIDENCE.colour, ...CALMING_EVIDENCE.notice);
   for (const ladder of Object.values(LADDERS)) {
     references.push(...ladder.evidenceIds);
   }
