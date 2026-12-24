@@ -1,7 +1,12 @@
 # Story narration script (English)
 
-Each scene has two generated narration files, one in `public/audio/male/` and one in `public/audio/female/`, using the file names below. The player constructs the local path from the scene ID and selected voice.
-The default display time is 22 seconds per scene. Each narration must fit within that time. With Follow voice enabled, a scene can advance earlier when its clip ends. Review each voice for clear pronunciation, natural pacing and exact agreement with the caption before replacing a clip.
+Each scene has two approved source clips, one in `public/audio/male/` and one in `public/audio/female/`, using the file names below. The player uses a complete local track named `{path}-complete.mp3` for the selected voice.
+
+22 seconds is the maximum display time, not a forced pause. `scripts/assemble-stories.py` joins the existing clips with short pauses and writes shared caption boundaries to `src/content/storyTimeline.ts`. Stage lasts 38 seconds; Ask and Overthinking last 36 seconds. Each displayed caption lasts 6–7 seconds. Both voices share the same boundaries.
+
+The player advances from media time, with a caption timer on audio failure. The timing-mode options have been removed. Review each source clip for clarity and exact caption agreement before regenerating both tracks and the timeline. Run `python scripts/check-narration.py` afterwards.
+
+The narrative follows a situation, a difficult moment and a possible next step. Written closing examples appear below the player and are not additional spoken lines.
 
 Sound stays off by default. Nothing plays automatically.
 Captions stay on by default and always match the text below.

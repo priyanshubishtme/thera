@@ -6,13 +6,13 @@ Thera is a self-help website for adults 18+ who go blank on stage, hesitate to a
 
 This is a preview pending evidence and professional review. Choose **Stage Freeze**, **Hesitant to Ask** or **Overthinking** on the home page. Each path supports a full journey or direct entry into any activity.
 
-1. Listen to or read a six-scene story. Choose a line in the transcript to jump to it. The ending offers a written example and a reflection prompt. The example is separate from the narrated captions.
+1. Listen to or read a continuous, illustrated story (36–38 seconds). Choose a timestamped transcript line to jump to it. The ending offers a written example and a link to private reflection. The example is separate from the narrated captions.
 2. Optionally write a private reflection. Someone else using the same browser can see saved writing.
-3. Try one exercise. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. The optional two-minute breathing timer has pause, resume and reset controls.
-4. Pick a practice ladder step. **Choose for later** carries one intention through to Done in this tab. **I did this** records a completed step on this device when browser storage is available. Completing a planned step clears that intention.
+3. Try one exercise. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. A progress bar shows the steps you have tried. The optional two-minute breathing timer has pause, resume and reset controls. Two optional activities offer a colour garden and a guided attention pause; both link to research and explain the limits of these adaptations.
+4. Pick a practice ladder step. **Make this my next step** carries one intention through to Done in this tab. **I did this** records a completed step on this device when browser storage is available. Completing a planned step clears that intention.
 5. Read the explanation and its limits, then continue to **Done**. Ratings are optional. Selecting a new starting rating clears the previous ending rating for that path.
 
-The step bar links directly to Story, Write, Exercise, Practice, Why and Done. The highlighted item is your location, not a score. **Overview** shows all five activities, the optional starting rating and the most recently visited activity. **Start journey** restarts temporary progress. **Resume** continues it.
+The step bar links directly to Story, Write, Exercise, Practice, Why and Done. The highlighted item is your location, not a score. **Overview** shows all five activities, a visual difficulty meter and optional check-in questions and the most recently visited activity. **Watch the story** restarts temporary progress from the overview. **Go to exercise** opens the activity. **Resume** continues it.
 
 **Home** shows the most recently visited unfinished path above the three journey cards. **Back** follows the route you took, including skips and visits to Settings or Sources. On a direct link with no previous page in Thera, Back uses the preceding step or home. **Help** is available throughout.
 
@@ -27,6 +27,8 @@ npm run build:preview      # preview build: allows unchecked evidence records
 npm run build              # production build: fails while used evidence is unchecked
 npm run validate:evidence  # production evidence gate (same check as build)
 npm run preview            # serve the built site locally
+python scripts/assemble-stories.py  # join existing approved clips (imageio-ffmpeg required)
+python scripts/check-narration.py   # decode complete tracks and verify durations
 ```
 
 ### Evidence gate
@@ -39,7 +41,7 @@ Every evidence record starts as `unchecked`. Only a person who has opened the st
 
 - No accounts, backend, database, analytics or third-party requests. All writing stays on the device.
 - Private writing, practice ladder ticks, ratings, settings and age confirmation use `localStorage` keys starting with `mt:v1:`. Only `src/lib/storage.ts` touches `localStorage`, and every call is guarded.
-- Each journey keeps its last activity, scene, voice, timing, exercise ticks, timer position and optional plan in tab memory. Switching activities preserves this state with playback and timers paused. Reloading or deleting data clears all temporary progress. The visit cache contains no private notes.
+- Each journey keeps its last activity, story position, voice, exercise ticks, calming activities, timer position and optional plan in tab memory. Switching activities preserves this state with playback and timers paused. Reloading or deleting data clears all temporary progress. The visit cache contains no private notes.
 - A Help button is on every screen, including the age gate and error fallback. It shows Tele-MANAS numbers `14416` and `1-800-891-4416` as `tel:` links and text, plus 112 for immediate danger.
 - Under-18 choice saves nothing and shows the help numbers.
 - "Delete all my data" removes every `mt:v1:` key after in-page confirmation.
@@ -54,7 +56,7 @@ src/
   content/      copy.en.ts (strings), paths, stories, exercises, ladders,
                 evidence, surveys
   lib/          storage, settings, progress, webgl, visibility hook
-  visuals/      DawnHero, NightScene, SceneIllustration, ParticleBrain, GlowTrail
+  visuals/      DawnHero and SceneIllustration; legacy visual experiments
   screens/      one file per screen
   assets/       local fonts, narration script
 public/         sw.js, _headers, _redirects, favicon
@@ -73,14 +75,16 @@ The site is static. Build with `npm run build:preview` (or `npm run build` after
 
 ### Story narration
 
-Sound starts off unless enabled in Settings. Choose a male or female voice and press **Listen from start of scene** to hear or repeat the current line. **Play story** respects the sound toggle. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
+Sound starts off unless enabled in Settings. Press **Play** to start; **Sound off/on** controls narration. Choose a male or female voice from the labelled selector. Switching voice pauses at the same story position; press Play to continue. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
 
 Illustrations use local SVG layers. Motion follows playback. Thera's reduced motion setting, system preference and data saver keep the scenes still. The caption area sits below the illustration to keep the words readable.
 
-- **22 seconds** is the default. After the spoken line there is quiet time to reflect. Use **Next scene** to move ahead early.
-- **Follow voice** advances when each spoken line finishes. Muted playback and audio failures use the 22-second caption timer. Failed audio always restores captions.
+- One same-origin MP3 covers the whole story. A shared timeline keeps both voices and captions aligned, with short pauses between moments and crossfades between illustrations.
+- Familiar Play/Pause, replay, previous/next chapter, full-story seek and captions controls replace the timing options. Each caption remains within the original 22-second maximum (currently 6–7 seconds).
+- Media time drives the story. If audio fails, a caption timer takes over and Retry audio is available. Captions are always visible while muted or after an audio failure.
+- Six complete tracks are assembled from the existing 36 approved clips. No new speech, external voice call or paid credit was used in this redesign. Regenerate the tracks and timeline together with the script above after any clip replacement.
 
-All 36 clips are bundled under `public/audio/{male,female}/` and played from the same origin. Visitors make no voice-service requests. Each file corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within 22 seconds.
+The six complete tracks and all 36 source clips are bundled under `public/audio/{male,female}/` and played from the same origin. Visitors make no voice-service requests. Each source clip corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within 22 seconds.
 
 The voices were generated locally using an authorized voice sample, with altered pitch and speech delivery. The original recording and generation tools are not included in the repository. Voice transformation does not guarantee anonymity. Before publishing replacement narration, review every clip for accuracy, clarity and pacing, and check playback and fallback on target devices.
 

@@ -1,0 +1,53 @@
+# Thera UI and UX redesign and browser checks
+
+## Implemented
+
+- Consistent cream/teal page surfaces, including Story and Why. Illustrations retain their scene colours. A compact mobile menu provides the home page navigation; the journey bar and resource tabs provide standard links.
+- Back follows actual in-app history, with a safe fallback for direct entries. Regression tests cover Home, skipped steps, resource tabs, Settings, resume and independent journey checkpoints.
+- Clear destinations: Watch the story, Go to exercise, Continue to exercise, Choose a practice step, Explore the research, Finish and reflect, and Back to all journeys. Removed duplicate skip buttons leading to the same screen.
+- Optional visual difficulty meter and two questions offering a relevant starting point. No diagnostic score. Answers to the two new questions are screen-local.
+- Continuous illustrated stories using six locally bundled complete tracks (male/female for three paths), timestamped transcripts, gentle scene crossfades and a beginning/middle/way-forward structure. Existing narration and captions are preserved; written closing examples remain separate from the speech.
+- One gesture starts playback. Default sound remains off. Full-track progress, Play/Pause, replay, previous/next, voice selection and captions replace the old scene-timing controls. Hidden tabs and Help pause playback. Failed audio keeps the caption journey usable.
+- Voice switching preserves position, including the zero-time media event emitted by browsers while loading a new source. Switching pauses deliberately.
+- Writing instructions explain what to write, storage privacy and the optional nature of the note. Exercise progress is visible. Each activity, including writing, links to its evidence.
+- Colour pause offers 12 recolourable petals, four labelled colours, undo and clear. Notice your surroundings offers three untimed prompts and restart. Both retain progress within the visit; neither scores the user.
+- Why it works now contains a relevant scene, a three-step explanation, an interactive example, source records and limitations for only the chosen path.
+- About, study records, survey charts and Privacy and limits share visible navigation. Six charts replace unverified figures, with location filtering, fixed 0–100% axes, labelled values and expandable tables. Trial outcomes are explicitly distinguished from survey prevalence.
+- Two university studies added for the new activities. They support the underlying ideas, not a claim that these exact digital activities have been validated. Evidence remains unchecked until human review.
+
+## Verification completed
+
+- `npm test` passed all **112 tests in 18 files**.
+- `npm run build:preview`: passed, including TypeScript and preview evidence validation.
+- Axe checks cover all three journeys and every page, including expanded activities, chart tables, age gate and Help. No serious/critical violations in that test environment. jsdom does not validate layout or colour contrast.
+- Functional tests cover all three full journeys, direct entry, skipped activities, Back, resume, private writing, storage failures, deletion, ratings, practice plans, timer controls, narration choices, seeks, completion, replay, failures and retry.
+- In desktop Edge, checked Home, journey entry, male playback and the Overthinking transcript. Selecting scene four moved playback to 18 seconds. Help paused it at 21 seconds. After completing three exercise checkboxes, Back restored that paused position. The Done exit opened all three journey cards at `/#paths`.
+- In Edge at 320 CSS pixels, checked the corrected menu, journey links, exercise shortcut and colouring a petal. At 360 pixels, checked step progress, private writing entry, practice selection, Why and the selected plan on Done. At 375 pixels, checked Surveys, Study records, Privacy and Back.
+- At 390 pixels, started Stage Freeze, enabled sound and switched from male to female while paused at 9.5 seconds. Playback resumed there, advanced through scene six, finished at 38 seconds and replayed from zero. Muting worked after replay.
+- Regression tests cover the zero-time event when changing voices, delayed media updates after seeking, the player hint, the journey exit and closing the mobile menu with Escape. The menu now anchors to the header to keep its labels inside the viewport.
+- `python scripts/check-narration.py`: all six tracks decoded without errors. Stage 38.00 seconds; Ask and Overthinking 36.00 seconds, for both voices. Peaks range from −2.9 to −2.8 dBFS. This is technical validation, not a listening review.
+- No new voice synthesis, paid credits, uploaded original recording, API keys or visitor-side voice-service calls.
+
+## Not completed / release limitations
+
+- Mobile checks used narrow frames in desktop Edge. Physical touch devices, Safari/iOS, Android and a complete keyboard walkthrough remain unverified. The manual pass sampled controls across routes. It did not exercise every button at every width.
+- This environment could not record computer audio for listening review. The existing voices were previously approved by the user; the new assembled tracks still need end-to-end human listening for pacing and clarity.
+- Production evidence validation intentionally fails on E1–E7, E9 and E10. Source research in this task does not impersonate the human reviewer required by the repository.
+- No public deployment was performed or verified. The known URL is the GitHub repository, not a confirmed hosting destination. The branch contains the implementation and preview build.
+- The website remains adult self-help practice. Clinical/professional review and the existing launch checklist remain outstanding.
+
+## Source audit for new charts and activities
+
+Values were traced to these sources; publication years and measurement periods are separately labelled in the UI. Studies use different samples and measures and must not be ranked as national comparisons.
+
+| Record | Source | Values and scope |
+| --- | --- | --- |
+| India students | [Cherian et al., online 2024 / issue 2025](https://journals.sagepub.com/doi/10.1177/02537176241244775) | 2019 data, 8,542 students, nine states. Moderate-to-severe depressive symptoms 33.6%; anxiety symptoms 23.2%. |
+| India adult population | [Murthy, 2017 NMHS review](https://pmc.ncbi.nlm.nih.gov/articles/PMC5419008/) | 2015–16 data, 34,802 adults, 12 states. Weighted current/lifetime mental morbidity 10.6%/13.7%. |
+| US students | [Healthy Minds 2023–24 report](https://healthymindsnetwork.org/wp-content/uploads/2024/09/HMS_national_report_090924.pdf) | 104,729 respondents, 196 institutions. Depression screen 38%; anxiety screen 34%. |
+| China students | [Cao et al., 2020](https://pubmed.ncbi.nlm.nih.gov/32229390/) | 7,143 respondents at one college during the early pandemic. Mild/moderate/severe anxiety symptoms 21.3%/2.7%/0.9%. |
+| International students | [Auerbach et al., 2018, institutional record](https://scholars.mssm.edu/en/publications/who-world-mental-health-surveys-international-college-student-pro/) | 13,984 full-time first-year students at 19 colleges in eight countries. Abstract rounds lifetime/past-year positive screens to 35%/31%. |
+| Cambridge trial / E10 | [Galante et al., author manuscript](https://ueaeprints.uea.ac.uk/id/eprint/65790/1/LancetPublicHealth_Galante_etal_2017.pdf) | 616 randomised. Exam-period threshold: 123/214 usual support, 88/235 course plus support (57%/37%). Eight-week course, not this app's activity. |
+| Colour pause / E9 | [Carsley & Heath, 2020](https://pubmed.ncbi.nlm.nih.gov/30908136/), [McGill summary](https://ijwpc.mcgill.ca/article/download/236/278) | 167 students randomly assigned to three groups. Colouring groups reported reduced test anxiety. No invented effect percentage is displayed. |
+
+No all-India estimate for college students, complete Indian state breakdown or outcome estimate for Thera is supplied. The UI explicitly states these gaps.
