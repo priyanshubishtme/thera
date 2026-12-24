@@ -11,6 +11,8 @@ interface Visit {
   voice: NarrationVoice;
   followVoice: boolean;
   steps: string[];
+  colours: string[];
+  noticed: number;
   breathingSeconds: number;
   plannedStep: string;
   last: Activity;

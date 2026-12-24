@@ -1,3 +1,4 @@
+import { CalmingActivities } from '../components/CalmingActivities';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useVisitState } from '../app/visit';
@@ -118,6 +119,7 @@ export function ExerciseScreen() {
           <EvidenceLink evidenceIds={BREATHING.evidenceIds} className="mt-1" />
         </section>
 
+        <CalmingActivities />
         <div className="mt-6 flex flex-col gap-3">
           <Link to={`/path/${path.id}/practice`} className={buttonClasses('primary', 'w-full')}>
             {copy.exercise.next}

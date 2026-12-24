@@ -29,6 +29,24 @@ export interface Evidence {
  */
 export const EVIDENCE: Evidence[] = [
   {
+    id: 'E9', activity: 'Colour pause', paths: ['stage', 'ask', 'overthinking'],
+    finding: 'Carsley & Heath (2020): both colouring groups reported lower test anxiety after the activity.',
+    limit: 'Mostly female university sample. A digital tile game is an untested adaptation, not the colouring task studied.',
+    sample: '167 university students; mandala 57, free drawing/colouring 58, control 52',
+    linkTitle: 'Read the study (2020, PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/30908136/',
+    extraLinks: [{ linkTitle: 'McGill research summary (2020)', url: 'https://ijwpc.mcgill.ca/article/download/236/278' }],
+    dateChecked: null, reviewer: null, status: 'unchecked',
+  },
+  {
+    id: 'E10', activity: 'Notice your surroundings', paths: ['stage', 'ask', 'overthinking'],
+    finding: 'Galante et al. (2018): an eight-week Cambridge mindfulness course reduced exam-period distress relative to usual support.',
+    limit: 'The trial tested a taught course, not this short attention activity. No direct study of this game has been traced.',
+    sample: '616 Cambridge students randomised; 453 completed the exam-period outcome questionnaire',
+    linkTitle: 'Read the study (2018, PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/29422189/',
+    extraLinks: [{ linkTitle: 'Read the author manuscript (University of East Anglia)', url: 'https://ueaeprints.uea.ac.uk/id/eprint/65790/1/LancetPublicHealth_Galante_etal_2017.pdf' }],
+    dateChecked: null, reviewer: null, status: 'unchecked',
+  },
+  {
     id: 'E1',
     activity: 'Allow the feeling, act anyway',
     paths: ['ask'],
@@ -146,4 +164,3 @@ export const EVIDENCE: Evidence[] = [
 export function getEvidence(id: string): Evidence | undefined {
   return EVIDENCE.find((record) => record.id === id);
 }
-
