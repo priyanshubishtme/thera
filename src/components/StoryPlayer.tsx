@@ -1,0 +1,150 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useVisitState } from '../app/visit';
+import { useHelp } from './HelpSheet';
+import { VisualBoundary } from './VisualBoundary';
+import { type Story, type NarrationVoice } from '../content/stories';
+import { STORY_TIMELINES } from '../content/storyTimeline';
+import { loadSettings, shouldReduceMotion } from '../lib/settings';
+import { useDocumentHidden } from '../lib/useDocumentHidden';
+import { SceneIllustration } from '../visuals/SceneIllustration';
+
+const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+export function StoryPlayer({ story }: { story: Story }) {
+  const timeline = STORY_TIMELINES[story.pathId];
+  const [position, setPosition] = useVisitState('position', 0);
+  const [voice, setVoice] = useVisitState('voice', 'male');
+  const [playing, setPlaying] = useState(false);
+  const [sound, setSound] = useState(() => loadSettings().sound);
+  const [captions, setCaptions] = useState(() => loadSettings().captions);
+  const [failed, setFailed] = useState(false);
+  const [still] = useState(shouldReduceMotion);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const request = useRef(0);
+  const { isHelpOpen } = useHelp();
+  const hidden = useDocumentHidden();
+  const finished = position >= timeline.duration;
+  const index = Math.max(0, timeline.starts.filter(start => start <= position).length - 1);
+  const scene = story.scenes[index];
+
+  function pause() {
+    request.current++;
+    audioRef.current?.pause();
+    setPlaying(false);
+  }
+  function seek(value: number) {
+    const target = Math.min(timeline.duration, Math.max(0, value));
+    setPosition(target);
+    if (audioRef.current) audioRef.current.currentTime = target;
+    if (target === timeline.duration) pause();
+  }
+  function play() {
+    if (finished) seek(0);
+    const audio = audioRef.current;
+    setPlaying(true);
+    if (!audio) { setFailed(true); return; }
+    const token = ++request.current;
+    if (audio.error) audio.load();
+    audio.currentTime = finished ? 0 : position;
+    audio.muted = !sound;
+    // Called directly from the user's click, retaining browser playback permission.
+    audio.play().then(() => {
+      if (token === request.current) setFailed(false);
+    }).catch(() => {
+      if (token === request.current) setFailed(true);
+    });
+  }
+  useEffect(() => {
+    if (hidden || isHelpOpen) pause();
+  }, [hidden, isHelpOpen]);
+  useEffect(() => {
+    const audio = audioRef.current;
+    return () => { request.current++; audio?.pause(); };
+  }, []);
+  useEffect(() => {
+    if (!playing || !failed) return;
+    const timer = window.setInterval(() => setPosition(value => Math.min(timeline.duration, value + 0.25)), 250);
+    return () => window.clearInterval(timer);
+  }, [playing, failed, timeline.duration]);
+  useEffect(() => { if (finished) pause(); }, [finished]);
+  const showCaptions = captions || !sound || failed;
+  const control = 'min-h-11 rounded-xl px-3 text-sm font-bold hover:bg-white/15 focus-visible:outline-peach';
+
+  return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+    <div className="min-w-0">
+      <div className="on-dark overflow-hidden rounded-3xl bg-teal-deep text-cream shadow-card">
+        <div className="relative aspect-video overflow-hidden">
+          <VisualBoundary fallback={<div className="absolute inset-0 bg-teal" data-visual="still" />}>
+            <AnimatePresence initial={false}>
+              <motion.div key={index} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.65 }}>
+                <SceneIllustration pathId={story.pathId} sceneIndex={index} motion={still ? 'still' : playing ? 'playing' : 'paused'} />
+              </motion.div>
+            </AnimatePresence>
+          </VisualBoundary>
+          <span className="absolute left-3 top-3 rounded-full bg-teal-deep/95 px-3 py-1 text-xs font-bold">
+            {index < 2 ? 'The beginning' : index < 4 ? 'The difficult moment' : 'A way forward'}
+          </span>
+        </div>
+        <div className="flex min-h-24 items-center justify-center px-5 py-4 text-center" aria-live="polite" aria-atomic="true">
+          {showCaptions ? <p className="font-heading text-lg font-bold sm:text-xl">{scene.caption}</p> : <p>Captions hidden</p>}
+        </div>
+        <div className="border-t border-white/20 px-3 pb-3">
+          <div className="flex items-center gap-3">
+            <input aria-label="Story progress" type="range" min="0" max={timeline.duration} step="0.25" value={position}
+              aria-valuetext={`${time(position)} of ${time(timeline.duration)}`}
+              onChange={event => seek(Number(event.target.value))} className="h-11 min-w-0 flex-1 accent-peach" />
+            <span className="text-xs tabular-nums">{time(position)} / {time(timeline.duration)}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            <button className={control + ' bg-cream !text-teal-deep'} onClick={playing ? pause : play}
+              aria-label={playing ? 'Pause story' : finished ? 'Replay story' : 'Play story'}>
+              {playing ? 'Ⅱ Pause' : finished ? '↺ Replay' : '▶ Play'}
+            </button>
+            <button className={control} onClick={() => seek(timeline.starts[index - 1])} disabled={index === 0}
+              aria-label="Previous scene">‹</button>
+            <button className={control} onClick={() => seek(timeline.starts[index + 1])} disabled={index === 5}
+              aria-label="Next scene">›</button>
+            <button className={control} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}
+              onClick={() => setSound(value => !value)}>{sound ? 'Sound on' : 'Sound off'}</button>
+            <button className={control} aria-label="Captions" aria-pressed={showCaptions}
+              disabled={!sound || failed} onClick={() => setCaptions(value => !value)}>CC</button>
+          </div>
+        </div>
+        <audio ref={audioRef} src={`/audio/${voice}/${story.pathId}-complete.mp3`} muted={!sound} preload="metadata"
+          onTimeUpdate={event => { if (!failed) setPosition(Math.min(event.currentTarget.currentTime, timeline.duration)); }}
+          onError={() => setFailed(true)}
+          onStalled={() => { audioRef.current?.pause(); setFailed(true); }}
+          onEnded={() => { setPosition(timeline.duration); pause(); }}
+          onLoadedMetadata={() => { if (audioRef.current) audioRef.current.currentTime = position; }} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-sm font-bold text-teal">Narration voice
+          <select value={voice} onChange={event => {
+            pause(); setVoice(event.target.value as NarrationVoice); setFailed(false);
+          }} className="min-h-11 rounded-xl border border-teal/25 bg-white px-3">
+            <option value="male">Male voice</option><option value="female">Female voice</option>
+          </select>
+        </label>
+        <span className="text-sm text-neutralink">Scene {index + 1} of 6</span>
+      </div>
+      <p className="mt-2 text-sm text-neutralink">Press Play to begin. Sound starts off; turn it on whenever you like. Changing voice pauses at your place.</p>
+      {failed && <div role="status" className="mt-3 rounded-xl bg-white p-4 text-sm">
+        Sound could not play. The story and captions still work.
+        <button className="ml-2 min-h-11 font-bold text-teal underline" onClick={play}>Retry audio</button>
+      </div>}
+      {finished && <p role="status" className="mt-3 font-bold text-teal">Story complete. Take your time before continuing.</p>}
+    </div>
+    <section aria-labelledby="transcript-title" className="rounded-3xl border border-teal/15 bg-white p-5">
+      <h2 id="transcript-title" className="font-heading text-2xl font-bold text-teal">Story transcript</h2>
+      <p className="mb-4 mt-1 text-sm text-neutralink">Read at your own pace, or select a moment to jump there.</p>
+      <ol className="space-y-1">{story.scenes.map((item, i) => <li key={item.id}>
+        <button onClick={() => seek(timeline.starts[i])} aria-current={index === i ? 'true' : undefined}
+          className={`flex min-h-14 w-full gap-3 rounded-xl p-3 text-left text-sm leading-relaxed ${index === i ? 'bg-teal text-white' : 'text-neutralink hover:bg-cream'}`}>
+          <span className="sr-only">Go to scene {i + 1}: </span>
+          <span className="shrink-0 font-bold tabular-nums" aria-hidden="true">{time(timeline.starts[i])}</span>{item.caption}
+        </button>
+      </li>)}</ol>
+    </section>
+  </div>;
+}

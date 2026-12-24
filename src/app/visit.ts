@@ -6,6 +6,7 @@ import { activities, type Activity } from '../components/JourneyNav';
 
 interface Visit {
   scene: number;
+  position: number;
   elapsed: number;
   voice: NarrationVoice;
   followVoice: boolean;
