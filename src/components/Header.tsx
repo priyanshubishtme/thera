@@ -87,11 +87,19 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
         </nav>
       )}
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-        {!backTo && <details className="relative md:hidden">
+        {!backTo && <details className="md:hidden"
+          onKeyDown={event => {
+            if (event.key !== 'Escape' || !event.currentTarget.open) return;
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector('summary')?.focus();
+          }}
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+          }}>
           <summary aria-label="Menu" className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full text-sm font-bold">
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6H20M4 12H20M4 18H20" /></svg>
           </summary>
-          <nav onClick={event => { const details = event.currentTarget.closest('details'); if (details) details.open = false; }} aria-label="Mobile navigation" className="absolute right-0 top-12 z-40 flex w-56 flex-col rounded-2xl border border-teal/20 bg-cream p-3 shadow-card">
+          <nav onClick={event => { const details = event.currentTarget.closest('details'); if (details) details.open = false; }} aria-label="Mobile navigation" className="absolute right-3 top-full z-40 flex w-56 max-w-[calc(100vw-1.5rem)] flex-col rounded-2xl border border-teal/20 bg-cream p-3 shadow-card">
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#paths">Journeys</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#guide">How it works</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/about">About and research</Link>

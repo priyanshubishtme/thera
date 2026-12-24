@@ -97,7 +97,7 @@ export function DoneScreen() {
             <Link to={`/path/${path.id}/practice`} className={buttonClasses('primary', 'w-full')}>
               {copy.done.tryLadder}
             </Link>
-            <Link to="/" className={buttonClasses('secondary', 'w-full')}>
+            <Link to="/#paths" className={buttonClasses('secondary', 'w-full')}>
               {copy.done.anotherPath}
             </Link>
           </div>

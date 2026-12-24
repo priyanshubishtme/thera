@@ -15,12 +15,23 @@ function open(path = 'stage') {
   return view.container.querySelector('audio')!;
 }
 describe('continuous local narration', () => {
+  it('accepts a delayed first playback update after seeking', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const audio = open();
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+    audio.currentTime = 13;
+    fireEvent.timeUpdate(audio);
+    expect(screen.getByRole('slider')).toHaveValue('13');
+  });
   it('waits for a gesture, starts muted, follows media time, completes and replays', async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const audio = open();
     expect(play).not.toHaveBeenCalled();
     expect(audio.muted).toBe(true);
+    expect(screen.getByText(/Press Play to begin/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Play story' }));
+    expect(screen.queryByText(/Press Play to begin/)).not.toBeInTheDocument();
     expect(play).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Pause story' })).toBeInTheDocument();
     audio.currentTime = 18.5;

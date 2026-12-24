@@ -51,7 +51,7 @@ describe('done screen', () => {
       'href',
       '/path/stage/practice',
     );
-    expect(screen.getByRole('link', { name: 'Back to all journeys' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Back to all journeys' })).toHaveAttribute('href', '/#paths');
   });
 
   it('deletes every mt:v1 key after in-page confirmation', async () => {

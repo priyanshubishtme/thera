@@ -7,6 +7,16 @@ beforeEach(() => {
   window.localStorage.setItem('mt:v1:age-ok', 'true');
 });
 function open(route: string) { render(<MemoryRouter initialEntries={[route]}><App /></MemoryRouter>); }
+it('dismisses mobile navigation with Escape and restores focus', () => {
+  open('/');
+  const menu = screen.getByLabelText('Menu');
+  fireEvent.click(menu);
+  const nav = screen.getByRole('navigation', { name: 'Mobile navigation' });
+  expect(nav).toBeVisible();
+  fireEvent.keyDown(within(nav).getAllByRole('link')[0], { key: 'Escape' });
+  expect(nav).not.toBeVisible();
+  expect(menu).toHaveFocus();
+});
 it('colours, recolours, undoes and clears petals without a score, preserving the visit', () => {
   open('/path/ask/exercise');
   fireEvent.click(screen.getByText('Colour pause'));

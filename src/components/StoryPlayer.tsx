@@ -100,7 +100,7 @@ export function StoryPlayer({ story }: { story: Story }) {
             <span className="text-xs tabular-nums">{time(position)} / {time(timeline.duration)}</span>
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <button className={control + ' bg-cream !text-teal-deep'} onClick={playing ? pause : play}
+            <button className={control + ' bg-cream !text-teal-deep hover:!bg-peach'} onClick={playing ? pause : play}
               aria-label={playing ? 'Pause story' : finished ? 'Replay story' : 'Play story'}>
               {playing ? 'Ⅱ Pause' : finished ? '↺ Replay' : '▶ Play'}
             </button>
@@ -118,8 +118,8 @@ export function StoryPlayer({ story }: { story: Story }) {
           onTimeUpdate={event => {
             const current = event.currentTarget.currentTime;
             // Browsers emit a zero-time event while replacing a media source.
-            // Do not overwrite the saved seek until the new track reaches it.
-            if (pendingSeek.current !== null && Math.abs(current - pendingSeek.current) > 0.5) return;
+            // A throttled first update can already be well past the seek target.
+            if (current === 0 && pendingSeek.current !== null && pendingSeek.current > 0) return;
             pendingSeek.current = null;
             if (!failed) setPosition(Math.min(current, timeline.duration));
           }}
@@ -138,7 +138,11 @@ export function StoryPlayer({ story }: { story: Story }) {
         </label>
         <span className="text-sm text-neutralink">Scene {index + 1} of 6</span>
       </div>
-      <p className="mt-2 text-sm text-neutralink">Press Play to begin. Sound starts off; turn it on whenever you like. Changing voice pauses at your place.</p>
+      <p className="mt-2 text-sm text-neutralink">
+        {!playing && !finished && (position === 0 ? 'Press Play to begin. ' : 'Press Play to resume. ')}
+        {!sound && !failed && 'Turn sound on to hear the narration. '}
+        Changing voice pauses at your place.
+      </p>
       {failed && <div role="status" className="mt-3 rounded-xl bg-white p-4 text-sm">
         Sound could not play. The story and captions still work.
         <button className="ml-2 min-h-11 font-bold text-teal underline" onClick={play}>Retry audio</button>
