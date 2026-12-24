@@ -60,7 +60,9 @@ describe('continuous local narration', () => {
     fireEvent.change(screen.getByLabelText('Narration voice'), { target: { value: 'female' } });
     expect(audio.getAttribute('src')).toBe(`/audio/female/${path}-complete.mp3`);
     expect(screen.getByRole('button', { name: 'Play story' })).toBeInTheDocument();
-    audio.currentTime = 0; fireEvent.loadedMetadata(audio);
+    audio.currentTime = 0; fireEvent.timeUpdate(audio);
+    expect(screen.getByRole('slider')).toHaveValue('9');
+    fireEvent.loadedMetadata(audio);
     expect(audio.currentTime).toBe(9);
     fireEvent.click(screen.getByRole('button', { name: /Go to scene 6:/ }));
     expect(screen.getByText('Scene 6 of 6')).toBeInTheDocument();

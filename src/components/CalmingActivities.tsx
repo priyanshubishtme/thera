@@ -35,7 +35,7 @@ export function CalmingActivities() {
         {tiles.map((tile, i) => <button key={i} aria-label={`Petal ${i + 1}, ${colours.find(item => item.hex === tile)?.name ?? 'unpainted'}`}
           onClick={() => change(tiles.map((old, j) => j === i ? colour : old))}
           className="aspect-square min-h-11 rounded-[50%_8%_50%_8%] border-2 border-teal/35"
-          style={{ background: tile || '#fff' }}><span className={`text-xs font-bold ${tile && tile !== '#e8a87c' ? 'text-white' : 'text-teal'}`}>{i + 1}</span></button>)}
+          style={{ background: tile || '#fff' }}><span className="rounded-full bg-cream px-1.5 text-xs font-bold text-teal">{i + 1}</span></button>)}
       </div>
       <p role="status" className="text-sm">{painted === 12 ? 'Your garden is full of colour. Keep playing, or leave it here.' : `${painted} of 12 petals coloured. There is no need to finish them all.`}</p>
       <div className="mt-2 flex gap-3">

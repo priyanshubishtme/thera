@@ -1,11 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach } from 'vitest';
 
-beforeEach(() => {
-  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
-  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
-  vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
+// Real media is covered in browser QA. jsdom has no playback engine.
+Object.defineProperties(HTMLMediaElement.prototype, {
+  play: { configurable: true, writable: true, value: () => Promise.resolve() },
+  pause: { configurable: true, writable: true, value: () => {} },
+  load: { configurable: true, writable: true, value: () => {} },
 });
 afterEach(() => {
   cleanup();

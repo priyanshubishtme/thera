@@ -21,6 +21,7 @@ export function StoryPlayer({ story }: { story: Story }) {
   const [still] = useState(shouldReduceMotion);
   const audioRef = useRef<HTMLAudioElement>(null);
   const request = useRef(0);
+  const pendingSeek = useRef<number | null>(position > 0 ? position : null);
   const { isHelpOpen } = useHelp();
   const hidden = useDocumentHidden();
   const finished = position >= timeline.duration;
@@ -34,6 +35,7 @@ export function StoryPlayer({ story }: { story: Story }) {
   }
   function seek(value: number) {
     const target = Math.min(timeline.duration, Math.max(0, value));
+    pendingSeek.current = target;
     setPosition(target);
     if (audioRef.current) audioRef.current.currentTime = target;
     if (target === timeline.duration) pause();
@@ -45,6 +47,7 @@ export function StoryPlayer({ story }: { story: Story }) {
     if (!audio) { setFailed(true); return; }
     const token = ++request.current;
     if (audio.error) audio.load();
+    pendingSeek.current = !finished && position > 0 ? position : null;
     audio.currentTime = finished ? 0 : position;
     audio.muted = !sound;
     // Called directly from the user's click, retaining browser playback permission.
@@ -68,7 +71,7 @@ export function StoryPlayer({ story }: { story: Story }) {
   }, [playing, failed, timeline.duration]);
   useEffect(() => { if (finished) pause(); }, [finished]);
   const showCaptions = captions || !sound || failed;
-  const control = 'min-h-11 rounded-xl px-3 text-sm font-bold hover:bg-white/15 focus-visible:outline-peach';
+  const control = 'min-h-11 min-w-11 disabled:opacity-40 rounded-xl px-3 text-sm font-bold hover:bg-white/15 focus-visible:outline-peach';
 
   return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
     <div className="min-w-0">
@@ -112,16 +115,23 @@ export function StoryPlayer({ story }: { story: Story }) {
           </div>
         </div>
         <audio ref={audioRef} src={`/audio/${voice}/${story.pathId}-complete.mp3`} muted={!sound} preload="metadata"
-          onTimeUpdate={event => { if (!failed) setPosition(Math.min(event.currentTarget.currentTime, timeline.duration)); }}
+          onTimeUpdate={event => {
+            const current = event.currentTarget.currentTime;
+            // Browsers emit a zero-time event while replacing a media source.
+            // Do not overwrite the saved seek until the new track reaches it.
+            if (pendingSeek.current !== null && Math.abs(current - pendingSeek.current) > 0.5) return;
+            pendingSeek.current = null;
+            if (!failed) setPosition(Math.min(current, timeline.duration));
+          }}
           onError={() => setFailed(true)}
           onStalled={() => { audioRef.current?.pause(); setFailed(true); }}
           onEnded={() => { setPosition(timeline.duration); pause(); }}
-          onLoadedMetadata={() => { if (audioRef.current) audioRef.current.currentTime = position; }} />
+          onLoadedMetadata={() => { if (audioRef.current) audioRef.current.currentTime = pendingSeek.current ?? position; }} />
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm font-bold text-teal">Narration voice
           <select value={voice} onChange={event => {
-            pause(); setVoice(event.target.value as NarrationVoice); setFailed(false);
+            pause(); pendingSeek.current = position; setVoice(event.target.value as NarrationVoice); setFailed(false);
           }} className="min-h-11 rounded-xl border border-teal/25 bg-white px-3">
             <option value="male">Male voice</option><option value="female">Female voice</option>
           </select>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import * as axe from 'axe-core';
@@ -57,6 +57,7 @@ describe('accessibility (axe)', () => {
       '/not-a-page',
       '/path/unknown',
       '/sources#E5',
+      ...['ask', 'overthinking'].flatMap(id => ['', '/story', '/write', '/exercise', '/practice', '/why', '/done'].map(step => `/path/${id}${step}`)),
     ];
 
     for (const route of routes) {
@@ -84,6 +85,17 @@ describe('accessibility (axe)', () => {
     await user.click(screen.getByRole('button', { name: 'Help' }));
     expect(screen.getByRole('dialog', { name: 'Need to talk to someone?' })).toBeInTheDocument();
     expect(await collectSerious(view.container)).toBe('');
+  });
+
+  it('keeps expanded activities and chart tables accessible', async () => {
+    const exercise = renderRoute('/path/stage/exercise');
+    fireEvent.click(screen.getByText('Colour pause'));
+    fireEvent.click(screen.getByText('Notice your surroundings'));
+    expect(await collectSerious(exercise.container)).toBe('');
+    exercise.unmount();
+    const surveys = renderRoute('/surveys');
+    for (const summary of screen.getAllByText('View data table')) fireEvent.click(summary);
+    expect(await collectSerious(surveys.container)).toBe('');
   });
 
   it('keeps every external study link safe and marks it as a new tab', async () => {
