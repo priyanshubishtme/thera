@@ -1,3 +1,4 @@
+import { ResourceNav } from '../components/ResourceNav';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { EditorialHeader } from '../components/EditorialHeader';
@@ -18,8 +19,9 @@ export function AboutScreen() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
+        className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-4 focus:outline-none"
       >
+        <ResourceNav />
         <EditorialHeader
           eyebrow={copy.aboutPage.eyebrow}
           title={copy.aboutPage.heading}

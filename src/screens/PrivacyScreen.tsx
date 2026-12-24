@@ -1,3 +1,4 @@
+import { ResourceNav } from '../components/ResourceNav';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
@@ -11,8 +12,9 @@ export function PrivacyScreen() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-column flex-1 px-4 pb-10 pt-4 focus:outline-none"
+        className="mx-auto w-full max-w-3xl flex-1 px-4 pb-10 pt-4 focus:outline-none"
       >
+        <ResourceNav />
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
           {copy.privacyPage.eyebrow}
         </p>

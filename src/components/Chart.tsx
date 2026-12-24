@@ -19,8 +19,8 @@ const TOP_PAD = 8;
 
 /** Simple horizontal SVG bar chart with value labels and a screen-reader table. */
 export function Chart({ title, bars, suffix = '' }: ChartProps) {
-  const max = Math.max(...bars.map((bar) => bar.value), 1);
-  const height = TOP_PAD + bars.length * ROW_HEIGHT + 8;
+  const max = suffix === '%' ? 100 : Math.max(...bars.map((bar) => bar.value), 1);
+  const height = TOP_PAD + bars.length * ROW_HEIGHT + 32;
   const valueText = (value: number) => `${value}${suffix}`;
   const summary = bars.map((bar) => `${bar.label} ${valueText(bar.value)}`).join(', ');
   const ariaLabel = copy.surveysPage.chartLabel
@@ -37,7 +37,7 @@ export function Chart({ title, bars, suffix = '' }: ChartProps) {
       >
         {bars.map((bar, index) => {
           const rowTop = TOP_PAD + index * ROW_HEIGHT;
-          const barWidth = Math.max(6, (bar.value / max) * MAX_BAR_WIDTH);
+          const barWidth = Math.max(0, (bar.value / max) * MAX_BAR_WIDTH);
           const labelX = 4;
           const inside = barWidth >= 78;
           return (
@@ -77,16 +77,20 @@ export function Chart({ title, bars, suffix = '' }: ChartProps) {
         })}
         <line
           x1={0}
-          y1={height - 8}
+          y1={height - 28}
           x2={MAX_BAR_WIDTH}
-          y2={height - 8}
+          y2={height - 28}
           stroke="#1B5E5E"
           strokeOpacity="0.25"
           strokeWidth="1.5"
         />
+        {[0, 25, 50, 75, 100].map(tick => <text key={tick} x={tick / 100 * MAX_BAR_WIDTH}
+          y={height - 7} textAnchor={tick === 0 ? 'start' : tick === 100 ? 'end' : 'middle'}
+          fill="#435956" fontSize="13">{suffix === '%' ? tick + '%' : Math.round(tick / 100 * max)}</text>)}
       </svg>
 
-      <table className="sr-only">
+      <details className="mt-2 text-sm"><summary className="min-h-11 cursor-pointer py-3 font-bold text-teal">View data table</summary>
+      <table className="w-full text-left [&_td]:py-2 [&_th]:py-2 [&_td]:text-right">
         <caption>{copy.surveysPage.tableCaption.replace('{title}', title)}</caption>
         <thead>
           <tr>
@@ -102,7 +106,7 @@ export function Chart({ title, bars, suffix = '' }: ChartProps) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></details>
     </div>
   );
 }

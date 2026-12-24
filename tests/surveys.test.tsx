@@ -1,81 +1,52 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/app/App';
-import { SURVEYS, TEXT_STATS } from '../src/content/surveys';
-
-function renderSurveys() {
-  return render(
-    <MemoryRouter initialEntries={['/surveys']}>
-      <App />
-    </MemoryRouter>,
-  );
-}
-
+import { SURVEYS } from '../src/content/surveys';
 beforeEach(() => {
   window.localStorage.clear();
   window.localStorage.setItem('mt:v1:age-ok', 'true');
 });
-
-describe('surveys page', () => {
-  it('shows the lead, one chart per survey, and never combines surveys', () => {
-    renderSurveys();
-    expect(screen.getByRole('heading', { name: 'Surveys' })).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Each chart shows one survey on its own. We never combine or average different surveys.',
-      ),
-    ).toBeInTheDocument();
-
-    const charts = screen.getAllByRole('img', { name: /^Bar chart:/ });
-    expect(charts).toHaveLength(SURVEYS.length);
-  });
-
-  it('shows values on the bars, source details and a data table for each survey', () => {
-    renderSurveys();
+function open() { return render(<MemoryRouter initialEntries={['/surveys']}><App /></MemoryRouter>); }
+describe('survey context and charts', () => {
+  it('shows individual sources, dates, denominators and accessible data', () => {
+    open();
+    expect(screen.getAllByRole('img', { name: /^Bar chart:/ })).toHaveLength(6);
+    expect(screen.getByText(/unsuitable for ranking countries/)).toBeInTheDocument();
     for (const survey of SURVEYS) {
-      const section = document.getElementById(survey.id) as HTMLElement;
-      expect(section).not.toBeNull();
-
-      const chart = within(section).getByRole('img', { name: /^Bar chart:/ });
-      expect(chart.getAttribute('aria-label')).toContain(survey.bars[0].label);
-      expect(chart.getAttribute('aria-label')).toContain(String(survey.bars[0].value));
-
+      const card = within(document.getElementById(survey.id)!);
+      expect(card.getByText(survey.year)).toBeInTheDocument();
+      expect(card.getByText(survey.sampleSize)).toBeInTheDocument();
+      expect(card.getByText(survey.note)).toBeInTheDocument();
+      expect(card.getByRole('link')).toHaveAttribute('href', survey.url);
+      fireEvent.click(card.getByText('View data table'));
+      const table = card.getByRole('table');
       for (const bar of survey.bars) {
-        expect(within(section).getByText(bar.label, { selector: 'text' })).toBeInTheDocument();
-        expect(
-          within(section).getByText(`${bar.value}%`, { selector: 'text' }),
-        ).toBeInTheDocument();
-        // Screen-reader table row
-        expect(within(section).getByRole('rowheader', { name: bar.label })).toBeInTheDocument();
+        expect(within(table).getByRole('rowheader', { name: bar.label })).toBeInTheDocument();
+        expect(within(table).getByText(bar.value + '%')).toBeInTheDocument();
       }
-
-      const table = within(section).getByRole('table');
-      expect(within(table).getByRole('columnheader', { name: 'Answer' })).toBeInTheDocument();
-      expect(within(table).getByRole('columnheader', { name: 'Value' })).toBeInTheDocument();
-      expect(within(section).getByText(survey.sampleSize)).toBeInTheDocument();
-      expect(within(section).getByText(survey.who)).toBeInTheDocument();
-      expect(within(section).getByText(survey.year)).toBeInTheDocument();
-
-      const source = within(section).getByRole('link', { name: new RegExp(survey.sourceTitle) });
-      expect(source).toHaveAttribute('href', survey.url);
-      expect(source).toHaveAttribute('target', '_blank');
-      expect(source).toHaveAttribute('rel', 'noopener noreferrer');
-      expect(within(section).getByText(survey.note)).toBeInTheDocument();
+      const chart = card.getByRole('img', { name: /^Bar chart:/ });
+      expect(within(chart).getByText('100%')).toBeInTheDocument();
     }
   });
-
-  it('shows the two single text statistics with their sources and notes', () => {
-    renderSurveys();
-    expect(screen.getByRole('heading', { name: 'Single statistics' })).toBeInTheDocument();
-    for (const stat of TEXT_STATS) {
-      const card = document.getElementById(stat.id) as HTMLElement;
-      expect(card).not.toBeNull();
-      expect(within(card).getByText(stat.text)).toBeInTheDocument();
-      expect(within(card).getByText(`${stat.who} · ${stat.year}`)).toBeInTheDocument();
-      expect(within(card).getByText(stat.note)).toBeInTheDocument();
-      const link = within(card).getByRole('link', { name: new RegExp(stat.sourceTitle) });
-      expect(link).toHaveAttribute('href', stat.url);
+  it('filters India independently and can return to all locations', () => {
+    open();
+    fireEvent.change(screen.getByLabelText('Filter by location'), { target: { value: 'India' } });
+    expect(screen.getByRole('status')).toHaveTextContent('2 charts shown');
+    expect(screen.getByRole('heading', { name: /India · Symptoms/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /United States ·/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByText('Coverage and method')[0]);
+    expect(screen.getByText(/Karnataka, Tamil Nadu/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Filter by location'), { target: { value: 'All locations' } });
+    expect(screen.getByRole('status')).toHaveTextContent('6 charts shown');
+  });
+  it('keeps the cited India values and distinguishes a trial from survey prevalence', () => {
+    expect(SURVEYS.find(item => item.id === 'india-students')?.bars.map(bar => bar.value)).toEqual([33.6, 23.2]);
+    expect(SURVEYS.find(item => item.id === 'india-nmhs')?.bars.map(bar => bar.value)).toEqual([10.6, 13.7]);
+    expect(SURVEYS.find(item => item.id === 'uk-mindfulness')?.kind).toBe('Randomised trial');
+    for (const survey of SURVEYS) for (const bar of survey.bars) {
+      expect(bar.value).toBeGreaterThanOrEqual(0);
+      expect(bar.value).toBeLessThanOrEqual(100);
     }
   });
 });

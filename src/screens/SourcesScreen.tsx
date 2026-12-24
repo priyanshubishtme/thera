@@ -1,3 +1,4 @@
+import { ResourceNav } from '../components/ResourceNav';
 import { useMemo, useState } from 'react';
 import { Button, buttonClasses } from '../components/Button';
 import { EditorialHeader } from '../components/EditorialHeader';
@@ -67,6 +68,7 @@ export function SourcesScreen() {
         tabIndex={-1}
         className="mx-auto w-full max-w-3xl flex-1 px-4 pb-12 pt-4 focus:outline-none"
       >
+        <ResourceNav />
         <EditorialHeader
           eyebrow={copy.sourcesPage.eyebrow}
           title={copy.sourcesPage.heading}
