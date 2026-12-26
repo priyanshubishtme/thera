@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FilmFrame } from './StoryFilm';
 import type { PathId } from '../content/paths';
 import { shouldReduceMotion } from '../lib/settings';
 import { useDocumentHidden } from '../lib/useDocumentHidden';
@@ -62,27 +63,40 @@ function Slide({ t }: { t: number }) {
   </>;
 }
 
-export function LessonScene({ path }: { path: PathId }) {
+// A sequence of character shots and object inserts for each reading.
+const cuts: Record<string, number[]> = {
+  'exam-pressure': [0,-1,4], 'left-out':[1,2,-1], 'inner-critic':[2,3,4],
+  'first-line':[1,2,5], request:[3,-1,5], comparison:[0,-1,2],
+  draft:[2,-1,5], conversation:[0,1,-1], 'busy-day':[3,4,-1], example:[0,2,5]
+};
+export function LessonScene({ path, slug }: { path: PathId; slug: string }) {
+  const limit = slug === 'example' ? 360 : 180;
   const [still] = useState(shouldReduceMotion);
   const [playing, play] = useState(false);
   const [frame, setFrame] = useState(0);
   const hidden = useDocumentHidden();
   const { isHelpOpen } = useHelp();
   useEffect(() => {
-    if (hidden || isHelpOpen || frame >= 180) play(false);
-  }, [hidden, isHelpOpen, frame]);
+    if (hidden || isHelpOpen || frame >= limit) play(false);
+  }, [hidden, isHelpOpen, frame, limit]);
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setInterval(() => setFrame(v => Math.min(180, v+1)), 1000/30);
+    const timer = window.setInterval(() => setFrame(v => Math.min(limit, v+1)), 1000/30);
     return () => window.clearInterval(timer);
-  }, [playing]);
-  const t = (1-Math.cos(Math.PI*frame/180))/2;
+  }, [playing,limit]);
+  const position = still ? 2.8 : frame*3/limit;
+  const shot = Math.min(2, Math.floor(position));
+  const t = position-shot;
+  const beat = (cuts[slug] ?? cuts.example)[shot];
   const Picture = { stage: StudyDesk, ask: Conversation, overthinking: Slide }[path];
   return <div className="relative aspect-video">
-    <svg aria-hidden="true" viewBox="0 0 480 270" className="h-full w-full"><Picture t={still ? 1 : t}/></svg>
-    {!still && <button onClick={() => { if (frame === 180) setFrame(0); play(!playing); }}
+    {beat < 0 ? <svg aria-hidden="true" viewBox="0 0 480 270" className="h-full w-full"><Picture t={t}/></svg> :
+      <FilmFrame path={path} beat={beat} t={t}/>}
+    {slug==='example' && <span className="absolute left-3 top-3 rounded-full bg-teal-deep px-3 py-1 text-sm font-bold text-white">
+      {['The trigger','The loop','The change'][shot]}</span>}
+    {!still && <button onClick={() => { if (frame === limit) setFrame(0); play(!playing); }}
       className="absolute bottom-3 right-3 min-h-11 rounded-full bg-cream px-4 text-sm font-bold">
-      {playing ? 'Pause animation' : frame === 180 ? 'Replay animation' : frame ? 'Resume animation' : 'Animate scene'}
+      {playing ? 'Pause animation' : frame === limit ? 'Replay animation' : frame ? 'Resume animation' : 'Animate scene'}
     </button>}
   </div>;
 }

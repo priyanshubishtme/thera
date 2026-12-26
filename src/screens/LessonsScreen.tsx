@@ -14,7 +14,7 @@ function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
     visits.set('library', {recent:[lesson.slug,...previous.filter(id=>id!==lesson.slug)].slice(0,5)});
   };
   return <article id={lesson.slug} tabIndex={-1} className="scroll-mt-20 overflow-hidden rounded-3xl border border-teal/15 bg-white shadow-soft">
-    <LessonScene path={lesson.path}/>
+    <LessonScene path={lesson.path} slug={lesson.slug}/>
     <div className="p-5">
       <p className="eyebrow text-accent">One minute read</p>
       <h2 className="mt-2 font-heading text-2xl font-bold">{lesson.title}</h2>

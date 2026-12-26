@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
+import { MomentStudy } from '../components/MomentStudy';
 import { InvalidPath } from '../components/InvalidPath';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
@@ -49,6 +50,7 @@ export function WhyScreen() {
           <Link to={`/path/${path.id}/exercise`} className={buttonClasses('secondary', 'mt-5 w-full')}>Try this exercise again</Link>
         </section>
       </div>
+      <MomentStudy path={path.id}/>
       <section className="mt-9" aria-labelledby="research-title">
         <h2 id="research-title" className="font-heading text-3xl font-bold text-teal">What research found</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">{why.evidenceIds.map(id => {
