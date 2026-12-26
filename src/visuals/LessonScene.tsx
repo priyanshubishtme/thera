@@ -69,7 +69,7 @@ const cuts: Record<string, number[]> = {
   'first-line':[1,2,5], request:[3,-1,5], comparison:[0,-1,2],
   draft:[2,-1,5], conversation:[0,1,-1], 'busy-day':[3,4,-1], example:[0,2,5]
 };
-export function LessonScene({ path, slug }: { path: PathId; slug: string }) {
+export function LessonScene({ path, slug, progress }: { path: PathId; slug: string; progress?:number }) {
   const limit = slug === 'example' ? 360 : 180;
   const [still] = useState(shouldReduceMotion);
   const [playing, play] = useState(false);
@@ -77,14 +77,14 @@ export function LessonScene({ path, slug }: { path: PathId; slug: string }) {
   const hidden = useDocumentHidden();
   const { isHelpOpen } = useHelp();
   useEffect(() => {
-    if (hidden || isHelpOpen || frame >= limit) play(false);
-  }, [hidden, isHelpOpen, frame, limit]);
+    if (progress !== undefined || hidden || isHelpOpen || frame >= limit) play(false);
+  }, [hidden, isHelpOpen, frame, limit, progress]);
   useEffect(() => {
     if (!playing) return;
     const timer = window.setInterval(() => setFrame(v => Math.min(limit, v+1)), 1000/30);
     return () => window.clearInterval(timer);
   }, [playing,limit]);
-  const position = still ? 2.8 : frame*3/limit;
+  const position = still ? 2.8 : progress ?? frame*3/limit;
   const shot = Math.min(2, Math.floor(position));
   const t = position-shot;
   const beat = (cuts[slug] ?? cuts.example)[shot];
@@ -94,7 +94,7 @@ export function LessonScene({ path, slug }: { path: PathId; slug: string }) {
       <FilmFrame path={path} beat={beat} t={t}/>}
     {slug==='example' && <span className="absolute left-3 top-3 rounded-full bg-teal-deep px-3 py-1 text-sm font-bold text-white">
       {['The trigger','The loop','The change'][shot]}</span>}
-    {!still && <button onClick={() => { if (frame === limit) setFrame(0); play(!playing); }}
+    {!still && progress===undefined && <button onClick={() => { if (frame === limit) setFrame(0); play(!playing); }}
       className="absolute bottom-3 right-3 min-h-11 rounded-full bg-cream px-4 text-sm font-bold">
       {playing ? 'Pause animation' : frame === limit ? 'Replay animation' : frame ? 'Resume animation' : 'Animate scene'}
     </button>}
