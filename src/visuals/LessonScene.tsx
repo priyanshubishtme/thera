@@ -70,10 +70,10 @@ const cuts: Record<string, number[]> = {
   'first-line':[1,2,5], request:[3,-1,5], comparison:[0,-1,2],
   draft:[2,-1,5], conversation:[0,1,-1], 'busy-day':[3,4,-1], example:[0,2,5]
 };
-export function LessonScene({ path, slug, progress }: { path: PathId; slug: string; progress?:number }) {
+export function LessonScene({ path, slug, progress, auto=false }: { path: PathId; slug: string; progress?:number; auto?:boolean }) {
   const limit = slug === 'example' ? 360 : 180;
   const [still] = useState(shouldReduceMotion);
-  const [playing, play] = useState(false);
+  const [playing, play] = useState(auto && !still);
   const [frame, setFrame] = useState(0);
   const hidden = useDocumentHidden();
   const { isHelpOpen } = useHelp();

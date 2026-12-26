@@ -110,21 +110,46 @@ const { chromium } = require('playwright-core');
         await button('Saved only (1)').click();
         await button('Remove bookmark').click();
         await go('/lessons');
-        const clips = p.locator('article audio');
-        assert.equal(await clips.count(), 9);
-        for (let i = 0; i < (width===1366 ? 9 : 1); i++) {
-          const card = p.locator('article').nth(i);
+        assert.equal(await p.locator('article').count(), 9);
+        await p.getByRole('link',{name:'Animate scene'}).first().click();
+        await button('Pause animation').click();
+        await button('Back').click();
+        for (let i = 0; i < 9; i++) {
+          await p.getByRole('link',{name:'Listen to lesson'}).nth(i).click();
+          await p.waitForURL('**/lessons/*');
+          assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
           for (const voice of ['female','male']) {
-            await card.locator('select').selectOption(voice);
-            await card.getByRole('button',{name:/Listen to lesson/}).click();
-            await p.waitForFunction(index=>{
-              const el=document.querySelectorAll('article audio')[index];
+            if(voice==='male') {
+              await p.getByLabel('Lesson voice').selectOption(voice);
+              await button('Listen to lesson').click();
+            }
+            await p.waitForFunction(()=>{
+              const el=document.querySelector('audio');
               return el.currentTime>0.15 && !el.muted && !el.paused;
-            },i);
-            await card.getByRole('button',{name:/Pause lesson/}).click();
+            });
+            await button('Pause lesson').click();
+            for(const option of [0,1]){
+              await p.locator('fieldset button').nth(option).click();
+              await p.waitForFunction(index=>{
+                const el=document.querySelectorAll('audio')[1];
+                return el.src.endsWith('-'+index+'.mp3') && el.currentTime>0.08 && !el.paused;
+              },option);
+              await button('Try again').click();
+            }
           }
+          if(i===0){
+            await p.getByRole('link',{name:/Try a guided exercise/}).click();
+            await p.waitForURL('**/exercise');
+            await button('Journey menu').click();
+            await p.getByRole('link',{name:'Journey overview'}).waitFor();
+            await p.keyboard.press('Escape');
+            await button('Back').click();
+            await p.waitForURL('**/lessons/*');
+            assert.ok(await p.locator('audio').first().evaluate(el=>el.paused));
+          }
+          await button('Back').click();
         }
-        await p.locator('summary').filter({ hasText: 'Read and try' }).first().click();
+        await p.getByRole('link',{name:'Read and try'}).first().click();
         await p
           .getByRole('link', { name: 'Home', exact: true })
           .first()
@@ -138,7 +163,7 @@ const { chromium } = require('playwright-core');
         await p.reload();
         await p.getByText(/Play a story, explore/).waitFor();
         assert.deepEqual(errors, []);
-        console.log(width, '30 pages passed');
+        console.log(width, '39 pages passed');
       }),
     );
   } finally {
