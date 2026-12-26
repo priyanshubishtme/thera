@@ -14,15 +14,15 @@ export const copy = {
   },
   steps: {
     progressLabel: 'Journey progress',
-    short: { story: 'Story', write: 'Write', exercise: 'Exercise', practice: 'Practice', why: 'Why', done: 'Done' },
+    short: { story: 'Story', write: 'Write', exercise: 'Exercise', practice: 'Practice', why: 'Why', done: 'Summary' },
     overview: 'Journey overview',
     all: 'All journeys',
     resume: 'Resume',
     story: 'Story',
     write: 'Private writing',
     exercise: 'One exercise',
-    practice: 'Practice ladder',
-    why: 'Why it works',
+    practice: 'Practice steps',
+    why: 'Why this may help',
     stepOf: 'Step {n} of {total}: {label}',
   },
   nav: {
@@ -99,9 +99,9 @@ export const copy = {
     writeMeta: 'Optional · 3 min',
     exerciseTitle: 'One exercise',
     exerciseMeta: '{title} · {minutes} min',
-    practiceTitle: 'Practice ladder',
+    practiceTitle: 'Practice steps',
     practiceMeta: '3 small steps',
-    whyTitle: 'Why it works',
+    whyTitle: 'Why this may help',
     whyMeta: '2 min',
     ratingLabel: 'How hard does this feel right now?',
     ratingHint: '0 means not hard. 10 means very hard. You can skip this question.',
@@ -214,15 +214,15 @@ export const copy = {
     skip: 'Skip to practice',
   },
   why: {
-    heading: 'Why it works',
+    heading: 'Why this may help',
     practisedHeading: 'What you practised',
     foundHeading: 'What research found',
     limitsHeading: 'What it does not show',
     caution:
       'This is a hypothesis we are testing. No study we found tests this exact combination.',
-    next: 'Finish and reflect',
+    next: 'Review and finish',
     backToPractice: 'Review my practice steps',
-    skip: 'Skip to Done',
+    skip: 'Finish for now',
     byPath: {
       stage: {
         practised:
@@ -255,8 +255,8 @@ export const copy = {
   },
   done: {
     eyebrow: '{path}',
-    heading: 'Well done',
-    body: 'You gave this some time. That is enough for today.',
+    heading: 'Session summary',
+    body: 'Review what you tried or leave whenever you like.',
     afterHeading: 'A moment to check in',
     ratingLabel: 'How hard does this feel right now?',
     ratingHint: '0 means not hard. 10 means very hard. You can skip this question.',
@@ -295,7 +295,7 @@ export const copy = {
     lead: 'Thera is a small self-help website for adults 18 and older. It is for moments many students recognise: going blank on stage, holding a question back, and replaying a conversation.',
     whatHeading: 'What this is',
     whatBody:
-      'Short stories, optional private writing, one small exercise and a practice ladder. You can skip any step, and nothing is scored.',
+      'Short stories, optional private writing, one small exercise and small practice steps. You can skip any step, and nothing is scored.',
     notHeading: 'What this is not',
     notBody:
       'Thera is self-help practice, not therapy or medical care. It does not diagnose, treat, cure or heal any condition.',
@@ -319,7 +319,7 @@ export const copy = {
       'Your age choice, settings, private writing, ladder ticks and ratings are stored in this browser under keys starting with mt:v1:. Anyone who uses this device can see them. They are not sent anywhere. Thera makes no network request when you write.',
     deleteHeading: 'Deleting your data',
     deleteBody:
-      'Use Delete all my data in Settings or on the Done screen. This removes every mt:v1: key from this browser.',
+      'Use Delete all my data in Settings or on the Summary screen. This removes every mt:v1: key from this browser.',
     limitsHeading: 'Limits',
     limits: [
       'Thera is self-help practice, not therapy or medical care.',
@@ -388,9 +388,9 @@ export const copy = {
     story: { title: 'Story', crumb: 'Story' },
     write: { title: 'Your space to reflect', crumb: 'Private writing' },
     exercise: { title: 'Exercise', crumb: 'One exercise' },
-    practice: { title: 'Small steps, your pace', crumb: 'Practice ladder' },
-    why: { title: 'Why it works', crumb: 'Why it works' },
-    done: { title: 'Well done', crumb: 'Done' },
+    practice: { title: 'Small steps, your pace', crumb: 'Practice steps' },
+    why: { title: 'Why this may help', crumb: 'Why this may help' },
+    done: { title: 'Session summary', crumb: 'Summary' },
     sources: {
       title: 'Sources',
       body: 'Searchable study records and limits. Built in the evidence phase.',

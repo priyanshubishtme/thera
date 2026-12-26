@@ -137,8 +137,8 @@ describe('reduced motion and no WebGL', () => {
 
     const why = renderApp('/path/stage/why');
     expect(why.container.querySelector('[data-visual="still"]')).not.toBeNull();
-    expect(screen.getByRole('heading', { name: 'Why it works' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Finish and reflect' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Why this may help' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review and finish' })).toBeInTheDocument();
     why.unmount();
   });
 

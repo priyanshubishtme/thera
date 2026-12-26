@@ -28,7 +28,7 @@ describe('practice ladder', () => {
     expect(screen.getByText('Easy')).toBeInTheDocument();
     expect(screen.getByText('Medium')).toBeInTheDocument();
     expect(screen.getByText('Bold')).toBeInTheDocument();
-    expect(screen.getByText('Step 4 of 5: Practice ladder')).toBeInTheDocument();
+    expect(screen.getByText('Step 4 of 5: Practice steps')).toBeInTheDocument();
 
     for (const step of LADDERS.stage.steps) {
       expect(screen.getByRole('heading', { name: step.title })).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('practice ladder', () => {
       'href',
       '/path/overthinking/why',
     );
-    expect(screen.getByRole('link', { name: 'Finish and reflect' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Review and finish' })).toHaveAttribute(
       'href',
       '/path/overthinking/done',
     );

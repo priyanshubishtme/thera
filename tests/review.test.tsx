@@ -1,0 +1,43 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, expect, it } from 'vitest';
+import { App } from '../src/app/App';
+
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem('mt:v1:age-ok','true');
+});
+function open(to: string) {
+  return render(<MemoryRouter initialEntries={[to]}><App /></MemoryRouter>);
+}
+const click = (text:string) => fireEvent.click(screen.getByText(text));
+it('keeps an unsaved draft separate from a saved note', () => {
+  open('/path/ask/write');
+  const note = screen.getByRole('textbox');
+  fireEvent.change(note,{target:{value:'existing'}});
+  click('Write without saving');
+  fireEvent.change(note,{target:{value:'scratch'}});
+  expect(JSON.stringify(localStorage)).not.toContain('scratch');
+  click('Return to saved note');
+  expect(note).toHaveValue('existing');
+  click('Write without saving');
+  expect(note).toHaveValue('scratch');
+});
+it('supports focused steps, summary and the quick route', () => {
+  open('/path/stage/exercise');
+  click('One step at a time');
+  fireEvent.click(screen.getByRole('checkbox'));
+  click('Next instruction');
+  expect(screen.getByText('Step 2 of 3')).toBeVisible();
+  click('All instructions');
+  expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
+  click('Finish here');
+  expect(screen.getByText('1 of 3 exercise steps tried')).toBeVisible();
+});
+it('keeps the transcript available when collapsed and reopened', () => {
+  open('/path/ask/story');
+  click('Hide transcript');
+  expect(screen.queryByRole('button',{name:/Go to scene 2/})).toBeNull();
+  click('Show transcript');
+  expect(screen.getByRole('button',{name:/Go to scene 2/})).toBeVisible();
+});

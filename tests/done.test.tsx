@@ -25,7 +25,7 @@ describe('done screen', () => {
     const user = userEvent.setup();
     renderDone('stage');
 
-    expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Session summary' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'A moment to check in' })).toBeInTheDocument();
     expect(screen.getByText('Before: 7. Now: not rated.')).toBeInTheDocument();
 

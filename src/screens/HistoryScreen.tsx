@@ -52,7 +52,7 @@ function HistoryChart({ path, title }: { path: PathId; title: string }) {
       <span key={step.id} className={'h-3 flex-1 rounded '+(ticks.includes(step.id) ? 'bg-teal' : 'bg-teal/10')}/>)}</div>
     <Link className="inline-flex min-h-11 items-center underline" to={'/path/'+path+'/practice'}>Review practice steps</Link>
     <h3 className="mb-3 mt-4 text-sm font-bold">Difficulty over time · 0 to 10</h3>
-    {points.length === 0 ? <p className="text-sm text-neutralink">No saved check-ins. Choose a rating on Done, then select Save check-in.</p> :
+    {points.length === 0 ? <p className="text-sm text-neutralink">No saved check-ins. Choose a rating on Summary, then select Save check-in.</p> :
       <ol className="space-y-3">{points.map(({date,score}) =>
         <li key={date} className="flex items-center gap-2 text-sm tabular-nums">
           <time dateTime={date}>{date}</time>

@@ -42,7 +42,7 @@ describe('full journey for each path', () => {
       await user.click(screen.getByRole('link', { name: 'Practice' }));
       await user.click(screen.getAllByRole('button', { name: /Make this my next step/ })[1]);
       expect(screen.getAllByRole('checkbox')[1]).not.toBeChecked();
-      await user.click(screen.getByRole('link', { name: 'Done' }));
+      await user.click(screen.getByRole('link', { name: 'Summary' }));
       expect(screen.getByRole('heading', { name: LADDERS[pathId].steps[1].title })).toBeInTheDocument();
     });
 
@@ -73,10 +73,10 @@ describe('full journey for each path', () => {
       ).toBeInTheDocument();
 
       await user.click(screen.getByRole('link', { name: 'Explore the research' }));
-      expect(screen.getByRole('heading', { name: 'Why it works' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Why this may help' })).toBeInTheDocument();
 
-      await user.click(screen.getByRole('link', { name: 'Finish and reflect' }));
-      expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: 'Review and finish' }));
+      expect(screen.getByRole('heading', { name: 'Session summary' })).toBeInTheDocument();
     });
   }
 });
@@ -93,10 +93,10 @@ describe('every step can be skipped', () => {
     expect(screen.getByRole('heading', { name: 'Small steps, your pace' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Explore the research' }));
-    expect(screen.getByRole('heading', { name: 'Why it works' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Why this may help' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'Finish and reflect' }));
-    expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Review and finish' }));
+    expect(screen.getByRole('heading', { name: 'Session summary' })).toBeInTheDocument();
   });
 
   it('skips the story and writing from their own screens', async () => {
@@ -120,7 +120,7 @@ describe('every step can be skipped', () => {
     await user.click(screen.getByRole('link', { name: 'Continue to exercise' }));
     await user.click(screen.getByRole('link', { name: 'Choose a practice step' }));
     await user.click(screen.getByRole('link', { name: 'Explore the research' }));
-    await user.click(screen.getByRole('link', { name: 'Finish and reflect' }));
+    await user.click(screen.getByRole('link', { name: 'Review and finish' }));
     expect(screen.getByText('Before: not rated. Now: not rated.')).toBeInTheDocument();
   });
 });

@@ -8,6 +8,8 @@ import { InvalidPath } from '../components/InvalidPath';
 import { RatingScale } from '../components/RatingScale';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
+import { EXERCISES } from '../content/exercises';
+import { loadWriting } from '../lib/progress';
 import { LADDERS } from '../content/ladders';
 import { loadRating, saveRatingAfter } from '../lib/progress';
 import { removeAllMtData } from '../lib/storage';
@@ -24,6 +26,8 @@ export function DoneScreen() {
 
   if (!path) return <InvalidPath />;
 
+  const visit = visits.get(path.id);
+  const note = loadWriting(path.id);
   const before = rating.before;
   const plan = LADDERS[path.id].steps.find((step) => step.id === visits.get(path.id)?.plannedStep);
   const after = rating.after;
@@ -64,6 +68,18 @@ export function DoneScreen() {
           lead={copy.done.body}
         />
 
+        <section className="mt-5 rounded-3xl bg-white p-5 shadow-soft">
+          <h2 className="font-heading text-xl font-bold">{EXERCISES[path.id].title}</h2>
+          <p className="mt-2">{visit?.steps?.length ?? 0} of {EXERCISES[path.id].steps.length} exercise steps tried</p>
+          {visit?.steps?.map(step => <p className="mt-2 text-sm" key={step}>✓ {step}</p>)}
+          {note && <details><summary className="cursor-pointer py-3 font-bold">Read my private note</summary>
+            <p className="whitespace-pre-wrap break-words">{note}</p>
+          </details>}
+          <div className="mt-2 flex flex-wrap gap-x-6 font-bold underline">
+            <Link className="py-3" to={'/path/'+path.id+'/exercise'}>Revisit exercise</Link>
+            <Link className="py-3" to={'/path/'+path.id+'/why'}>Explore the evidence</Link>
+          </div>
+        </section>
         {plan && (
           <section className="mt-5 rounded-card bg-teal p-6 text-white" aria-labelledby="next-step">
             <p className="text-sm font-bold text-peach">{copy.practice.selected}</p>

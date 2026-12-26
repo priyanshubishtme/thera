@@ -261,6 +261,13 @@
   .hesitate { transform-origin: left bottom; animation: hesitate 3s ease-in-out both; }
 }
 
+.story-screen:fullscreen { display:flex; flex-direction:column; justify-content:center; overflow:auto; }
+.story-screen:fullscreen > .aspect-video { flex:1; min-height:80px; aspect-ratio:auto; }
+.story-screen:fullscreen .illustration { object-fit:contain; }
+@media (max-height: 480px) {
+  .story-screen:fullscreen > .min-h-24 { min-height:0; padding:4px; }
+  .story-screen:fullscreen p { font-size:14px; }
+}
 .illustration[data-motion="paused"] * { animation-play-state: paused !important; }
 .illustration[data-motion="playing"] .story-joint { transition: transform 260ms linear; }
 @keyframes drift-up { to { transform: translate(6px, -11px); } }

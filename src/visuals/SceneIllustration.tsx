@@ -25,7 +25,7 @@ export function SceneIllustration({ pathId, sceneIndex: n, motion = 'still', pro
   const anchor = {stage:'50% 42%', ask:'47% 48%', overthinking:'39% 54%'}[pathId];
   const transition = motion === 'playing' ? 'transform 260ms linear' : 'none';
   return (
-    <svg aria-hidden="true" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"
+    <svg aria-hidden="true" viewBox="0 0 640 360" preserveAspectRatio={progress === undefined ? 'xMidYMid slice' : 'xMidYMid meet'}
       data-visual={motion === 'still' ? 'still' : 'animated'}
       data-motion={motion} className="illustration h-full w-full">
       <defs>

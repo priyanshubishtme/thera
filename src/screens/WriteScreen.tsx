@@ -19,6 +19,8 @@ export function WriteScreen() {
   const path = getPath(id);
   const [text, setText] = useState(() => (path ? loadWriting(path.id) : ''));
   const [status, setStatus] = useState<SaveState>(() => (text ? 'saved' : 'idle'));
+  const [temporary, setTemporary] = useState(false);
+  const [draft, setDraft] = useState('');
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [storageOk] = useState<boolean>(() => isStorageAvailable());
   const timerRef = useRef<number | null>(null);
@@ -37,6 +39,7 @@ export function WriteScreen() {
 
   const handleChange = (value: string) => {
     const next = value.slice(0, WRITING_MAX);
+    if (temporary) { setDraft(next); return; }
     setText(next);
     if (!storageOk) {
       setStatus('error');
@@ -109,10 +112,18 @@ export function WriteScreen() {
             </ol>
             <p className="mt-2">You can leave this blank. There is no right answer, and nobody grades it.</p>
           </div>
+          <details className="mt-3"><summary className="min-h-11 cursor-pointer py-3 font-bold">See a writing example</summary>
+            <p className="italic">{copy.story.endings[path.id].example}</p>
+          </details>
+          <button className="min-h-11 font-bold underline" onClick={() => {
+            setTemporary(!temporary);
+            setConfirmingClear(false);
+            textareaRef.current?.focus();
+          }}>{temporary ? 'Return to saved note' : 'Write without saving'}</button>
           <textarea
             ref={textareaRef}
             id="private-writing"
-            value={text}
+            autoComplete="off" spellCheck={false} value={temporary ? draft : text}
             maxLength={WRITING_MAX}
             rows={7}
             onChange={(event) => handleChange(event.target.value)}
@@ -123,17 +134,17 @@ export function WriteScreen() {
 
           <div className="mt-2 flex items-center justify-between gap-3 text-sm">
             <p id="writing-privacy" className="font-medium text-saved">
-              {storageOk && copy.write.privacy}
+              {temporary ? 'Temporary draft. Leaving this page discards it. Your saved note stays separate.' : storageOk && copy.write.privacy}
             </p>
             <p id="writing-counter" className="shrink-0 tabular-nums text-neutralink">
               {copy.write.counter
-                .replace('{count}', String(text.length))
+                .replace('{count}', String(temporary ? draft.length : text.length))
                 .replace('{max}', String(WRITING_MAX))}
             </p>
           </div>
 
           <p className="mt-2 min-h-[20px] text-sm" aria-live="polite">
-            {statusLabel && (
+            {!temporary && statusLabel && (
               <span className={status === 'error' || status === 'clearFailed' ? 'font-medium text-coral' : 'font-medium text-saved'}>
                 {statusLabel}
               </span>
@@ -148,7 +159,7 @@ export function WriteScreen() {
         </div>
 
         <EvidenceLink evidenceIds={WRITING_EVIDENCE} className="mt-3" />
-        {!confirmingClear ? (
+        {temporary ? <button className="min-h-11 underline" onClick={() => setDraft('')}>Clear temporary draft</button> : !confirmingClear ? (
           <button
             type="button"
             onClick={() => setConfirmingClear(true)}

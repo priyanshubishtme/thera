@@ -15,6 +15,8 @@ export function StoryPlayer({ story }: { story: Story }) {
   const [position, setPosition] = useVisitState('position', 0);
   const [voice, setVoice] = useVisitState('voice', 'male');
   const [playing, setPlaying] = useState(false);
+  const [expanded, setExpanded] = useState(true);
+  const [fullError, setFullError] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [sound, setSound] = useState(() => loadSettings().sound);
   const [captions, setCaptions] = useState(() => loadSettings().captions);
@@ -79,7 +81,19 @@ export function StoryPlayer({ story }: { story: Story }) {
 
   return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
     <div className="min-w-0">
-      <div className="on-dark overflow-hidden rounded-3xl bg-teal-deep text-cream shadow-card">
+      <div className="on-dark story-screen overflow-hidden rounded-3xl bg-teal-deep text-cream shadow-card"
+        tabIndex={0} role="group" aria-label="Story playback. Space to play or pause, arrows to seek five seconds, M for sound."
+        onKeyDown={event => {
+          if (event.target !== event.currentTarget) return;
+          switch (event.key.toLowerCase()) {
+            case ' ': playing ? pause() : play(); break;
+            case 'arrowleft': seek(position - 5); break;
+            case 'arrowright': seek(position + 5); break;
+            case 'm': setSound(value => !value); break;
+            default: return;
+          }
+          event.preventDefault();
+        }}>
         <div className="relative aspect-video overflow-hidden">
           <VisualBoundary fallback={<div className="absolute inset-0 bg-teal" data-visual="still" />}>
             <AnimatePresence initial={false}>
@@ -123,7 +137,15 @@ export function StoryPlayer({ story }: { story: Story }) {
               onClick={() => setSound(value => !value)}>{sound ? 'Sound on' : 'Sound off'}</button>
             <button className={control} aria-label="Captions" aria-pressed={showCaptions}
               disabled={!sound || failed} onClick={() => setCaptions(value => !value)}>CC</button>
+            {document.fullscreenEnabled && <button className={control} aria-label="Toggle fullscreen"
+              onClick={async event => {
+                try {
+                  if (document.fullscreenElement) await document.exitFullscreen();
+                  else await event.currentTarget.closest('.story-screen')?.requestFullscreen();
+                } catch { setFullError(true); }
+              }}>⛶</button>}
           </div>
+          {fullError && <p role="alert">Fullscreen is unavailable in this browser.</p>}
         </div>
         <audio ref={audioRef} src={`/audio/${voice}/${story.pathId}-complete.mp3`} muted={!sound} preload="metadata"
           onTimeUpdate={event => {
@@ -181,6 +203,10 @@ export function StoryPlayer({ story }: { story: Story }) {
         <span key={start} className="h-1.5 flex-1 overflow-hidden rounded-full bg-teal/10">
           <span className="block h-full bg-teal" style={{ width: (i < index ? 100 : i === index ? fraction*100 : 0)+'%' }}/>
         </span>)}</div>
+      <button className="min-h-11 font-bold text-teal underline" aria-expanded={expanded} aria-controls="story-lines" onClick={()=>setExpanded(!expanded)}>
+        {expanded ? 'Hide transcript' : 'Show transcript'}
+      </button>
+      <div hidden={!expanded} id="story-lines">
       <p className="mb-4 mt-1 text-sm text-neutralink">Read at your own pace, or select a moment to jump there.</p>
       <ol className="space-y-1">{story.scenes.map((item, i) => <li key={item.id}>
         {i % 2 === 0 && <p className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-widest text-accent">{['Arrival','The turning point','Next step'][i/2]}</p>}
@@ -189,7 +215,7 @@ export function StoryPlayer({ story }: { story: Story }) {
           <span className="sr-only">Go to scene {i + 1}: </span>
           <span className="shrink-0 font-bold tabular-nums" aria-hidden="true">{time(timeline.starts[i])}</span>{item.caption}
         </button>
-      </li>)}</ol>
+      </li>)}</ol></div>
     </section>
   </div>;
 }

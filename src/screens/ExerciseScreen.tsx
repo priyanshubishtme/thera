@@ -16,6 +16,7 @@ export function ExerciseScreen() {
   const { id } = useParams();
   const path = getPath(id);
   const [done, setDone] = useVisitState('steps', []);
+  const [focus, setFocus] = useState<number | null>(null);
   const [reflection] = useState(() => path ? loadWriting(path.id) : '');
   if (!path) return <InvalidPath />;
 
@@ -58,9 +59,18 @@ export function ExerciseScreen() {
         <progress aria-label="Exercise steps completed" value={done.length} max={exercise.steps.length}
           className="mt-3 h-2 w-full overflow-hidden rounded-full accent-teal" />
         <p className="mt-4 text-sm text-neutralink">Try one step at a time. Check it when you have tried it; uncheck it to revisit. Stop or move on whenever you need.</p>
+        <button className="min-h-11 font-bold underline" onClick={() => setFocus(focus === null ?
+          Math.max(0, exercise.steps.findIndex(step => !done.includes(step))) : null)}>
+          {focus === null ? 'One step at a time' : 'All instructions'}
+        </button>
+        {focus !== null && <div className="flex flex-wrap items-center justify-between gap-2">
+          <button className="min-h-11 underline disabled:opacity-50" disabled={!focus} onClick={()=>setFocus(focus-1)}>Previous instruction</button>
+          <span aria-live="polite">Step {focus+1} of {exercise.steps.length}</span>
+          <button className="min-h-11 underline disabled:opacity-50" disabled={focus === exercise.steps.length-1} onClick={()=>setFocus(focus+1)}>Next instruction</button>
+        </div>}
         <ol className="mt-2 flex flex-col gap-3">
           {exercise.steps.map((step, index) => (
-            <li key={step}>
+            <li key={step} hidden={focus !== null && index !== focus}>
               <label className="flex cursor-pointer items-start gap-3 rounded-card border border-teal/10 bg-white p-4 shadow-soft">
                 <input
                   type="checkbox"
@@ -86,9 +96,9 @@ export function ExerciseScreen() {
         <EvidenceLink evidenceIds={exercise.evidenceIds} className="mt-1" />
         <div className="mt-4 flex flex-wrap items-center gap-4 border-y border-teal/15 py-3">
           <Link to={`/path/${path.id}/done`} className={buttonClasses('primary')}>Finish here</Link>
-          <a href="#optional-practice" className="inline-flex min-h-11 items-center font-bold underline">More activities ↓</a>
+          <Link replace to="#optional-practice" className="inline-flex min-h-11 items-center font-bold underline">More activities ↓</Link>
         </div>
-        <div id="optional-practice" className="scroll-mt-36" />
+        <div id="optional-practice" tabIndex={-1} className="scroll-mt-36" />
 
         {exercise.optional && (
           <section className="mt-4 rounded-card-lg border border-teal/15 bg-white p-5 shadow-soft">

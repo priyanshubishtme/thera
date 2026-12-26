@@ -11,7 +11,7 @@ beforeEach(() => {
 describe('path-specific research', () => {
   it.each(PATH_IDS)('explains only the %s exercise, includes limits and actionable examples', id => {
     const view = render(<MemoryRouter initialEntries={[`/path/${id}/why`]}><App /></MemoryRouter>);
-    expect(screen.getByRole('heading', { name: 'Why it works' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Why this may help' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'What you practised' })).toBeInTheDocument();
     expect(screen.getByText(copy.why.byPath[id].practised)).toBeInTheDocument();
     expect(screen.getByText(copy.why.byPath[id].limits)).toBeInTheDocument();
@@ -24,7 +24,7 @@ describe('path-specific research', () => {
     expect(screen.getByText(/An example, not a rule/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Hide the alternative response' }));
     expect(screen.getByText(/An example, not a rule/)).not.toBeVisible();
-    expect(screen.getByRole('link', { name: 'Finish and reflect' })).toHaveAttribute('href', `/path/${id}/done`);
+    expect(screen.getByRole('link', { name: 'Review and finish' })).toHaveAttribute('href', `/path/${id}/done`);
     expect(screen.getByRole('link', { name: 'Try this exercise again' })).toHaveAttribute('href', `/path/${id}/exercise`);
     expect(view.container.querySelector('[data-visual="still"]')).not.toBeNull();
   });
