@@ -13,6 +13,7 @@ function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
     <div className="p-5">
       <p className="eyebrow text-accent">One minute read</p>
       <h2 className="mt-2 font-heading text-2xl font-bold">{lesson.title}</h2>
+      <p className="mt-2 font-bold">{lesson.aim}</p>
       <p className="my-3 leading-relaxed text-neutralink">{lesson.sceneText}</p>
       <details className="border-t border-teal/15">
         <summary className="cursor-pointer py-4 font-bold">Read and try</summary>
@@ -29,6 +30,7 @@ function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
         </div>}
         <h3 className="mt-4 font-bold">Your turn</h3>
         <p className="my-2 leading-relaxed">{lesson.tryIt}</p>
+        <p className="my-3 rounded-xl bg-cream p-4 font-bold">{lesson.takeaway}</p>
         <Link className="inline-flex min-h-11 items-center underline" to={'/sources#'+lesson.source}>Related research and limits</Link>
         <p className="text-sm text-neutralink">This fictional example has not been studied.</p>
       </details>
