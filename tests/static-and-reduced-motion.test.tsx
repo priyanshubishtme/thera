@@ -115,7 +115,7 @@ describe('reduced motion and no WebGL', () => {
     const user = userEvent.setup();
     const home = renderApp('/');
     expect(home.container.querySelector('[data-visual="still"]')).not.toBeNull();
-    expect(screen.getByRole('link', { name: /Stage Freeze/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Stage Freeze/ })).toHaveAttribute(
       'href',
       '/path/stage',
     );

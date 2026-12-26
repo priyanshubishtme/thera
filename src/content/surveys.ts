@@ -12,6 +12,7 @@ export interface Survey {
   url: string;
   note: string;
   detail?: string;
+  participation?: SurveyBar;
 }
 // One source and denominator per chart. Percent axes are always 0–100.
 // Screen-positive symptoms, diagnoses and trial outcomes are different measures.
@@ -22,6 +23,7 @@ export const SURVEYS: Survey[] = [
     who: 'Students aged 18+ at 30 colleges across nine states',
     year: 'Data: February–September 2019 · Published online 2024; issue 2025',
     sampleSize: '8,542 respondents; 98% response rate',
+    participation: { label: 'Survey response rate', value: 98 },
     bars: [{ label: 'Depressive symptoms', value: 33.6 }, { label: 'Anxiety symptoms', value: 23.2 }],
     sourceTitle: 'Cherian et al. · Original study',
     url: 'https://journals.sagepub.com/doi/10.1177/02537176241244775',
@@ -68,6 +70,7 @@ export const SURVEYS: Survey[] = [
     who: 'Full-time first-year students in 19 colleges',
     year: 'Published 2018 · Collection dates vary by site',
     sampleSize: '13,984 respondents; pooled response rate 45.5%',
+    participation: { label: 'Pooled response rate', value: 45.5 },
     bars: [{ label: 'Positive screen, lifetime', value: 35 }, { label: 'Positive screen, past year', value: 31 }],
     sourceTitle: 'Auerbach et al. · WHO WMH-ICS study',
     url: 'https://scholars.mssm.edu/en/publications/who-world-mental-health-surveys-international-college-student-pro/',
@@ -80,6 +83,7 @@ export const SURVEYS: Survey[] = [
     who: 'University of Cambridge students in the Mindful Student Study',
     year: 'Enrolled 2015–2016 · Online publication 2017; issue 2018',
     sampleSize: '616 randomised; threshold figures available for 449 respondents',
+    participation: { label: 'Threshold data available', value: Math.round(449 / 616 * 1000) / 10 },
     bars: [{ label: 'Usual support', value: 57 }, { label: 'Course + usual support', value: 37 }],
     sourceTitle: 'Galante et al. · Author manuscript, summary',
     url: 'https://ueaeprints.uea.ac.uk/id/eprint/65790/1/LancetPublicHealth_Galante_etal_2017.pdf',

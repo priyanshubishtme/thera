@@ -12,6 +12,7 @@ import { LADDERS } from '../content/ladders';
 import { loadRating, saveRatingAfter } from '../lib/progress';
 import { removeAllMtData } from '../lib/storage';
 import type { Rating } from '../lib/progress';
+import { SaveCheckIn } from './HistoryScreen';
 
 export function DoneScreen() {
   const visits = useVisits();
@@ -87,6 +88,7 @@ export function DoneScreen() {
             {summary}
           </p>
           <p className="mt-2 text-sm leading-relaxed text-neutralink">{copy.done.summaryNote}</p>
+          <SaveCheckIn path={path.id} score={after} />
         </div>
 
         <section className="mt-6" aria-labelledby="next-heading">

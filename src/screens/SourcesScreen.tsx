@@ -8,6 +8,7 @@ import { EVIDENCE } from '../content/evidence';
 import type { EvidenceStatus } from '../content/evidence';
 import { getPath, PATH_IDS } from '../content/paths';
 import type { PathId } from '../content/paths';
+import { matchesWords } from '../lib/search';
 
 type PathFilter = 'all' | PathId;
 type StatusFilter = 'all' | EvidenceStatus;
@@ -41,12 +42,9 @@ export function SourcesScreen() {
       if (pathFilter !== 'all' && !record.paths.includes(pathFilter)) return false;
       if (statusFilter !== 'all' && record.status !== statusFilter) return false;
       if (!needle) return true;
-      const pathText = [record.paths.join(' '), pathTitles(record.paths)].join(' ').toLowerCase();
-      return (
-        record.activity.toLowerCase().includes(needle) ||
-        record.finding.toLowerCase().includes(needle) ||
-        pathText.includes(needle)
-      );
+      return matchesWords(needle, record.id, record.activity, record.finding, record.sample,
+        record.limit, record.linkTitle, record.paths.join(' '), pathTitles(record.paths),
+        ...(record.extraLinks ?? []).map(link => link.linkTitle));
     });
   }, [query, pathFilter, statusFilter]);
 
@@ -84,7 +82,7 @@ export function SourcesScreen() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={copy.sourcesPage.searchPlaceholder}
+            placeholder="Topic, study, sample or year"
             className="mt-2 min-h-[48px] w-full rounded-2xl border border-teal/20 bg-cream px-4 text-base text-teal placeholder:text-neutralink/70 focus:border-teal"
           />
 

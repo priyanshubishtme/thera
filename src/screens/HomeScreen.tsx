@@ -29,7 +29,7 @@ export function HomeScreen() {
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <section aria-labelledby="home-title" className="relative isolate overflow-hidden bg-cream">
           <VisualBoundary fallback={null}><DawnHero still={shouldReduceMotion()} /></VisualBoundary>
-          <div className="relative mx-auto max-w-6xl px-5 pb-[245px] pt-8 sm:px-6 sm:py-14 lg:py-[68px]">
+          <div className="relative mx-auto max-w-6xl px-5 pb-[190px] pt-8 sm:px-6 sm:py-12 lg:py-14">
             <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.19em] text-accent">
               <span aria-hidden="true" className="h-px w-8 bg-accent" />{home.welcome}
             </p>
@@ -37,19 +37,23 @@ export function HomeScreen() {
               {home.headline.slice(0, -home.accent.length)}<em className="block text-teal">{home.accent}</em>
             </h1>
             <p className="mt-5 max-w-[26rem] text-[17px] font-medium leading-relaxed text-teal-deep sm:w-[45%] lg:text-lg">
-              {home.sub}
+              Watch a short story, read a lesson or try one exercise. Choose what fits today.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link to="#paths" replace className="inline-flex min-h-13 items-center gap-5 rounded-full bg-teal px-6 py-3.5 font-bold text-white shadow-soft hover:bg-teal-deep">
                 {home.choosePath}<Arrow down />
               </Link>
-              <Link to="#guide" replace className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4 md:hidden">
-                {home.guide}
-              </Link>
+              <Link to="/lessons" className="inline-flex min-h-12 items-center rounded-full border border-teal/30 bg-cream px-5 font-bold hover:bg-white">Browse lessons</Link>
             </div>
           </div>
         </section>
 
+        <nav aria-label="Learning tools" className="border-y border-teal/10 bg-white">
+          <div className="mx-auto grid max-w-6xl grid-cols-2 divide-teal/15 px-3 py-3 text-sm font-bold sm:grid-cols-4 sm:divide-x sm:text-base">
+            {[['/lessons','Short reads'],['/sources','Search studies'],['/surveys','Survey charts'],['/history','My history']].map(([url,label]) =>
+              <Link key={url} to={url} className="flex min-h-12 items-center justify-center gap-2 rounded-xl hover:bg-cream">{label} <Arrow /></Link>)}
+          </div>
+        </nav>
         <section id="paths" tabIndex={-1} aria-labelledby="paths-title"
           className="mx-auto max-w-6xl scroll-mt-16 px-5 py-9 focus:outline-none sm:px-6 sm:py-12">
           {resume && last && (
@@ -64,9 +68,9 @@ export function HomeScreen() {
           </h2>
           <ul className="mt-6 grid gap-5 md:grid-cols-3">
             {PATHS.map((path) => (
-              <li key={path.id}>
+              <li key={path.id} className="flex flex-col overflow-hidden rounded-[24px] bg-white shadow-soft ring-1 ring-teal/10">
                 <Link to={`/path/${path.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white shadow-soft ring-1 ring-teal/10 hover:ring-teal/60">
+                  className="group flex flex-1 flex-col hover:bg-teal/5">
                   <div className="relative aspect-[2.3] overflow-hidden bg-night">
                     <VisualBoundary fallback={null}>
                       <SceneIllustration pathId={path.id} sceneIndex={0} />
@@ -83,6 +87,10 @@ export function HomeScreen() {
                     </div>
                   </div>
                 </Link>
+                <div className="grid grid-cols-2 gap-2 px-5 pb-5 text-sm font-bold">
+                  <Link aria-label={'Watch '+path.title} to={'/path/'+path.id+'/story'} className="flex min-h-12 items-center justify-center rounded-full bg-teal text-white hover:bg-teal-deep">▶ Story</Link>
+                  <Link aria-label={'Practise '+path.title} to={'/path/'+path.id+'/exercise'} className="flex min-h-12 items-center justify-center rounded-full bg-cream hover:bg-peach">Exercise →</Link>
+                </div>
               </li>
             ))}
           </ul>

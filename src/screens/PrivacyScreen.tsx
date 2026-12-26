@@ -30,6 +30,7 @@ export function PrivacyScreen() {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-neutralink">
               {copy.privacyPage.dataBody}
+              {' '}If you select Save check-in, this browser also keeps the last 14 dated difficulty ratings per journey. You can clear them in My history.
             </p>
             <p className="mt-3 rounded-2xl bg-cream px-4 py-3 text-sm font-medium text-saved">
               {copy.write.privacy}

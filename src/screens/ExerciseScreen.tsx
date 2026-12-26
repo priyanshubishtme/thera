@@ -84,6 +84,11 @@ export function ExerciseScreen() {
         )}
 
         <EvidenceLink evidenceIds={exercise.evidenceIds} className="mt-1" />
+        <div className="mt-4 flex flex-wrap items-center gap-4 border-y border-teal/15 py-3">
+          <Link to={`/path/${path.id}/done`} className={buttonClasses('primary')}>Finish here</Link>
+          <a href="#optional-practice" className="inline-flex min-h-11 items-center font-bold underline">More activities ↓</a>
+        </div>
+        <div id="optional-practice" className="scroll-mt-36" />
 
         {exercise.optional && (
           <section className="mt-4 rounded-card-lg border border-teal/15 bg-white p-5 shadow-soft">

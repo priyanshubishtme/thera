@@ -50,7 +50,7 @@ describe('full journey for each path', () => {
       const user = userEvent.setup();
       renderApp('/');
 
-      await user.click(screen.getByRole('link', { name: new RegExp(path.title) }));
+      await user.click(screen.getByRole('link', { name: new RegExp('^' + path.title) }));
       expect(screen.getByRole('heading', { name: "Here's what will happen" })).toBeInTheDocument();
       expect(screen.getByText(path.title)).toBeInTheDocument();
 
@@ -135,7 +135,7 @@ describe('back buttons and story controls', () => {
     expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Journey overview' }));
     await user.click(screen.getByRole('link', { name: 'All journeys' }));
-    await user.click(screen.getByRole('link', { name: /Overthinking/ }));
+    await user.click(screen.getByRole('link', { name: /^Overthinking/ }));
     await user.click(screen.getByRole('link', { name: /1. Watch the story/ }));
     expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
   });
@@ -161,10 +161,10 @@ describe('back buttons and story controls', () => {
     renderApp('/');
     await user.click(screen.getByRole('link', { name: 'Choose a path' }));
     expect(document.getElementById('paths')).toHaveFocus();
-    await user.click(screen.getByRole('link', { name: new RegExp(PATHS[0].title) }));
+    await user.click(screen.getByRole('link', { name: new RegExp('^' + PATHS[0].title) }));
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(document.getElementById('paths')).toHaveFocus();
-    await user.click(screen.getByRole('link', { name: new RegExp(PATHS[0].title) }));
+    await user.click(screen.getByRole('link', { name: new RegExp('^' + PATHS[0].title) }));
     await user.click(screen.getByRole('link', { name: /One exercise/ }));
     await user.click(screen.getByRole('link', { name: 'Home' }));
     expect(screen.getByRole('heading', { name: copy.home.headline })).toBeInTheDocument();

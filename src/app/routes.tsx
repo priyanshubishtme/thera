@@ -16,6 +16,8 @@ import { SurveysScreen } from '../screens/SurveysScreen';
 import { WhyScreen } from '../screens/WhyScreen';
 import { WriteScreen } from '../screens/WriteScreen';
 import { Layout } from './Layout';
+import { LessonsScreen } from '../screens/LessonsScreen';
+import { HistoryScreen } from '../screens/HistoryScreen';
 
 function guarded(element: ReactNode) {
   return <RouteErrorBoundary>{element}</RouteErrorBoundary>;
@@ -26,6 +28,8 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={guarded(<HomeScreen />)} />
+        <Route path="lessons" element={guarded(<LessonsScreen />)} />
+        <Route path="history" element={guarded(<HistoryScreen />)} />
         <Route path="path/:id" element={guarded(<PathIntroScreen />)} />
         <Route path="path/:id/story" element={guarded(<StoryScreen />)} />
         <Route path="path/:id/write" element={guarded(<WriteScreen />)} />

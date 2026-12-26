@@ -9,6 +9,16 @@ beforeEach(() => {
 });
 function open() { return render(<MemoryRouter initialEntries={['/surveys']}><App /></MemoryRouter>); }
 describe('survey context and charts', () => {
+  it('shows participation separately and keeps the chosen location', () => {
+    open();
+    fireEvent.click(screen.getByText('Participation'));
+    expect(screen.getAllByRole('img')).toHaveLength(3);
+    expect(screen.getByRole('img',{name:/72.9%/})).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Filter by location'),{target:{value:'India'}});
+    expect(screen.getByRole('img',{name:/98%/})).toBeVisible();
+    fireEvent.click(screen.getByText('Findings'));
+    expect(screen.getAllByRole('img')).toHaveLength(2);
+  });
   it('shows individual sources, dates, denominators and accessible data', () => {
     open();
     expect(screen.getAllByRole('img', { name: /^Bar chart:/ })).toHaveLength(6);

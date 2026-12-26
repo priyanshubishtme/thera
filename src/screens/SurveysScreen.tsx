@@ -7,7 +7,9 @@ import { copy } from '../content/copy.en';
 import { SURVEYS } from '../content/surveys';
 export function SurveysScreen() {
   const [country, setCountry] = useState('All locations');
-  const shown = SURVEYS.filter(survey => country === 'All locations' || survey.country === country);
+  const [participation, setParticipation] = useState(false);
+  const shown = SURVEYS.filter(survey => (country === 'All locations' || survey.country === country)
+    && (!participation || survey.participation));
   return <>
     <Header backTo="history" />
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-5 focus:outline-none sm:px-6">
@@ -20,24 +22,33 @@ export function SurveysScreen() {
         <div><h2 className="font-bold text-teal">What these charts cannot tell us</h2>
           <p className="mt-2 text-sm leading-relaxed">Screening results are not diagnoses. There are no verified estimates here for Thera users, every Indian state or how many people benefit from this app. Missing data stays missing.</p></div>
       </div>
+      <div role="group" aria-label="Chart topic" className="mt-6 inline-flex rounded-full border border-teal/20 bg-white p-1">
+        {['Findings','Participation'].map((label,i) =>
+          <button key={label} aria-pressed={participation === (i===1)} onClick={() => setParticipation(i===1)}
+            className="min-h-11 rounded-full px-4 text-sm font-bold aria-pressed:bg-teal aria-pressed:text-white">{label}</button>)}
+      </div>
+      {participation && <p className="mt-3 max-w-2xl text-neutralink">These figures describe response rates or available trial data. Each uses a different group. A high response rate alone cannot establish how representative a sample is.</p>}
       <label className="mt-6 flex flex-wrap items-center gap-3 font-bold text-teal">Filter by location
         <select value={country} onChange={event => setCountry(event.target.value)} className="min-h-12 max-w-full rounded-xl border border-teal/25 bg-white px-4">
           {['All locations', ...new Set(SURVEYS.map(survey => survey.country))].map(item => <option key={item}>{item}</option>)}
         </select>
       </label>
-      <p role="status" className="mt-3 text-sm text-neutralink">{shown.length} charts shown</p>
+      <p role="status" className="mt-3 text-sm text-neutralink">{shown.length ? shown.length + (shown.length === 1 ? ' chart shown' : ' charts shown') : 'No participation figures are recorded here for this location. Choose Findings to see the study.'}</p>
       <div className="mt-5 grid items-start gap-6 lg:grid-cols-2">
         {shown.map(survey => <section key={survey.id} id={survey.id} aria-labelledby={`${survey.id}-title`}
           className="min-w-0 scroll-mt-24 rounded-3xl border border-teal/15 bg-white p-5 sm:p-6">
           <p className="text-xs font-bold uppercase tracking-widest text-accent">{survey.kind} · {survey.country}</p>
           <h2 id={`${survey.id}-title`} className="mt-2 font-heading text-2xl font-bold text-teal">{survey.title}</h2>
           <p className="mb-4 mt-2 text-sm text-neutralink">{survey.year}</p>
-          <Chart title={survey.title} bars={survey.bars} suffix="%" />
+          <Chart title={survey.title} bars={participation && survey.participation ? [survey.participation] : survey.bars} suffix="%" />
           <dl className="mt-4 space-y-3 border-t border-teal/15 pt-4 text-sm">
             <div><dt className="font-bold text-teal">Who</dt><dd>{survey.who}</dd></div>
             <div><dt className="font-bold text-teal">Sample</dt><dd>{survey.sampleSize}</dd></div>
           </dl>
-          <p className="mt-4 rounded-2xl bg-cream p-4 text-sm leading-relaxed">{survey.note}</p>
+          <p className="mt-4 rounded-2xl bg-cream p-4 text-sm leading-relaxed">{participation ?
+            survey.kind === 'Randomised trial' ? 'Calculated from the two groups. There were 214 and 235 threshold observations among 616 people assigned to the trial. This percentage measures data availability.'
+              : 'This is the response rate reported for the study sample. People who did not respond may have had different experiences.'
+            : survey.note}</p>
           {survey.detail && <details className="mt-3 text-sm"><summary className="min-h-11 cursor-pointer py-3 font-bold text-teal">Coverage and method</summary><p className="pb-3 leading-relaxed">{survey.detail}</p></details>}
           <a href={survey.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-teal underline underline-offset-4">
             {survey.sourceTitle} <span aria-hidden="true">↗</span><span className="sr-only"> (Opens in a new tab)</span>
