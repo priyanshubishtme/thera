@@ -6,6 +6,10 @@ import { Header } from '../components/Header';
 import { LessonPlayer } from '../components/LessonPlayer';
 import { lessons } from '../content/lessons';
 import { matchesWords } from '../lib/search';
+import '../lessons.css';
+import { lessonTiming } from '../content/lessonTiming';
+import { scenes } from '../content/lessonScenes';
+import { clockTime } from '../components/MediaIcon';
 import { Poster } from '../visuals/Film';
 import { NotFoundScreen } from './NotFoundScreen';
 
@@ -26,13 +30,15 @@ export function LessonScreen() {
   if (!lesson) return <NotFoundScreen/>;
   return <>
     <Header backTo="/lessons"/>
-    <main id="main" tabIndex={-1} className="lesson-enter mx-auto w-full max-w-6xl px-4 py-6 focus:outline-none sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link className="inline-flex min-h-11 items-center font-bold underline" to="/lessons">All lessons</Link>
-        <Link className="inline-flex min-h-11 items-center font-bold underline" to="/history">History</Link>
+    <main id="main" tabIndex={-1} className="lesson-enter lesson-page focus:outline-none">
+      <div className="lesson-breadcrumb">
+        <Link to="/lessons">All lessons</Link>
+        <span aria-hidden="true">/</span>
+        <span>Lesson {lessons.indexOf(lesson)+1} of {lessons.length}</span>
+        <Link to="/history">History</Link>
       </div>
-      <h1 className="font-display text-4xl leading-tight sm:text-5xl">{lesson.title}</h1>
-      <p className="mb-6 mt-2 text-neutralink">{lesson.aim}</p>
+      <h1>{lesson.title}</h1>
+      <p className="lesson-aim">{lesson.aim}</p>
       <LessonPlayer lesson={lesson} mode={mode} remember={()=>record(visits,'audio',lesson.slug)}/>
     </main>
   </>;
@@ -43,7 +49,7 @@ export function LessonsScreen() {
   const {hash}=useLocation();
   const legacy=lessons.find(item=>'#'+item.slug===hash);
   if (legacy) return <Navigate replace to={'/lessons/'+legacy.slug}/>;
-  const results = lessons.filter(item => matchesWords(query, item.title, item.tags, item.read, item.sceneText, item.tryIt));
+  const results = lessons.filter(item => matchesWords(query, item.title, item.tags, item.read, item.sceneText, item.tryIt, scenes[item.slug].dilemma));
   return <><Header backTo="history" />
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-5 py-10">
 
@@ -60,14 +66,16 @@ export function LessonsScreen() {
       {query && <button className="mb-4 min-h-11 underline" onClick={() => setQuery('')}>Clear search</button>}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{results.map(lesson=>{
         const url='/lessons/'+lesson.slug;
+        const cues=lessonTiming.female[lesson.slug];
         return <article key={lesson.slug} className="lesson-tile flex min-w-0 flex-col overflow-hidden rounded-xl border border-teal/10 bg-white">
           <Link to={url} className="flex flex-1 flex-col">
             <div className="relative aspect-video overflow-hidden">
               <Poster slug={lesson.slug}/>
-              <span className="absolute bottom-3 right-3 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">Q&amp;A</span>
+              <span className="absolute bottom-3 right-3 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">{clockTime(cues[cues.length-1])}</span>
             </div>
             <div className="px-5 pt-5">
-              <h2 className="font-heading text-2xl font-bold leading-tight">{lesson.title}</h2>
+              <p className="eyebrow mb-2 text-accent">{scenes[lesson.slug].person}’s story</p>
+              <h2 className="font-display text-3xl leading-tight">{lesson.title}</h2>
               <p className="mt-2 leading-relaxed text-neutralink">{lesson.aim}</p>
             </div>
           </Link>

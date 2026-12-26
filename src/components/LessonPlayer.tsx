@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { lessonTiming } from '../content/lessonTiming';
 import { lessons } from '../content/lessons';
-import { Film } from '../visuals/Film';
+import { scenes, filmPosition } from '../content/lessonScenes';
+import { Film, SceneFrame } from '../visuals/Film';
 import { shouldReduceMotion } from '../lib/settings';
 import { InlinePractice } from './InlinePractice';
 import { clockTime, MediaIcon } from './MediaIcon';
@@ -17,12 +18,13 @@ const sentences=(text:string)=>text.split(/(?<=[.!?]) +/);
 
 export function LessonPlayer({lesson,remember,mode}:Props) {
   const [entry]=useState(mode);
+  const [reading,showReading]=useState(entry==='read');
   const [choice,choose]=usePageState<number | undefined>('answer',undefined);
   const [voice,setVoice]=usePageState<Voice>('voice','female');
-  const [position,setPosition]=useState(0);
+  const [position,setPosition]=usePageState('lesson-position',0);
   const [playing,setPlaying]=useState(false);
   const [failed,setFailed]=useState(false);
-  const [started,setStarted]=useState(false);
+  const [started,setStarted]=useState(position>0);
   const [muted,setMuted]=useState(entry==='watch');
   const [rate,setRate]=useState(1);
   const [captions,setCaptions]=useState(true);
@@ -42,10 +44,12 @@ export function LessonPlayer({lesson,remember,mode}:Props) {
   const idea=sentences(lesson.read);
   const question=story.length+idea.length+1;
   const lines=[...story,...idea,lesson.takeaway,lesson.prompt,'A. '+lesson.options[0],'B. '+lesson.options[1]];
-  const index=Math.min(lines.length-1,timing.filter(t=>t<=position).length-1);
-  const breaks=[0,timing[story.length],timing[question-1],duration];
-  const part=position>=breaks[2]?2:position>=breaks[1]?1:0;
-  const progress=part+Math.min(1,(position-breaks[part])/(breaks[part+1]-breaks[part]));
+  const scene=scenes[lesson.slug];
+  const edit=lessonTiming.female[lesson.slug];
+  const {line:index,seconds:picture,scale}=filmPosition(position,timing,edit);
+  const chapters=[0,story.length,question];
+  const part=index>=question?2:index>=story.length?1:0;
+  const [detailCue,detailTitle,detail]=scene.detail;
   useEffect(()=>{
     if(hidden || isHelpOpen)pauseAll();
   },[hidden,isHelpOpen]);
@@ -128,8 +132,8 @@ export function LessonPlayer({lesson,remember,mode}:Props) {
     if(ref.current)ref.current.currentTime=next;
     setStarted(true);setPosition(next);
   };
-  const picture=progress*6;
-  return <div className="lesson-layout grid min-w-0 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+
+  return <div className="lesson-layout">
     <div className="min-w-0">
       <section aria-label="Lesson film" className="cinema" tabIndex={0} onKeyDown={e=>{
         if(e.target!==e.currentTarget)return;
@@ -141,7 +145,10 @@ export function LessonPlayer({lesson,remember,mode}:Props) {
       }}>
         <div className="relative aspect-video overflow-hidden">
           <Film slug={lesson.slug} playing={playing} still={still} seconds={picture}
-            speed={rate*6/(breaks[part+1]-breaks[part])}/>
+            speed={rate*scale}/>
+          {started && !reply && index===detailCue && <div className="scene-insert" aria-hidden="true">
+            <small>{detailTitle}</small>{detail}
+          </div>}
           <button className="film-hit" aria-label={active?'Pause film':'Play film'} onClick={listen}>
             {!active&&<span><MediaIcon name={position>=duration?'replay':'play'}/></span>}
           </button>
@@ -203,30 +210,36 @@ export function LessonPlayer({lesson,remember,mode}:Props) {
           </p>}
         </div>
       </section>
+      <nav aria-label="Film chapters" className="chapter-strip">
+        {chapters.map((line,i)=><button key={line} aria-current={part===i?'step':undefined}
+          onClick={()=>seek(line===0?0:timing[line]+.18)}>
+          <span className="chapter-image">
+            <SceneFrame slug={lesson.slug} seconds={edit[line]+.55}/>
+            <time>{clockTime(timing[line])}</time>
+          </span>
+          {scene.chapters[i]}
+        </button>)}
+      </nav>
       <button className="lesson-jump w-full" onClick={()=>{
         pauseAll();
         const question=document.getElementById('lesson-question');
         question?.focus({preventScroll:true});
         question?.scrollIntoView({block:'start'});
       }}>Go to the question and exercise <span aria-hidden="true">↓</span></button>
-      <section className="my-5 space-y-3 rounded-xl bg-white p-6 leading-relaxed">
-        <h2 className="font-heading text-xl font-bold">The situation</h2>
-        <p>{lesson.sceneText}</p><p>{lesson.read}</p>
-        <p className="rounded-xl border-l-2 border-accent bg-cream p-4 font-bold">{lesson.takeaway}</p>
-        <Link className="inline-flex min-h-11 items-center underline" to={'/sources#'+lesson.source}>Related research and limits</Link>
-        <p className="text-sm">This fictional example has not been studied.</p>
-      </section>
     </div>
-    <section id="lesson-question" tabIndex={-1} aria-label="Question and exercise" className="min-w-0 rounded-xl border border-teal/15 bg-white p-6">
-      <p className="eyebrow mb-4 text-accent">Your turn</p>
+    <section id="lesson-question" tabIndex={-1} aria-label="Question and exercise" className="decision">
+      <div className="decision-intro">
+        <p className="eyebrow">{scene.person}’s story</p>
+        <p>{scene.dilemma}</p>
+      </div>
       <fieldset>
-        <legend className="mb-3 font-heading text-xl font-bold">{lesson.prompt}</legend>
-        {lesson.options.map((option,i)=><button key={option} aria-pressed={choice===i} onClick={()=>answer(i)}
-          className="mb-2 flex min-h-12 w-full items-center gap-3 rounded-lg border border-teal/15 bg-white hover:bg-cream p-3 text-left aria-pressed:bg-teal aria-pressed:text-white">
+        <legend>{lesson.prompt}</legend>
+        {lesson.options.map((option,i)=><button key={option} aria-pressed={choice===i}
+          data-speaking={playing && index===question+i+1} onClick={()=>answer(i)}>
           <strong aria-hidden="true">{i?'B':'A'}</strong><span>{option}</span>
         </button>)}
       </fieldset>
-      {choice!==undefined && <div className="my-3 rounded-2xl bg-cream p-4">
+      {choice!==undefined && <div className="decision-feedback">
         <p role="status">{lesson.answers[choice]}</p>
         <button className="mr-4 min-h-11 font-bold underline" onClick={()=>{
           if(reply)response.current?.pause();
@@ -235,9 +248,15 @@ export function LessonPlayer({lesson,remember,mode}:Props) {
         {replyError&&<p role="alert">Feedback audio unavailable. Read the response above.</p>}
         <button className="min-h-11 underline" onClick={()=>{response.current?.pause();choose(undefined);}}>Try again</button>
       </div>}
-      <h2 className="mt-5 text-xl font-bold">Try it yourself</h2>
-      <p className="my-3 leading-relaxed">{lesson.tryIt}</p>
       <InlinePractice lesson={lesson} onOpen={pauseAll}/>
     </section>
+    <details className="lesson-notes" open={reading} onToggle={event=>showReading(event.currentTarget.open)}>
+      <summary>Read {scene.person}’s story</summary>
+      <p>{lesson.sceneText}</p>
+      <p>{lesson.read}</p>
+      <p className="font-bold">{lesson.takeaway}</p>
+      <Link className="inline-flex min-h-11 items-center underline" to={'/sources#'+lesson.source}>Related research and limits</Link>
+      <p className="text-sm">This fictional example has not been studied.</p>
+    </details>
   </div>;
 }

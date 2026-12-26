@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { getPath } from '../content/paths';
+import { scenes } from '../content/lessonScenes';
 import { usePageState, useVisits } from '../app/visit';
 import { record } from '../app/activity';
 import type { lessons } from '../content/lessons';
@@ -20,24 +23,33 @@ export function InlinePractice({lesson,onOpen}:{lesson:Lesson;onOpen:()=>void}){
   const [open,setOpen]=usePageState('practice-open',false);
   const [count,advance]=usePageState('practice-count',0);
   const steps=cues[lesson.slug];
-  return <div className="mt-4 border-t border-black/10 pt-4">
-    <button className="min-h-12 w-full rounded-xl bg-teal px-4 font-bold text-white" aria-expanded={open}
+  return <div className="guided-task">
+    <button className="guided-toggle" aria-expanded={open}
       aria-controls="local-practice" onClick={()=>{if(!open)onOpen();setOpen(!open);}}>
       {open?'Close exercise':'Try a guided exercise'}
     </button>
     <div id="local-practice" hidden={!open} className="mt-4">
+      <p className="mb-2">{lesson.tryIt}</p>
       <progress aria-label="Lesson exercise progress" className="h-2 w-full accent-[#915432]" value={count} max={steps.length}/>
       <div aria-live="polite" className="my-3">
         <p className="text-sm font-bold text-accent">{count===3?'Exercise complete':'Step '+(count+1)+' of 3'}</p>
         <p className="mt-2 leading-relaxed">{steps[count]??lesson.takeaway}</p>
       </div>
-      <div className="flex items-center justify-between gap-3">
+      <label className="mb-4 block text-sm font-bold">
+        Try a line of your own <span className="font-normal">(optional)</span>
+        <textarea rows={3} maxLength={600} autoComplete="off" spellCheck={false}
+          placeholder={scenes[lesson.slug].starter} aria-describedby="scratch-help"/>
+      </label>
+      <p className="mb-3 text-sm" id="scratch-help">This draft clears when you leave the lesson.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         {count>0 && <button className="min-h-11 underline" onClick={()=>advance(count-1)}>Previous step</button>}
-        <button className="min-h-11 rounded-xl bg-cream px-4 font-bold" onClick={()=>{
+        <button className="practice-next min-h-11 rounded-xl font-bold" onClick={()=>{
           if(count<3)record(visits,'guided',lesson.slug);
           advance(count===3?0:count+1);
         }}>{['Next step','Next step','Finish exercise','Start again'][count]}</button>
       </div>
+      {count===3 && <Link className="mt-3 inline-flex min-h-11 items-center font-bold underline"
+        to={'/path/'+lesson.path+'/story'}>Watch the related story · {getPath(lesson.path)?.title}</Link>}
     </div>
   </div>;
 }
