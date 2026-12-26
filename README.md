@@ -10,6 +10,8 @@ Start with the [professional review checklist](docs/professional-review.md) and 
 | --- | --- |
 | /search | Find a story, exercise, activity, lesson or research record. Bookmark a result and use Back to return to the filtered list. |
 | /lessons | Listen to any of nine lessons, watch a silent film or read and try a response. |
+| /journal | Write a private entry, search past reflections and compare seven or 30 days of self-selected feelings and habits. |
+| /community | Join the local review diary with a separate consent step. Use fictional entries. See [diary safeguards](docs/diaries.md). |
 | /history | Filter the session history, resume a story, revisit a lesson or inspect check-ins. |
 | /surveys | Search 11 charts by topic, place or year. Inspect participation separately from outcomes. |
 
@@ -29,17 +31,23 @@ The step bar links directly to Story, Write, Exercise, Practice, Why and Summary
 
 ## Lesson narration and session history
 
-Each lesson has a page at `/lessons/:slug`. **Listen** requests audio playback on entry. **Read and try** opens the same page quietly. Switching voices resets that lesson to its beginning. Starting another recording pauses the previous one. Narration includes the scene, explanation, takeaway, question and two choices. Choosing an answer during a narrated lesson plays its feedback. Readers can request feedback audio separately. **Watch film** plays an 18-second silent edit.
+Each lesson has a page at `/lessons/:slug`. **Listen** requests audio playback on entry. **Read and try** opens the same page quietly. Switching voices resets that lesson to its beginning. Starting another recording pauses the previous one. Narration includes the scene, explanation, takeaway, question and two choices. Choosing an answer during a narrated lesson plays its feedback. Readers can request feedback audio separately. Pause and resume a response without losing your place. **Watch film** starts muted with captions. Each 18-second source edit follows the selected narration clock. The player has a seek bar, five-second jumps, speed, voice, captions and fullscreen controls. If the main MP3 fails, captions continue on a timer and **Retry audio** is available.
+
+Each lesson includes a three-step exercise that opens on the same page and pauses playback. On a phone, use **Go to the question and exercise** to skip the reading. The History page records guided practice without storing written answers.
 
 The browser reads MP3 files in `public/audio/lessons`. To regenerate them offline, install `piper-tts==1.9.2` and `imageio-ffmpeg==0.8.2` in a separate Python environment. Download the Piper voices [Lessac medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium) and [Ryan medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ryan/medium) including each ONNX JSON file. Run `python scripts/render-lessons.py MODEL_DIRECTORY` from the project root. Review the resulting MP3s and timing file together before committing. Keep models outside the repository.
 
-**History** is in the desktop home navigation, mobile menu and lesson library. Its timeline groups the latest event of each kind per activity per day. It keeps up to 60 entries. Selecting **Keep this history on this browser** saves the current list and future entries until turned off. Entries contain only activity type, resource ID and timestamp. Clearing the list leaves notes, check-ins, temporary resume positions and the separate recently opened lessons list alone. Use Settings to clear all app data.
+**History** is in the desktop home navigation, mobile menu and lesson library. Its timeline groups the latest event of each kind per activity per day. It keeps up to 60 entries. Selecting **Keep this history on this browser** saves the current list and future entries until turned off. Entries contain only activity type, resource ID and timestamp. Clearing the list leaves notes, check-ins, temporary resume positions and the separate recently opened lessons list alone. Use Settings to clear local app data. Community posts have a separate removal control.
 
 ## Commands
 
+Use Node with built-in `node:sqlite` support (tested with Node 26.15) and Microsoft Edge for browser tests. Run the local review server on loopback only.
+
 ```bash
 npm install
-npm run dev                # local dev server (use -- --host 127.0.0.1)
+npm run dev -- --host 127.0.0.1 --port 5198 --strictPort
+npm run test:browser       # separate terminal, leave the server running
+npm run test:diary         # isolated in-memory server on port 5204
 npm run typecheck          # TypeScript checks
 npm test                   # Vitest + React Testing Library
 npm run build:preview      # preview build: allows unchecked evidence records
@@ -47,7 +55,7 @@ npm run build              # production build: fails while used evidence is unch
 npm run validate:evidence  # production evidence gate (same check as build)
 npm run preview            # serve the built site locally
 python scripts/assemble-stories.py  # join existing approved clips (imageio-ffmpeg required)
-python scripts/check-narration.py   # decode complete tracks and verify durations
+python scripts/check-narration.py   # check 60 tracks for levels, decoding and timing
 ```
 
 ### Evidence gate
@@ -58,13 +66,13 @@ Every evidence record starts as `unchecked`. Only a person who has opened the st
 
 ## Privacy and safety rules
 
-- No accounts, backend, database, analytics or third-party requests. All writing stays on the device.
+- No account or analytics. Private writing stays in this browser. The optional community diary uses a local SQLite server and a browser cookie. Private entries cannot be shared from the journal.
 - Saved writing, bookmarks, dated check-ins, practice ladder ticks, ratings, settings and age confirmation use `localStorage` keys starting with `mt:v1:`. Only `src/lib/storage.ts` touches `localStorage`, and every call is guarded.
 - **Write without saving** keeps a draft only on that writing screen. Searches, filters and recent lessons stay in memory. Saving a dated rating is optional. History displays up to 14 days per path and allows individual deletion.
 - Each journey keeps its last activity, story position, voice, exercise ticks, calming activities, timer position and optional plan in tab memory. Switching activities preserves this state with playback and timers paused. Reloading or deleting data clears all temporary progress. The visit cache contains no private notes.
 - A Help button is on every screen, including the age gate and error fallback. It shows Tele-MANAS numbers `14416` and `1-800-891-4416` as `tel:` links and text, plus 112 for immediate danger.
 - Under-18 choice saves nothing and shows the help numbers.
-- "Delete all my data" removes every `mt:v1:` key after in-page confirmation.
+- **Clear browser data** removes every `mt:v1:` key after confirmation. For shared posts and reactions use **Remove my community data** in Community diary before clearing cookies.
 - If storage is blocked, the site still works and says so.
 
 ## Structure
@@ -84,18 +92,15 @@ scripts/        validate-evidence.mjs, narration script support
 tests/          unit, flow, accessibility and validation tests
 ```
 
-## Deploy
+## Release boundary
 
-The site is static. Build with `npm run build:preview` (or `npm run build` after all evidence records are checked) and publish `dist/`.
+Use `npm run build:preview` followed by `npm run preview -- --host 127.0.0.1` for local review. Keep the preview private. The production command is `npm run build` and requires human evidence sign-off. See [launch review](docs/launch-review.md).
 
-- **Vercel:** import the repository. `vercel.json` sets SPA rewrites and the strict Content-Security-Policy and security headers.
-- **Netlify / Cloudflare Pages:** build command `npm run build:preview`, publish directory `dist`. `public/_redirects` provides SPA fallback and `public/_headers` provides the same CSP and headers.
-- The service worker (`/sw.js`) precaches the app shell and same-origin assets for offline use, including the help sheet after the first load.
-- No environment variables or secrets are needed.
+The built `dist/` folder contains the frontend and local media. A static host cannot run the community API. The Vite development and preview servers provide the API on loopback for review only. Do not expose Vite or the review database to the internet. The service worker skips API traffic and partial media requests. No external voice service, account or API secret is needed.
 
 ### Story narration
 
-Sound starts off unless enabled in Settings. Press **Play** to start; **Sound off/on** controls narration. Choose a male or female voice from the labelled selector. Switching voice pauses at the same story position; press Play to continue. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
+Sound starts off unless enabled in Settings. Press **Play** to start; the speaker icon controls narration. Choose a male or female voice from the labelled selector. Switching voice pauses at the same story position; press Play to continue. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
 
 Three story films and nine lesson films use locally bundled H.264 footage. See [film sources](docs/film-sources.md) for individual credits. Each film has a static poster for reduced motion and video failures. Subtitles appear inside the frame.
 
