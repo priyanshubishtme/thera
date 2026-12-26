@@ -1,5 +1,5 @@
 /* Thera service worker: cache the app shell and same-origin assets. */
-const CACHE = 'thera-shell-v1';
+const CACHE = 'thera-shell-v2';
 const SHELL = ['/', '/index.html'];
 
 self.addEventListener('install', (event) => {
@@ -40,7 +40,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   // Same-origin only. No third-party requests are cached or made.
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(
