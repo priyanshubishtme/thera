@@ -1,4 +1,5 @@
 import type {PathId} from '../content/paths';
+import {CloseUp} from './CloseUp';
 import {EveningSet} from './EveningSet';
 import {Mochi} from './Mochi';
 import {StoryProps} from './StoryProps';
@@ -19,17 +20,24 @@ export function MoonStory({path,beat,t,tone,night}:{
   const tilt = energy*(3*Math.sin(time*2.1)+tension*5-5*ease);
   const rise = path==='stage'&&beat===0 ? (1-Math.min(1,t*2.6))**3*49 : 0;
   const x = 315+energy*6*Math.sin(time*1.4);
-  const colour = {stage:'#f38872',ask:'#4dc4b0',overthinking:'#958af4'}[path];
-  const starX = 165+energy*22*Math.sin(time*1.4);
-  const starY = 126+energy*14*Math.cos(time*2.5);
+  const colour = gentle ? '#70cecd' : tone==='bright' ? '#ffb451' : {stage:'#f38872',ask:'#4dc4b0',overthinking:'#958af4'}[path];
+  const drift = gentle ? time*.5 : time;
+  const starX = 165+energy*22*Math.sin(drift*1.4);
+  const starY = 126+energy*14*Math.cos(drift*2.5);
   return <svg aria-hidden="true" data-light={dark?'moon':'sun'} data-tone={tone}
     viewBox="0 0 640 360" className="block h-full w-full">
     <g transform={`translate(320 183) scale(${zoom}) translate(-320 -183)`}>
       <EveningSet path={path} dark={dark}/>
-      {Array.from({length:18},(_,i)=><circle key={i} cx={20+(i*157)%603+energy*7*Math.sin(time+i)}
+      {gentle && <rect width="640" height="360" fill="#141747" opacity=".25"/>}
+      {tone==='bright' && [0,1,2,3,4,5].map(i=>{
+        const cycle = (time*.6+i/6)%1;
+        return <path key={i} d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12" fill="#fff4ad"
+          transform={`translate(${i%2?510+i*14:49+i*19} ${260-189*cycle}) scale(${Math.sin(Math.PI*cycle)})`}/>;
+      })}
+      {Array.from({length:gentle?6:18},(_,i)=><circle key={i} cx={20+(i*157)%603+energy*7*Math.sin(time+i)}
         cy={30+(i*43)%266+energy*11*Math.cos(time*1.4+i)} r={1+i%4} fill="#fff4a6" opacity={.35+.22*Math.cos(i+time*2)}/>)}
       <g transform={`translate(${x} ${214+rise})`}>
-        <Mochi time={time} tension={tension} glance={glance} tilt={tilt}
+        <Mochi time={time} tension={tension} glance={gentle ? glance*.45 : glance} tilt={tilt}
           speaking={path==='stage'&&beat===5&&t>.48&&t<.93}
           sleepy={path==='overthinking'&&beat===5&&t>.65} colour={colour}/>
       </g>
@@ -47,5 +55,6 @@ export function MoonStory({path,beat,t,tone,night}:{
           [-20,0,20].map((cx,i)=><circle key={i} cx={cx} cy={4*Math.sin(time*5+i)} r="5" fill="#854668"/>)}
       </g>}
     </g>
+    {beat===2 && <CloseUp path={path} t={t} quiet={gentle}/>}
   </svg>;
 }
