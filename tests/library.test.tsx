@@ -29,8 +29,11 @@ it('finds and saves resources and restores search after returning', () => {
   open('/search');
   fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Toronto'}});
   click('Save resource');
+  document.documentElement.scrollTop = 245;
+  fireEvent.scroll(window);
   fireEvent.click(screen.getByRole('link',{name:/Toronto/}));
   fireEvent.click(screen.getByRole('button',{name:'Back'}));
+  expect(document.documentElement.scrollTop).toBe(245);
   expect(screen.getByRole('searchbox')).toHaveValue('Toronto');
   click('Remove bookmark');
 });

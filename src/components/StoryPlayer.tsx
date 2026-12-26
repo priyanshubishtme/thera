@@ -10,7 +10,7 @@ import { useDocumentHidden } from '../lib/useDocumentHidden';
 import { SceneIllustration } from '../visuals/SceneIllustration';
 
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-export function StoryPlayer({ story }: { story: Story }) {
+export function StoryPlayer({ story, children }: { story: Story; children?: React.ReactNode }) {
   const timeline = STORY_TIMELINES[story.pathId];
   const [position, setPosition] = useVisitState('position', 0);
   const [voice, setVoice] = useVisitState('voice', 'male');
@@ -193,6 +193,7 @@ export function StoryPlayer({ story }: { story: Story }) {
         <button className="ml-2 min-h-11 font-bold text-teal underline" onClick={play}>Retry audio</button>
       </div>}
       {finished && <p role="status" className="mt-3 font-bold text-teal">Story complete. Take your time before continuing.</p>}
+      {children}
     </div>
     <section aria-labelledby="transcript-title" className="rounded-3xl border border-teal/15 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
