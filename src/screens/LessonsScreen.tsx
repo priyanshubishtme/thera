@@ -1,45 +1,14 @@
+import { usePageState } from '../app/visit';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { LessonScene } from '../visuals/LessonScene';
 import { matchesWords } from '../lib/search';
 
-const lessons = [
-  {
-    title: 'Exam pressure', path: 'stage', source: 'E4',
-    tags: 'deadline exams stress preparation studying overwhelm',
-    sceneText: 'Ravi has a test tomorrow. He opens three chapters, sees the clock and closes the book. On a blank page he writes just the first question.',
-    read: '“Revise everything” gives Ravi no starting point. A smaller task has a clear end. He can read one question, underline the key word and decide whether to continue.',
-    prompt: 'Which task could Ravi finish in a minute?',
-    options: ['Master every chapter', 'Open one practice question'],
-    answers: ['That goal still covers the entire book. What could fit on one page?', 'One question gives him a clear place to begin. He can stop after reading it.'],
-    tryIt: 'Pick one task on your list. Write the first action using a verb like open, read or draw. Try just that action.',
-  },
-  {
-    title: 'Feeling left out', path: 'ask', source: 'E1',
-    tags: 'loneliness friends connection social confidence belonging',
-    sceneText: 'Mina arrives at a new class. Two people are talking about the assignment. She wants to join them but worries she might interrupt.',
-    read: 'Mina can choose a question that leaves room for either answer. She waits for a pause. If they are busy, she can ask someone else or try another time.',
-    prompt: 'How might Mina open the conversation?',
-    options: ['Mind if I join you?', 'Wait until I know what they think'],
-    answers: ['A short invitation gives the other person a choice.', 'She cannot read their minds. She could wait for a pause and ask one question.'],
-    tryIt: 'Think of a shared topic, like a book or a class. Say one question aloud in private. You decide whether to use it.',
-  },
-  {
-    title: 'A harsh inner critic', path: 'overthinking', source: 'E6',
-    tags: 'self doubt perfectionism mistake criticism comparison confidence',
-    sceneText: 'Dev spots a typo after sending his slides. By the time he gets home, “I missed a word” has turned into “I always ruin things.”',
-    read: 'The first sentence describes one event. The second judges every presentation Dev has ever given. He can name the thought and return to the one thing he can edit.',
-    prompt: 'Which line describes what happened?',
-    options: ['I always get things wrong', 'I missed a word on slide two'],
-    answers: ['“Always” takes us beyond this particular slide. Try a line that someone could check.', 'That names a specific event. Dev could correct the slide or leave it until tomorrow.'],
-    tryIt: 'Choose a small mistake. Describe it in one sentence without “always” or “never”. Read it once and choose whether anything needs doing.',
-  },
-] as const;
-
+import { lessons } from '../content/lessons';
 function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
   const [choice, choose] = useState<number>();
-  return <article className="overflow-hidden rounded-3xl border border-teal/15 bg-white shadow-soft">
+  return <article id={lesson.slug} tabIndex={-1} className="scroll-mt-20 overflow-hidden rounded-3xl border border-teal/15 bg-white shadow-soft">
     <LessonScene path={lesson.path}/>
     <div className="p-5">
       <p className="eyebrow text-accent">One minute read</p>
@@ -69,7 +38,7 @@ function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
 }
 
 export function LessonsScreen() {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = usePageState('query','');
   const results = lessons.filter(item => matchesWords(query, item.title, item.tags, item.read, item.sceneText, item.tryIt));
   return <><Header backTo="history" />
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-5 py-8">

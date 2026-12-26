@@ -52,6 +52,7 @@ describe('accessibility (axe)', () => {
       '/sources',
       '/lessons',
       '/history',
+      '/search',
       '/surveys',
       '/about',
       '/privacy',

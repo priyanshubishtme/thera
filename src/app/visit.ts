@@ -20,6 +20,21 @@ interface Visit {
 
 export type Visits = Map<string, Partial<Visit>>;
 
+// Scope filters to a single history entry. Never persist searches to disk or URLs.
+const pages = new WeakMap<Visits, Map<string, unknown>>();
+export function usePageState<T>(field: string, initial: T) {
+  const visits = useVisits();
+  const location = useLocation();
+  const key = location.key + ':' + field;
+  const state = useState<T>(() => (pages.get(visits)?.get(key) as T | undefined) ?? initial);
+  const value = state[0];
+  useLayoutEffect(() => {
+    if (!pages.has(visits)) pages.set(visits, new Map());
+    pages.get(visits)!.set(key, value);
+  }, [visits,key,value]);
+  return state;
+}
+
 export function useVisits() {
   return useOutletContext<Visits>();
 }

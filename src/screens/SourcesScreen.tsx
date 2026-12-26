@@ -1,5 +1,6 @@
 import { ResourceNav } from '../components/ResourceNav';
-import { useMemo, useState } from 'react';
+import { usePageState } from '../app/visit';
+import { useMemo } from 'react';
 import { Button, buttonClasses } from '../components/Button';
 import { EditorialHeader } from '../components/EditorialHeader';
 import { Header } from '../components/Header';
@@ -32,9 +33,9 @@ function pathTitles(ids: PathId[]): string {
 }
 
 export function SourcesScreen() {
-  const [query, setQuery] = useState('');
-  const [pathFilter, setPathFilter] = useState<PathFilter>('all');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [query, setQuery] = usePageState('query','');
+  const [pathFilter, setPathFilter] = usePageState<PathFilter>('path','all');
+  const [statusFilter, setStatusFilter] = usePageState<StatusFilter>('status','all');
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();

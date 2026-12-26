@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { usePageState } from '../app/visit';
 import { Chart } from '../components/Chart';
 import { EditorialHeader } from '../components/EditorialHeader';
 import { Header } from '../components/Header';
@@ -7,11 +7,11 @@ import { copy } from '../content/copy.en';
 import { SURVEYS } from '../content/surveys';
 import { matchesWords } from '../lib/search';
 export function SurveysScreen() {
-  const [country, setCountry] = useState('All locations');
-  const [participation, setParticipation] = useState(false);
-  const [query, setQuery] = useState('');
-  const [year, setYear] = useState('');
-  const [kind, setKind] = useState('');
+  const [country, setCountry] = usePageState('country','All locations');
+  const [participation, setParticipation] = usePageState('participation',false);
+  const [query, setQuery] = usePageState('query','');
+  const [year, setYear] = usePageState('year','');
+  const [kind, setKind] = usePageState('kind','');
   const shown = SURVEYS.filter(survey => (country === 'All locations' || survey.country === country)
     && (!year || String(survey.published) === year) && (!kind || survey.kind === kind)
     && matchesWords(query, survey.country, survey.title, survey.sourceTitle, survey.who, survey.year,

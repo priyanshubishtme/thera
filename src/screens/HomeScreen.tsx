@@ -50,7 +50,7 @@ export function HomeScreen() {
 
         <nav aria-label="Learning tools" className="border-y border-teal/10 bg-white">
           <div className="mx-auto grid max-w-6xl grid-cols-2 divide-teal/15 px-3 py-3 text-sm font-bold sm:grid-cols-4 sm:divide-x sm:text-base">
-            {[['/lessons','Short reads'],['/sources','Search studies'],['/surveys','Survey charts'],['/history','My history']].map(([url,label]) =>
+            {[['/lessons','Short reads'],['/search','Search all'],['/surveys','Survey charts'],['/history','My history']].map(([url,label]) =>
               <Link key={url} to={url} className="flex min-h-12 items-center justify-center gap-2 rounded-xl hover:bg-cream">{label} <Arrow /></Link>)}
           </div>
         </nav>

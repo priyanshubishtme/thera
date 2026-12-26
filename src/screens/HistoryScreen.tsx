@@ -76,6 +76,7 @@ export function HistoryScreen() {
       <p className="eyebrow text-accent">Only on this browser</p>
       <h1 className="my-3 font-display text-5xl">My history</h1>
       <p className="max-w-2xl leading-relaxed">Each chart shows up to 14 days you chose to save. Zero means “not hard” and ten means “very hard”. Days without entries are omitted. A change in difficulty can have many explanations.</p>
+      <Link to="/search#saved" className="mt-4 inline-flex min-h-11 items-center font-bold underline">Saved resources →</Link>
       <div className="mt-6 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
         {PATHS.map(path => <HistoryChart key={path.id} path={path.id} title={path.title}/>)}
       </div>
