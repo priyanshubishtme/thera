@@ -23,6 +23,18 @@ it('keeps an unsaved draft separate from a saved note', () => {
   click('Write without saving');
   expect(note).toHaveValue('scratch');
 });
+it('keeps exercise versions separate and summarises the selected one', () => {
+  open('/path/ask/exercise');
+  click('Little time');
+  fireEvent.click(screen.getAllByRole('checkbox')[0]);
+  click('No speaking');
+  expect(screen.getAllByRole('checkbox')[0]).not.toBeChecked();
+  click('Little time');
+  expect(screen.getAllByRole('checkbox')[0]).toBeChecked();
+  click('Finish here');
+  expect(screen.getByText('1 of 2 exercise steps tried')).toBeVisible();
+  expect(screen.getByText('One missing piece')).toBeVisible();
+});
 it('supports focused steps, summary and the quick route', () => {
   open('/path/stage/exercise');
   click('One step at a time');

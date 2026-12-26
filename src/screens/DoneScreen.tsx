@@ -8,7 +8,7 @@ import { InvalidPath } from '../components/InvalidPath';
 import { RatingScale } from '../components/RatingScale';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
-import { EXERCISES } from '../content/exercises';
+import { practiceFor } from '../content/practiceModes';
 import { loadWriting } from '../lib/progress';
 import { LADDERS } from '../content/ladders';
 import { loadRating, saveRatingAfter } from '../lib/progress';
@@ -69,8 +69,8 @@ export function DoneScreen() {
         />
 
         <section className="mt-5 rounded-3xl bg-white p-5 shadow-soft">
-          <h2 className="font-heading text-xl font-bold">{EXERCISES[path.id].title}</h2>
-          <p className="mt-2">{visit?.steps?.length ?? 0} of {EXERCISES[path.id].steps.length} exercise steps tried</p>
+          <h2 className="font-heading text-xl font-bold">{practiceFor(path.id, visit?.mode ?? 'full').title}</h2>
+          <p className="mt-2">{visit?.steps?.length ?? 0} of {practiceFor(path.id, visit?.mode ?? 'full').steps.length} exercise steps tried</p>
           {visit?.steps?.map(step => <p className="mt-2 text-sm" key={step}>✓ {step}</p>)}
           {note && <details><summary className="cursor-pointer py-3 font-bold">Read my private note</summary>
             <p className="whitespace-pre-wrap break-words">{note}</p>

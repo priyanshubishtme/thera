@@ -8,6 +8,8 @@ interface Visit {
   recent: string[];
   position: number;
   voice: NarrationVoice;
+  mode: import('../content/practiceModes').Mode;
+  otherSteps: Partial<Record<import('../content/practiceModes').Mode, string[]>>;
   steps: string[];
   colours: string[];
   noticed: number;

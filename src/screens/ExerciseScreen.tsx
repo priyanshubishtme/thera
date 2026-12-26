@@ -8,19 +8,29 @@ import { EvidenceLink } from '../components/EvidenceLink';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
 import { copy } from '../content/copy.en';
-import { BREATHING, EXERCISES } from '../content/exercises';
+import { practiceFor, type Mode } from '../content/practiceModes';
+import { BREATHING } from '../content/exercises';
 import { loadWriting } from '../lib/progress';
 import { getPath } from '../content/paths';
 
 export function ExerciseScreen() {
   const { id } = useParams();
   const path = getPath(id);
+  const [mode, setMode] = useVisitState('mode','full');
+  const [other, setOther] = useVisitState('otherSteps',{});
   const [done, setDone] = useVisitState('steps', []);
   const [focus, setFocus] = useState<number | null>(null);
   const [reflection] = useState(() => path ? loadWriting(path.id) : '');
   if (!path) return <InvalidPath />;
 
-  const exercise = EXERCISES[path.id];
+  const exercise = practiceFor(path.id,mode);
+  function switchMode(next: Mode) {
+    if (mode===next) return;
+    setOther({...other,[mode]:done});
+    setDone(other[next] ?? []);
+    setFocus(null);
+    setMode(next);
+  }
 
   return (
     <>
@@ -33,10 +43,22 @@ export function ExerciseScreen() {
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-accent">
           {path.title} · {copy.exercise.crumb}
         </p>
+        <fieldset className="my-4 rounded-3xl border border-teal/15 p-3">
+          <legend className="px-2 font-bold">What fits right now?</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {(['brief','quiet','full'] as const).map(key=><button key={key}
+              onClick={()=>switchMode(key)} aria-pressed={mode===key}
+              className="flex min-h-11 items-center justify-between rounded-2xl bg-white px-3 py-2 text-left aria-pressed:bg-teal aria-pressed:text-white sm:block">
+              <strong className="block">{{brief:'Little time',quiet:'No speaking',full:'Full practice'}[key]}</strong>
+              <span className="text-sm">{{brief:'30 sec · 2 steps',quiet:'1 min · silent',full:'Original steps'}[key]}</span>
+            </button>)}
+          </div>
+          <p className="mt-2 px-1 text-sm">Switch at any time. Each version keeps its own ticks in this tab.</p>
+        </fieldset>
         <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="text-3xl font-extrabold leading-tight">{exercise.title}</h1>
           <p className="rounded-full bg-white px-3 py-1 text-sm font-medium text-neutralink shadow-sm">
-            {copy.exercise.minutes.replace('{n}', String(exercise.minutes))}
+            {mode==='brief'?'30 seconds':copy.exercise.minutes.replace('{n}', String(exercise.minutes))}
           </p>
         </div>
 
