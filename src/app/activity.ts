@@ -12,7 +12,7 @@ const key='mt:v1:activity';
 export function resource(entry:Entry) {
   if (entry.kind==='lesson'||entry.kind==='audio') {
     const lesson=lessons.find(l=>l.slug===entry.id);
-    return lesson && {title:lesson.title,to:'/lessons#'+lesson.slug};
+    return lesson && {title:lesson.title,to:'/lessons/'+lesson.slug};
   }
   const path=getPath(entry.id);
   return path && {title:path.title,to:'/path/'+path.id+'/'+entry.kind};

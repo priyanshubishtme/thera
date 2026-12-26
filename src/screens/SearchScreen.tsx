@@ -11,7 +11,7 @@ import { lessons } from '../content/lessons';
 import { usePageState } from '../app/visit';
 
 const entries = [
-  ...lessons.map(l => ({type:'Lessons', title:l.title, url:'/lessons#'+l.slug, description:l.sceneText, tags:l.tags+' '+l.read})),
+  ...lessons.map(l => ({type:'Lessons', title:l.title, url:'/lessons/'+l.slug, description:l.sceneText, tags:l.tags+' '+l.read})),
   ...PATHS.flatMap(p => [
     {type:'Stories', title:p.title, url:'/path/'+p.id+'/story', description:p.description,
       tags:{stage:'stage fright public speaking nerves',ask:'asking questions shy classroom',overthinking:'rumination worry thoughts'}[p.id]},

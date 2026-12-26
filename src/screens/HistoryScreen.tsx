@@ -98,7 +98,7 @@ export function HistoryScreen() {
       <p className="mt-2 text-sm">Recent lessons, story position and selected next steps last until you reload or close this tab.</p>
       {recent.length > 0 && <section className="mt-5 rounded-2xl bg-white p-4">
         <h2 className="font-bold">Recently opened lessons</h2>
-        <div className="flex flex-wrap gap-x-5">{recent.map(slug=><Link key={slug} className="py-3 underline" to={'/lessons#'+slug}>
+        <div className="flex flex-wrap gap-x-5">{recent.map(slug=><Link key={slug} className="py-3 underline" to={'/lessons/'+slug}>
           {lessons.find(lesson=>lesson.slug===slug)?.title}
         </Link>)}</div>
       </section>}

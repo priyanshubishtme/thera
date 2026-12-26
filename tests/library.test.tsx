@@ -16,7 +16,7 @@ it('offers a recent reading in history and returns to it', () => {
   fireEvent.click(screen.getAllByText('Read and try')[0]);
   fireEvent.click(screen.getByRole('link',{name:'Home'}));
   fireEvent.click(screen.getByRole('link',{name:'My history'}));
-  expect(screen.getByRole('link',{name:'Exam pressure'})).toHaveAttribute('href','/lessons#exam-pressure');
+  expect(screen.getByRole('link',{name:'Exam pressure'})).toHaveAttribute('href','/lessons/exam-pressure');
 });
 it('removes a single dated entry without removing its journey', () => {
   localStorage.setItem('mt:v1:history:stage',JSON.stringify([{date:'2025-01-01',score:2},{date:'2025-01-02',score:3}]));

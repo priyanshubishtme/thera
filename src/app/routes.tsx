@@ -17,7 +17,7 @@ import { WhyScreen } from '../screens/WhyScreen';
 import { WriteScreen } from '../screens/WriteScreen';
 import { SearchScreen } from '../screens/SearchScreen';
 import { Layout } from './Layout';
-import { LessonsScreen } from '../screens/LessonsScreen';
+import { LessonsScreen, LessonScreen } from '../screens/LessonsScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
 
 function guarded(element: ReactNode) {
@@ -30,6 +30,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={guarded(<HomeScreen />)} />
         <Route path="search" element={guarded(<SearchScreen />)} />
+        <Route path="lessons/:slug" element={guarded(<LessonScreen />)} />
         <Route path="lessons" element={guarded(<LessonsScreen />)} />
         <Route path="history" element={guarded(<HistoryScreen />)} />
         <Route path="path/:id" element={guarded(<PathIntroScreen />)} />

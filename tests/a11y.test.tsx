@@ -51,6 +51,7 @@ describe('accessibility (axe)', () => {
       '/path/stage/done',
       '/sources',
       '/lessons',
+      '/lessons/exam-pressure',
       '/history',
       '/search',
       '/surveys',

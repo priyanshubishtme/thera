@@ -20,10 +20,13 @@ it('offers direct practice and lessons from the homepage', () => {
   expect(screen.getByText('Exam pressure')).toBeVisible();
   expect(screen.queryByText('Feeling left out')).toBeNull();
   fireEvent.click(screen.getByText('Read and try'));
+  expect(screen.getByRole('heading',{level:1})).toHaveTextContent('Exam pressure');
   fireEvent.click(screen.getByText('Open one practice question'));
   expect(screen.getByText(/clear place to begin/)).toBeVisible();
   fireEvent.click(screen.getByText('Try again'));
   expect(screen.queryByText(/clear place to begin/)).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Back'}));
+  expect(screen.getByRole('searchbox')).toHaveValue('deadline  exams');
 });
 it('matches study metadata in any order', () => {
   open('/sources');
