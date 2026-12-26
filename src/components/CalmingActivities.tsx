@@ -1,3 +1,5 @@
+import { PracticeCards } from './PracticeCards';
+import { useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { useVisitState } from '../app/visit';
 import { CALMING_EVIDENCE } from '../content/exercises';
@@ -12,6 +14,7 @@ const prompts = [
   'Choose one ordinary object. Notice a detail you had not paid attention to before.',
 ];
 export function CalmingActivities() {
+  const { hash } = useLocation();
   const [colour, setColour] = useState(colours[0].hex);
   const [tiles, setTiles] = useVisitState('colours', Array<string>(12).fill(''));
   const [previous, setPrevious] = useState<string[] | null>(null);
@@ -21,8 +24,8 @@ export function CalmingActivities() {
   return <section className="mt-8" aria-labelledby="calming-title">
     <p className="text-xs font-bold uppercase tracking-widest text-accent">A quieter pause · Optional</p>
     <h2 id="calming-title" className="mt-2 font-heading text-2xl font-bold text-teal">Something gentle to do</h2>
-    <p className="mt-2 text-sm text-neutralink">No scores or time limits. Try either activity and stop whenever you like.</p>
-    <details className="mt-4 rounded-3xl border border-teal/15 bg-white p-5">
+    <p className="mt-2 text-sm text-neutralink">No scores or time limits. Try any activity and stop whenever you like.</p>
+    <details id="colour" open={hash==='#colour'} className="mt-4 scroll-mt-36 rounded-3xl border border-teal/15 bg-white p-5">
       <summary className="min-h-11 cursor-pointer font-heading text-xl font-bold text-teal">Colour pause</summary>
       <p className="mb-4 text-sm leading-relaxed">Choose a colour, then tap a petal. Recolour it as often as you like. With a keyboard, choose a colour using the arrow keys, then Tab to a petal and press Enter.</p>
       <fieldset><legend className="text-sm font-bold">Your colour</legend>
@@ -45,7 +48,7 @@ export function CalmingActivities() {
       <p className="mt-3 text-xs leading-relaxed text-neutralink">Inspired by university colouring research. This digital game has not been tested for anxiety relief.</p>
       <EvidenceLink evidenceIds={CALMING_EVIDENCE.colour} />
     </details>
-    <details className="mt-4 rounded-3xl border border-teal/15 bg-white p-5">
+    <details id="notice" open={hash==='#notice'} className="mt-4 scroll-mt-36 rounded-3xl border border-teal/15 bg-white p-5">
       <summary className="min-h-11 cursor-pointer font-heading text-xl font-bold text-teal">Notice your surroundings</summary>
       <p className="text-sm">Keep your eyes open. Use a comfortable sense, or skip any prompt.</p>
       <div className="my-4 rounded-2xl bg-cream p-5" aria-live="polite" aria-atomic="true">
@@ -59,5 +62,6 @@ export function CalmingActivities() {
       <p className="mt-4 text-xs leading-relaxed text-neutralink">A brief attention exercise inspired by mindfulness. The linked study tested an eight-week course, not this activity.</p>
       <EvidenceLink evidenceIds={CALMING_EVIDENCE.notice} />
     </details>
+    <PracticeCards />
   </section>;
 }

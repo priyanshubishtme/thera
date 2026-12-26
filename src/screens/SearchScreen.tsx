@@ -18,8 +18,8 @@ const entries = [
     {type:'Exercises', title:EXERCISES[p.id].title, url:'/path/'+p.id+'/exercise',
       description:EXERCISES[p.id].steps[0], tags:p.title+' '+EXERCISES[p.id].steps.join(' ')},
   ]),
-  ...['Colour pause','Notice your surroundings','River patterns','Sort a thought','Reflection cards','Slow breathing'].map(title=>({
-    type:'Activities',title,url:'/path/stage/exercise#optional-practice',
+  ...['Colour pause','Notice your surroundings','River patterns','Sort a thought','Reflection cards','Slow breathing'].map((title,i)=>({
+    type:'Activities',title,url:'/path/stage/exercise#'+['colour','notice','patterns','sort','reflect','breathe'][i],
     description:'Optional activity available in every journey.',tags:'calming grounding games relaxation creative pause',
   })),
   ...SURVEYS.map(s=>({type:'Surveys',title:s.title,url:'/surveys#'+s.id,description:s.who+' · '+s.year,

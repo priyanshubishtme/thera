@@ -115,7 +115,7 @@ export function ExerciseScreen() {
           </section>
         )}
 
-        <section className="mt-4 rounded-card-lg border border-teal/15 bg-white p-5 shadow-soft">
+        <section id="breathe" className="mt-4 scroll-mt-36 rounded-card-lg border border-teal/15 bg-white p-5 shadow-soft">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-heading text-xl font-bold text-teal">
               {copy.exercise.breathingTitle}
