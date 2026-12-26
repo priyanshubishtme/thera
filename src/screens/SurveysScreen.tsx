@@ -5,10 +5,17 @@ import { Header } from '../components/Header';
 import { ResourceNav } from '../components/ResourceNav';
 import { copy } from '../content/copy.en';
 import { SURVEYS } from '../content/surveys';
+import { matchesWords } from '../lib/search';
 export function SurveysScreen() {
   const [country, setCountry] = useState('All locations');
   const [participation, setParticipation] = useState(false);
+  const [query, setQuery] = useState('');
+  const [year, setYear] = useState('');
+  const [kind, setKind] = useState('');
   const shown = SURVEYS.filter(survey => (country === 'All locations' || survey.country === country)
+    && (!year || String(survey.published) === year) && (!kind || survey.kind === kind)
+    && matchesWords(query, survey.country, survey.title, survey.sourceTitle, survey.who, survey.year,
+      survey.detail ?? '', ...survey.bars.map(bar => bar.label))
     && (!participation || survey.participation));
   return <>
     <Header backTo="history" />
@@ -28,12 +35,30 @@ export function SurveysScreen() {
             className="min-h-11 rounded-full px-4 text-sm font-bold aria-pressed:bg-teal aria-pressed:text-white">{label}</button>)}
       </div>
       {participation && <p className="mt-3 max-w-2xl text-neutralink">These figures describe response rates or available trial data. Each uses a different group. A high response rate alone cannot establish how representative a sample is.</p>}
-      <label className="mt-6 flex flex-wrap items-center gap-3 font-bold text-teal">Filter by location
+      <div className="mt-5 grid gap-3 rounded-2xl bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label className="grid gap-2 font-bold">Search surveys
+          <input type="search" value={query} placeholder="Topic or university" onChange={e=>setQuery(e.target.value)} className="min-h-12 w-full rounded-xl border border-teal/25 px-3 font-normal"/>
+        </label>
+        <label className="grid gap-2 font-bold">Publication year
+          <select value={year} onChange={e=>setYear(e.target.value)} className="min-h-12 rounded-xl border border-teal/25 px-3">
+            <option value="">All years</option>
+            {[...new Set(SURVEYS.map(s=>s.published))].sort().reverse().map(y=><option key={y}>{y}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-2 font-bold">Study type
+          <select value={kind} onChange={e=>setKind(e.target.value)} className="min-h-12 rounded-xl border border-teal/25 px-3">
+            <option value="">All types</option>
+            {[...new Set(SURVEYS.map(s=>s.kind))].map(k=><option key={k}>{k}</option>)}
+          </select>
+        </label>
+      <label className="flex flex-wrap items-center gap-3 font-bold text-teal">Filter by location
         <select value={country} onChange={event => setCountry(event.target.value)} className="min-h-12 max-w-full rounded-xl border border-teal/25 bg-white px-4">
           {['All locations', ...new Set(SURVEYS.map(survey => survey.country))].map(item => <option key={item}>{item}</option>)}
         </select>
       </label>
-      <p role="status" className="mt-3 text-sm text-neutralink">{shown.length ? shown.length + (shown.length === 1 ? ' chart shown' : ' charts shown') : 'No participation figures are recorded here for this location. Choose Findings to see the study.'}</p>
+      </div>
+      <button className="min-h-11 font-bold underline" onClick={()=>{setYear('');setKind('');setCountry('All locations');setQuery('');setParticipation(false);}}>Reset filters</button>
+      <p role="status" className="mt-3 text-sm text-neutralink">{shown.length ? shown.length + (shown.length === 1 ? ' chart shown' : ' charts shown') : 'No matching data for these filters. Try another topic or reset the filters.'}</p>
       <div className="mt-5 grid items-start gap-6 lg:grid-cols-2">
         {shown.map(survey => <section key={survey.id} id={survey.id} aria-labelledby={`${survey.id}-title`}
           className="min-w-0 scroll-mt-24 rounded-3xl border border-teal/15 bg-white p-5 sm:p-6">
