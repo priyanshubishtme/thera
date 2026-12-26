@@ -18,6 +18,12 @@
 - The player has speed controls, an artwork play button, a collapsible transcript and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. The written ending and exercise link precede the transcript on phones.
 - The preview bundle measured 456.36 kB JS and 33.19 kB CSS (145.99 and 7.74 kB gzip respectively). Audio and fonts are separate.
 
+## Repeat the browser checks
+
+Install dependencies with `npm ci` and have Microsoft Edge installed. Run `npm run dev -- --host 127.0.0.1 --port 5198 --strictPort` and run `npm run test:browser` in a second terminal. The test uses fresh headless Edge contexts and selects the adult entry on the local preview. It leaves personal browser profiles alone.
+
+The automated run passed on all 30 routes at 320, 390 and 1366 CSS pixels with no horizontal page overflow or uncaught page errors. It exercised both voice selections on each story, playback, pause, seeking, caption toggling, speed selection, exercise entry and Back. It also checked the Toronto search, bookmark persistence after reload, removal and recent lesson navigation. Playback checks observe media state and do not measure audible quality.
+
 ## Verification completed
 
 - `npm test` passed all **126 tests in 22 files**.
