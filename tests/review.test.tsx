@@ -35,6 +35,18 @@ it('keeps exercise versions separate and summarises the selected one', () => {
   expect(screen.getByText('1 of 2 exercise steps tried')).toBeVisible();
   expect(screen.getByText('One missing piece')).toBeVisible();
 });
+it('appends starters to the active draft without overwriting a note', () => {
+  open('/path/stage/write');
+  const box = screen.getByRole('textbox');
+  fireEvent.change(box,{target:{value:'my saved note'}});
+  click('Write without saving');
+  fireEvent.change(box,{target:{value:'first'}});
+  fireEvent.click(screen.getByRole('button',{name:/My first word/}));
+  expect(box).toHaveValue('first\nMy first word could be ');
+  expect(box).toHaveFocus();
+  click('Return to saved note');
+  expect(box).toHaveValue('my saved note');
+});
 it('supports focused steps, summary and the quick route', () => {
   open('/path/stage/exercise');
   click('One step at a time');

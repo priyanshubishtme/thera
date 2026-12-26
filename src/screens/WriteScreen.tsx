@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { FilmFrame } from '../visuals/StoryFilm';
 import { Button, buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
@@ -35,6 +36,11 @@ export function WriteScreen() {
 
   if (!path) return <InvalidPath />;
 
+  const starters = {
+    stage: ['When I stood up, I noticed ', 'The line I wanted to say was ', 'My first word could be '],
+    ask: ['I lost the thread when ', 'I was afraid someone might ', 'Could you show me '],
+    overthinking: ['The moment I keep replaying is ', 'What I know for sure is ', 'One thing that can wait is '],
+  }[path.id];
   const prompt = copy.write.prompts[path.id];
 
   const handleChange = (value: string) => {
@@ -77,7 +83,7 @@ export function WriteScreen() {
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-2xl flex-1 px-4 pb-10 pt-3 focus:outline-none"
+        className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 pt-3 focus:outline-none"
       >
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-accent">
           {path.title}
@@ -93,7 +99,28 @@ export function WriteScreen() {
           </p>
         )}
 
-        <div className="mt-5 rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft">
+        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_1.7fr]">
+          <aside className="overflow-hidden rounded-3xl bg-white shadow-soft">
+            <div className="hidden aspect-video lg:block"><FilmFrame path={path.id} beat={5} t={.8}/></div>
+            <div className="p-5">
+              <h2 className="font-heading text-xl font-bold">Start with one moment</h2>
+              <p id="writing-guide" className="mt-1 text-sm">Describe one moment. Choose a sentence starter or write in your own words. Leave out names and identifying details.</p>
+              {starters.map(line=><button key={line}
+                className="mt-2 block min-h-11 w-full rounded-xl bg-cream px-3 py-2 text-left text-sm font-bold hover:underline"
+                disabled={(temporary?draft:text).length + line.length + 1 > WRITING_MAX}
+                onClick={()=>{
+                  const current = temporary ? draft : text;
+                  handleChange(current + (current ? '\n':'') + line);
+                  textareaRef.current?.focus();
+                }}>+ {line}…</button>)}
+              <details className="mt-2"><summary className="min-h-11 cursor-pointer py-3 font-bold">See a writing example</summary>
+                <p className="italic">{copy.story.endings[path.id].example}</p>
+              </details>
+            </div>
+          </aside>
+          <div className="min-w-0">
+          <div className="rounded-card-lg border border-teal/10 bg-white p-5 shadow-soft">
+            <p className="mb-3 text-sm font-bold text-accent">{temporary?'Temporary draft':storageOk?'Auto-saved on this browser · Anyone using it can read this note.':'Saving unavailable'}</p>
           <div className="flex items-start justify-between gap-3">
             <label
               htmlFor="private-writing"
@@ -103,18 +130,6 @@ export function WriteScreen() {
             </label>
           </div>
 
-          <div id="writing-guide" className="mt-4 rounded-2xl bg-cream p-4 text-sm leading-relaxed">
-            <p className="font-bold">A few words are enough. Try these three prompts:</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5">
-              <li>Describe one moment, without judging yourself.</li>
-              <li>Name a thought or feeling you noticed.</li>
-              <li>Write one sentence you would like to try next time.</li>
-            </ol>
-            <p className="mt-2">You can leave this blank. There is no right answer, and nobody grades it.</p>
-          </div>
-          <details className="mt-3"><summary className="min-h-11 cursor-pointer py-3 font-bold">See a writing example</summary>
-            <p className="italic">{copy.story.endings[path.id].example}</p>
-          </details>
           <button className="min-h-11 font-bold underline" onClick={() => {
             setTemporary(!temporary);
             setConfirmingClear(false);
@@ -125,11 +140,11 @@ export function WriteScreen() {
             id="private-writing"
             autoComplete="off" spellCheck={false} value={temporary ? draft : text}
             maxLength={WRITING_MAX}
-            rows={7}
+            rows={9}
             onChange={(event) => handleChange(event.target.value)}
             placeholder={copy.write.placeholder}
             aria-describedby="writing-guide writing-privacy writing-counter"
-            className="mt-4 w-full resize-y rounded-2xl border border-teal/20 bg-cream p-4 text-base leading-relaxed text-teal placeholder:text-neutralink/70 focus:border-teal"
+            className="mt-4 w-full resize-y rounded-2xl border border-teal/20 bg-cream p-4 text-lg leading-8 text-teal placeholder:text-neutralink/70 focus:border-teal"
           />
 
           <div className="mt-2 flex items-center justify-between gap-3 text-sm">
@@ -202,6 +217,8 @@ export function WriteScreen() {
             <p className="text-center text-sm text-neutralink">Writing is optional. Continue whenever you are ready.</p>
           </div>
         )}
+          </div>
+        </div>
       </main>
     </>
   );
