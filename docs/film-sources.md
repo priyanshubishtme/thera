@@ -7,7 +7,6 @@ These silent edits use footage marked Free by Mixkit under its [Stock Video Free
 - [Microphone in a party hall](https://mixkit.co/free-stock-video/microphone-in-a-party-hall-4632/)
 - [Microphone viewed closely](https://mixkit.co/free-stock-video/microphone-viewed-closely-2850/)
 - [Hand of a man writing on a sheet on a desk](https://mixkit.co/free-stock-video/hand-of-a-man-writing-on-a-sheet-on-a-39855/)
-- [Audience Clapping in a Theater](https://mixkit.co/free-stock-video/audience-clapping-in-a-theater-100306/)
 
 ## ask
 
@@ -21,6 +20,7 @@ These silent edits use footage marked Free by Mixkit under its [Stock Video Free
 
 - [Tour high above a city at dusk](https://mixkit.co/free-stock-video/tour-high-above-a-city-at-dusk-41375/)
 - [Hands of a person typing on a cell phone](https://mixkit.co/free-stock-video/hands-of-a-person-typing-on-a-cell-phone-4915/)
+- [Hands shown texting on a smartphone](https://mixkit.co/free-stock-video/hands-shown-texting-on-a-smartphone-144/)
 - [Window on a rainy day](https://mixkit.co/free-stock-video/window-on-a-rainy-day-2846/)
 - [Walking a big city walker at night](https://mixkit.co/free-stock-video/walking-a-big-city-walker-at-night-40640/)
 
@@ -33,20 +33,18 @@ These silent edits use footage marked Free by Mixkit under its [Stock Video Free
 ## left-out
 
 - [Students walking in a university](https://mixkit.co/free-stock-video/students-walking-in-a-university-4519/)
-- [Reverse tour of a library full of books](https://mixkit.co/free-stock-video/reverse-tour-of-a-library-full-of-books-21595/)
 - [Business people at work meeting](https://mixkit.co/free-stock-video/business-people-at-work-meeting-4809/)
 
 ## inner-critic
 
 - [Typing on a laptop, close up. ](https://mixkit.co/free-stock-video/typing-on-a-laptop-close-up-1781/)
-- [Window on a rainy day](https://mixkit.co/free-stock-video/window-on-a-rainy-day-2846/)
-- [Hand of a man writing on a sheet on a desk](https://mixkit.co/free-stock-video/hand-of-a-man-writing-on-a-sheet-on-a-39855/)
+- [Hands shown texting on a smartphone](https://mixkit.co/free-stock-video/hands-shown-texting-on-a-smartphone-144/)
 
 ## first-line
 
 - [Microphone viewed closely](https://mixkit.co/free-stock-video/microphone-viewed-closely-2850/)
+- [Typing on a laptop, close up. ](https://mixkit.co/free-stock-video/typing-on-a-laptop-close-up-1781/)
 - [Man introducing a new business project ](https://mixkit.co/free-stock-video/man-introducing-a-new-business-project-1817/)
-- [Microphone in a party hall](https://mixkit.co/free-stock-video/microphone-in-a-party-hall-4632/)
 
 ## request
 
@@ -57,8 +55,8 @@ These silent edits use footage marked Free by Mixkit under its [Stock Video Free
 ## comparison
 
 - [Hands shown texting on a smartphone](https://mixkit.co/free-stock-video/hands-shown-texting-on-a-smartphone-144/)
-- [Walking a big city walker at night](https://mixkit.co/free-stock-video/walking-a-big-city-walker-at-night-40640/)
-- [Tour high above a city at dusk](https://mixkit.co/free-stock-video/tour-high-above-a-city-at-dusk-41375/)
+- [Hand of a man writing on a sheet on a desk](https://mixkit.co/free-stock-video/hand-of-a-man-writing-on-a-sheet-on-a-39855/)
+- [Student hand takes a stiky note to paste it on the notebook ](https://mixkit.co/free-stock-video/student-hand-takes-a-stiky-note-to-paste-it-on-50112/)
 
 ## draft
 
@@ -69,11 +67,9 @@ These silent edits use footage marked Free by Mixkit under its [Stock Video Free
 ## conversation
 
 - [Business people at work meeting](https://mixkit.co/free-stock-video/business-people-at-work-meeting-4809/)
-- [Hand of a man writing on a sheet on a desk](https://mixkit.co/free-stock-video/hand-of-a-man-writing-on-a-sheet-on-a-39855/)
-- [Students walking in a university](https://mixkit.co/free-stock-video/students-walking-in-a-university-4519/)
+- [Student makes a note over wooden desk filled with mathematical books and a calculator](https://mixkit.co/free-stock-video/student-makes-a-note-over-wooden-desk-filled-with-mathematical-50111/)
 
 ## busy-day
 
 - [A person reading a book, close up](https://mixkit.co/free-stock-video/a-person-reading-a-book-close-up-1724/)
 - [Student hand takes a stiky note to paste it on the notebook ](https://mixkit.co/free-stock-video/student-hand-takes-a-stiky-note-to-paste-it-on-50112/)
-- [Reverse tour of a library full of books](https://mixkit.co/free-stock-video/reverse-tour-of-a-library-full-of-books-21595/)

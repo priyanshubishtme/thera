@@ -8,7 +8,7 @@ import wave
 import re
 
 from imageio_ffmpeg import get_ffmpeg_exe
-from piper_tts import PiperVoice
+from piper_tts import PiperVoice, SynthesisConfig
 
 root = Path(__file__).resolve().parents[1]
 # Load the same lesson strings used by the browser.
@@ -28,20 +28,31 @@ for voice, model in (("female", "lessac"), ("male", "ryan")):
             audio = bytearray()
             starts = []
             rate = engine.config.sample_rate
-            for phrase in phrases:
+            for index, phrase in enumerate(phrases):
                 starts.append(round(len(audio) / (2 * rate), 3))
                 buffer = io.BytesIO()
                 with wave.open(buffer, "wb") as output:
-                    engine.synthesize_wav(phrase, output)
+                    # Slightly slower on the question and choices. Give the listener
+                    # a natural break before the next decision.
+                    choice = phrase.startswith(("A. ", "B. "))
+                    spoken = re.sub(r"^([AB])\. ", r"Option \1, ", phrase)
+                    pace = 1.04 if voice == "female" else 1.10
+                    config = SynthesisConfig(length_scale=pace + (.04 if choice else 0),
+                                             sentence_silence=.16, noise_scale=.58)
+                    engine.synthesize_wav(spoken, output, syn_config=config)
                 buffer.seek(0)
                 with wave.open(buffer, "rb") as clip:
                     assert clip.getnchannels() == 1 and clip.getsampwidth() == 2
                     audio.extend(clip.readframes(clip.getnframes()))
-                audio.extend(bytes(2 * int(.32 * rate)))
+                pause = .52 if phrase.endswith("?") or choice else .22
+                if index + 1 == len(phrases) - 3:
+                    pause = .65
+                audio.extend(bytes(2 * int(pause * rate)))
             starts.append(round(len(audio) / (2 * rate), 3))
             subprocess.run([get_ffmpeg_exe(), "-loglevel", "error", "-y", "-f", "s16le",
                             "-ar", str(rate), "-ac", "1", "-i", "pipe:0", "-af",
-                            "loudnorm=I=-19:TP=-2:LRA=10", "-ar", "24000", "-b:a", "80k",
+                            "highpass=f=75,equalizer=f=3200:t=q:w=1.25:g=1.2,"
+                            "loudnorm=I=-18:TP=-2:LRA=9", "-ar", "24000", "-b:a", "96k",
                             str(folder / f"{name}.mp3")], input=audio, check=True)
             return starts
 
