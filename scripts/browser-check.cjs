@@ -110,13 +110,33 @@ const { chromium } = require('playwright-core');
         await button('Saved only (1)').click();
         await button('Remove bookmark').click();
         await go('/lessons');
+        const clips = p.locator('article audio');
+        assert.equal(await clips.count(), 9);
+        for (let i = 0; i < (width===1366 ? 9 : 1); i++) {
+          const card = p.locator('article').nth(i);
+          for (const voice of ['female','male']) {
+            await card.locator('select').selectOption(voice);
+            await card.getByRole('button',{name:/Listen to lesson/}).click();
+            await p.waitForFunction(index=>{
+              const el=document.querySelectorAll('article audio')[index];
+              return el.currentTime>0.15 && !el.muted && !el.paused;
+            },i);
+            await card.getByRole('button',{name:/Pause lesson/}).click();
+          }
+        }
         await p.locator('summary').filter({ hasText: 'Read and try' }).first().click();
         await p
           .getByRole('link', { name: 'Home', exact: true })
           .first()
           .click();
         await p.getByRole('link', { name: 'My history' }).first().click();
-        await p.getByRole('link', { name: 'Exam pressure' }).waitFor();
+        await p.getByRole('link', { name: 'Exam pressure', exact: true }).waitFor();
+        await p.getByText('Keep this history on this browser').click();
+        await p.reload();
+        await p.getByText(/Lesson audio played ·/).first().waitFor();
+        await p.getByText('Keep this history on this browser').click();
+        await p.reload();
+        await p.getByText(/Play a story, explore/).waitFor();
         assert.deepEqual(errors, []);
         console.log(width, '30 pages passed');
       }),

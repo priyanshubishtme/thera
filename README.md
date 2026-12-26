@@ -9,15 +9,15 @@ Start with the [professional review checklist](docs/professional-review.md) and 
 | Page | What to try |
 | --- | --- |
 | /search | Find a story, exercise, activity, lesson or research record. Bookmark a result and use Back to return to the filtered list. |
-| /lessons | Open one of nine readings, play its illustration and try a response. |
-| /history | Resume an unfinished story, revisit a reading or inspect dated check-ins by journey. |
+| /lessons | Listen to any of nine lessons, play a silent animation or read and try a response. |
+| /history | Filter the session history, resume a story, revisit a lesson or inspect check-ins. |
 | /surveys | Search 11 charts by topic, place or year. Inspect participation separately from outcomes. |
 
 ## Using Thera
 
 This is a preview pending evidence and professional review. Choose **Stage Freeze**, **Hesitant to Ask** or **Overthinking** on the home page. Each path supports a full journey or direct entry into any activity.
 
-1. Listen to or read a continuous, illustrated story (36–38 seconds at the default 1×). Choose **Slow down** for gentler motion or **Lift me up** for brighter animation. Adjust speech separately under Playback speed. Choose a timestamped transcript line to jump to it. The ending offers a written example and a link to private reflection. The example is separate from the narrated captions.
+1. Listen to or read a continuous, illustrated story (36–38 seconds at the default 1×). Choose **Slow down** for gentler motion or **Lift me up** for brighter animation. Adjust speech separately under Playback speed. Subtitles appear inside the picture. Open **Jump to a scene** to select a timestamp. The ending offers a written example and a link to private reflection. The example is separate from the narrated captions.
 2. Optionally write a private reflection. Someone else using the same browser can see saved writing.
 3. Choose **Little time** for two quick steps, **No speaking** for quiet practice or **Full practice** for the original exercise. Each version remembers its own ticks within the visit. Summary shows the selected version. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. A progress bar shows the steps you have tried. The optional two-minute breathing timer has pause, resume and reset controls. Try a colour garden, a guided attention pause, River patterns, Sort a thought or Reflection cards. The links explain the research behind each idea and its limits.
 4. Pick a practice ladder step. **Make this my next step** carries one intention through to Summary in this tab. **I did this** records a completed step on this device when browser storage is available. Completing a planned step clears that intention.
@@ -26,6 +26,14 @@ This is a preview pending evidence and professional review. Choose **Stage Freez
 The step bar links directly to Story, Write, Exercise, Practice, Why and Summary. The highlighted item is your location, not a score. **Overview** shows all five activities, a visual difficulty meter and optional check-in questions and the most recently visited activity. **Watch the story** restarts temporary progress from the overview. **Go to exercise** opens the activity. **Resume** continues it.
 
 **Home** shows the most recently visited unfinished path above the three journey cards. **Back** restores scroll position and follows the route you took, including skips and visits to Settings or Sources. On a direct link with no previous page in Thera, Back uses the preceding step or home. **Help** is available throughout.
+
+## Lesson narration and session history
+
+**Listen to lesson** starts the selected voice. Switching voices resets that lesson to its beginning. Starting another recording pauses the previous one. The scene, explanation and takeaway are spoken. The questions and responses remain interactive. **Animate scene** plays a short silent preview.
+
+The browser reads MP3 files in `public/audio/lessons`. To regenerate them offline, install `piper-tts==1.9.2` and `imageio-ffmpeg==0.8.2` in a separate Python environment. Download the Piper voices [Lessac medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium) and [Ryan medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ryan/medium) including each ONNX JSON file. Run `python scripts/render-lessons.py MODEL_DIRECTORY` from the project root. Review the resulting MP3s and timing file together before committing. Keep models outside the repository.
+
+**History** is in the desktop home navigation, mobile menu and lesson library. Its timeline groups the latest event of each kind per activity per day. It keeps up to 60 entries. Selecting **Keep this history on this browser** saves the current list and future entries until turned off. Entries contain only activity type, resource ID and timestamp. Clearing the list leaves notes, check-ins, temporary resume positions and the separate recently opened lessons list alone. Use Settings to clear all app data.
 
 ## Commands
 

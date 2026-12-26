@@ -6,7 +6,7 @@
 - Back follows actual in-app history, with a safe fallback for direct entries. Regression tests cover Home, skipped steps, resource tabs, Settings, resume and independent journey checkpoints.
 - Clear destinations: Watch the story, Go to exercise, Continue to exercise, Choose a practice step, Explore the research, Finish and reflect, and Back to all journeys. Removed duplicate skip buttons leading to the same screen.
 - Optional visual difficulty meter and two questions offering a relevant starting point. No diagnostic score. Answers to the two new questions are screen-local.
-- Continuous illustrated stories using six locally bundled complete tracks (male/female for three paths), timestamped transcripts, gentle scene crossfades and a beginning/middle/way-forward structure. Existing narration and captions are preserved; written closing examples remain separate from the speech.
+- Continuous illustrated stories using six locally bundled complete tracks (male/female for three paths), optional chapter lists, gentle scene crossfades and a beginning/middle/way-forward structure. Existing narration and captions are preserved; written closing examples remain separate from the speech.
 - One gesture starts playback. Default sound remains off. Full-track progress, Play/Pause, replay, previous/next, voice selection and captions replace the old scene-timing controls. Hidden tabs and Help pause playback. Failed audio keeps the caption journey usable.
 - Voice switching preserves position, including the zero-time media event emitted by browsers while loading a new source. Switching pauses deliberately.
 - Writing instructions explain what to write, storage privacy and the optional nature of the note. Exercise progress is visible. Each activity, including writing, links to its evidence.
@@ -15,8 +15,8 @@
 - About, study records, survey charts and Privacy and limits share visible navigation. Eleven charts include search, publication year and location filters, fixed 0–100% axes, labelled values and expandable tables. Trial outcomes are explicitly distinguished from survey prevalence.
 - Two university studies added for the new activities. They support the underlying ideas, not a claim that these exact digital activities have been validated. Evidence remains unchecked until human review.
 
-- The player has speed controls, an artwork play button, a collapsible transcript and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. The written ending and exercise link precede the transcript on phones.
-- The preview bundle measured 485.44 kB JS and 33.84 kB CSS (156.03 and 7.82 kB gzip respectively). Audio and fonts are separate.
+- The player has speed controls, an artwork play button, an optional scene selector and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. Subtitles overlay the picture. The chapter list starts collapsed.
+- The preview bundle measured 494.98 kB JS and 34.29 kB CSS (159.26 and 7.92 kB gzip respectively). Audio and fonts are separate.
 
 ## Character animation and practice review
 
@@ -27,6 +27,10 @@ The story player follows a cat and a small star through three settings. Stage an
 - Browser checks include the default rate, animation pause and response selection on Why, brief to silent mode switching and private draft starters. Visual review sampled each opening and its 15-second close-up. Use the normal browser clock for transition checks. A fixed test clock can freeze a crossfade. The tests do not evaluate expressive quality or all animation frames.
 - Use the [review walkthrough](professional-review.md) to assess whether the examples make sense, voice pacing is comfortable and each practice option fits the stated constraint.
 
+## Lesson playback and history
+
+All 18 generated lesson files decoded successfully. Desktop Edge started both voices on every lesson. The narrow browser runs started both voices on the first lesson. The checks also verified that opting in retains the log across reload and switching off removes the saved list. Reviewed subtitle placement at 320 pixels and listened to short samples of Exam pressure and A difficult conversation. Full human listening and physical device testing remain pending.
+
 ## Repeat the browser checks
 
 Install dependencies with `npm ci` and have Microsoft Edge installed. Run `npm run dev -- --host 127.0.0.1 --port 5198 --strictPort` and run `npm run test:browser` in a second terminal. The test uses fresh headless Edge contexts and selects the adult entry on the local preview. It leaves personal browser profiles alone.
@@ -35,7 +39,7 @@ The automated run passed on all 30 routes at 320, 390 and 1366 CSS pixels with n
 
 ## Verification completed
 
-- `npm test` passed all **129 tests in 22 files**.
+- `npm test` passed all **130 tests in 22 files**.
 - `npm run build:preview`: passed, including TypeScript and preview evidence validation.
 - Axe checks cover all three journeys and every page, including expanded activities, chart tables, age gate and Help. No serious/critical violations in that test environment. jsdom does not validate layout or colour contrast.
 - Functional tests cover all three full journeys, direct entry, skipped activities, Back, resume, private writing, storage failures, deletion, ratings, practice plans, timer controls, narration choices, seeks, completion, replay, failures and retry.

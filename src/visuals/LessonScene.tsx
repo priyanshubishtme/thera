@@ -1,3 +1,4 @@
+import { LessonDetail } from './LessonDetail';
 import { useEffect, useState } from 'react';
 import { FilmFrame } from './StoryFilm';
 import type { PathId } from '../content/paths';
@@ -90,7 +91,7 @@ export function LessonScene({ path, slug, progress }: { path: PathId; slug: stri
   const beat = (cuts[slug] ?? cuts.example)[shot];
   const Picture = { stage: StudyDesk, ask: Conversation, overthinking: Slide }[path];
   return <div className="relative aspect-video">
-    {beat < 0 ? <svg aria-hidden="true" viewBox="0 0 480 270" className="h-full w-full"><Picture t={t}/></svg> :
+    {shot===1 && slug!=='example' ? <LessonDetail slug={slug} t={t}/> : beat < 0 ? <svg aria-hidden="true" viewBox="0 0 480 270" className="h-full w-full"><Picture t={t}/></svg> :
       <FilmFrame path={path} beat={beat} t={t}/>}
     {slug==='example' && <span className="absolute left-3 top-3 rounded-full bg-teal-deep px-3 py-1 text-sm font-bold text-white">
       {['The trigger','The loop','The change'][shot]}</span>}
