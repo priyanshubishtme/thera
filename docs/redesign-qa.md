@@ -16,15 +16,22 @@
 - Two university studies added for the new activities. They support the underlying ideas, not a claim that these exact digital activities have been validated. Evidence remains unchecked until human review.
 
 - The player has speed controls, an artwork play button, an optional scene selector and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. Subtitles overlay the picture. The chapter list starts collapsed.
-- The preview bundle measured 371.67 kB JS and 42.04 kB CSS (115.62 and 9.94 kB gzip respectively). Audio, fonts and films are separate.
+- The preview bundle measured 377.04 kB JS and 47.32 kB CSS (117.92 and 11.30 kB gzip respectively). Audio, fonts and films are separate.
 
 ## Film playback, lesson sessions and history
 
-The three stories use six shots timed to their existing narration. The nine lesson films each have three six-second shots. Narration adjusts playback speed to match the spoken sections. Auto picture mode dims after 19:00 and before 06:00 on the device clock. The late-night story uses the darker grade. Soft and Bright are manual overrides. See [individual footage credits](film-sources.md).
+Each main story has six narrated chapters and 12 shots. Each lesson has eight to eleven shots with three selectable chapters. The player maps each spoken line to the corresponding time range of the edit. This keeps both voices aligned while allowing different pauses. Auto picture mode dims after 19:00 and before 06:00 on the device clock. The late-night story uses the darker grade. Soft and Bright are manual overrides. See [individual footage credits](film-sources.md).
 
 All 12 MP4 files, six complete stories and 54 lesson MP3 files decoded successfully. At each width, Edge opened nine dedicated lesson pages and started both voices and both feedback clips per voice. It covered silent viewing, reading, pausing and resuming feedback, completing an inline exercise without changing URL and recovering after a deliberately blocked lesson MP3. At narrow widths it checked that jumping to the question pauses playback and moves keyboard focus. History persistence and removal were checked across reloads.
 
 Visual checks sampled Home, the library, Exam pressure, Hesitant to Ask, the journal and community consent at phone and desktop widths. Fullscreen checks covered both player types. The portrait layout places subtitles just below the picture. Review the final speech, shot sequence and reading pace on physical devices using the [professional checklist](professional-review.md). Automated checks do not evaluate storytelling or pronunciation.
+
+## Shot and interaction checks
+
+- Run `python scripts/check-films.py` with imageio-ffmpeg installed. The check decodes the 12 MP4s, compares their frame counts with the intended cuts, samples motion outside the dissolves and checks for identical midpoint frames within each film.
+- Inspect the lesson grid, Exam pressure, Asking for help and Stage Freeze. Confirm the question, answers, exercise and reading view remain usable on a narrow screen. Open the exercise and test the unsaved practice field.
+- Browser tests jump to the decision and back for both voices in every lesson. With reduced motion enabled they also verify six distinct chapter images in Stage Freeze and the calculation overlay in Asking for help.
+- The source edits use illustrative footage from multiple shoots. Continuity of performers, props and locations is approximate. Some details appear as timed examples over the footage. Review these along with the voice and subtitle before publication.
 
 ## Repeat the browser checks
 
@@ -34,7 +41,7 @@ The automated run passed on all 41 routes at 320, 390 and 1366 CSS pixels with n
 
 ## Verification completed
 
-- `npm test` passed all **157 tests in 23 files**.
+- `npm test` passed all **170 tests in 24 files**.
 - `npm run build:preview`: passed, including TypeScript and preview evidence validation.
 - Axe checks cover all three journeys and every page, including expanded activities, chart tables, age gate and Help. No serious/critical violations in that test environment. jsdom does not validate layout or colour contrast.
 - Functional tests cover all three full journeys, direct entry, skipped activities, Back, resume, private writing, storage failures, deletion, ratings, practice plans, timer controls, narration choices, seeks, completion, replay, failures and retry.

@@ -59,6 +59,8 @@ Repeat with another path and a different device. Ask an accessibility reviewer t
 ## Film and lesson review
 
 - [ ] Watch all three stories and nine shorter edits. Identify any shot that distracts from the narration or could suggest a real person has a particular condition. Review the [source list](film-sources.md) before publication.
+- [ ] Choose each chapter in both voices. Confirm the displayed item makes sense with the line being spoken. Check the clock, calculation, slide and water tap against the question each lesson asks. Flag changes of actor or location that distract from the example.
+- [ ] Turn on reduced motion and check the stills progress through the same story. Try an exercise, leave the page and confirm the draft cleared. Follow the story link and check that the three suggested lessons fit the path.
 - [ ] Listen to each prompt and both choices in each voice. Choose each response and compare the spoken feedback with the written line. Record the lesson, voice, choice and timestamp for pronunciation or timing issues.
 - [ ] Open a lesson from a filtered library. Complete the three-step exercise on that page, close it, then go Back to the library. Verify the search is preserved and audio stays paused.
 

@@ -31,9 +31,9 @@ The step bar links directly to Story, Write, Exercise, Practice, Why and Summary
 
 ## Lesson narration and session history
 
-Each lesson has a page at `/lessons/:slug`. **Listen** requests audio playback on entry. **Read and try** opens the same page quietly. Switching voices resets that lesson to its beginning. Starting another recording pauses the previous one. Narration includes the scene, explanation, takeaway, question and two choices. Choosing an answer during a narrated lesson plays its feedback. Readers can request feedback audio separately. Pause and resume a response without losing your place. **Watch film** starts muted with captions. Each 18-second source edit follows the selected narration clock. The player has a seek bar, five-second jumps, speed, voice, captions and fullscreen controls. If the main MP3 fails, captions continue on a timer and **Retry audio** is available.
+Each lesson has a page at `/lessons/:slug`. **Listen** requests audio playback on entry. **Read and try** opens the same page quietly. Switching voices resets that lesson to its beginning. Starting another recording pauses the previous one. Narration includes the scene, explanation, takeaway, question and two choices. Choosing an answer during a narrated lesson plays its feedback. Readers can request feedback audio separately. Pause and resume a response without losing your place. **Watch film** starts muted with captions. Each lesson now has eight to eleven shots. Each spoken sentence maps to the corresponding part of the edit in both voices. Select a thumbnail below the player to revisit an event, its turning point or the decision. The matching choice is highlighted while it is read aloud. The illustrated notes in the film provide fictional examples and are separate from the verbatim subtitles. The player has a seek bar, five-second jumps, speed, voice, captions and fullscreen controls. If the main MP3 fails, captions continue on a timer and **Retry audio** is available.
 
-Each lesson includes a three-step exercise that opens on the same page and pauses playback. On a phone, use **Go to the question and exercise** to skip the reading. The History page records guided practice without storing written answers.
+Each lesson includes a three-step exercise that opens on the same page and pauses playback. On a phone, use **Go to the question and exercise** to skip the reading. Use the optional practice field to try a sentence in your own words. It clears when you leave the lesson. History records guided practice without storing written answers. After the last step, open the related story. Each story also links back to its three lessons.
 
 The browser reads MP3 files in `public/audio/lessons`. To regenerate them offline, install `piper-tts==1.9.2` and `imageio-ffmpeg==0.8.2` in a separate Python environment. Download the Piper voices [Lessac medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium) and [Ryan medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ryan/medium) including each ONNX JSON file. Run `python scripts/render-lessons.py MODEL_DIRECTORY` from the project root. Review the resulting MP3s and timing file together before committing. Keep models outside the repository.
 
@@ -56,6 +56,8 @@ npm run validate:evidence  # production evidence gate (same check as build)
 npm run preview            # serve the built site locally
 python scripts/assemble-stories.py  # join existing approved clips (imageio-ffmpeg required)
 python scripts/check-narration.py   # check 60 tracks for levels, decoding and timing
+python scripts/check-films.py       # decode films and check shot timing and movement
+python scripts/render-films.py --stills  # regenerate chapter sheets from bundled MP4s
 ```
 
 ### Evidence gate
@@ -102,7 +104,9 @@ The built `dist/` folder contains the frontend and local media. A static host ca
 
 Sound starts off unless enabled in Settings. Press **Play** to start; the speaker icon controls narration. Choose a male or female voice from the labelled selector. Switching voice pauses at the same story position; press Play to continue. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
 
-Three story films and nine lesson films use locally bundled H.264 footage. See [film sources](docs/film-sources.md) for individual credits. Each film has a static poster for reduced motion and video failures. Subtitles appear inside the frame.
+Three story films and nine lesson films use locally bundled H.264 footage. See [film sources](docs/film-sources.md) for individual credits. Reduced motion and video errors use a sequence of stills from the same edit, updated at each cut. Each chapter of the three main stories contains two shots. The 12-second examples on Why sample the beginning, difficulty and response. Subtitles appear inside the player.
+
+To rebuild from licensed footage, place each source in a separate directory using its numeric source key from the credits and an MP4 extension. Run `python scripts/render-films.py SOURCE_DIRECTORY` with imageio-ffmpeg installed. The script uses the story timeline and the female lesson cue sheet as the editing clock. After timing changes, rerender the films before testing both voices. The renderer also makes the posters, WebP sheets and `src/content/filmCuts.ts`. Review the result visually. The automated check catches identical middle frames and prolonged stills but cannot judge narrative continuity.
 
 - One same-origin MP3 covers the whole story. A shared timeline keeps both voices and captions aligned, with short pauses between moments and crossfades between shots.
 - Familiar Play/Pause, replay, previous/next chapter, full-story seek and captions controls replace the timing options. Each caption remains within the original 22-second maximum (currently 6–7 seconds).
