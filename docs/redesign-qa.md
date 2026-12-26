@@ -6,7 +6,7 @@
 - Back follows actual in-app history, with a safe fallback for direct entries. Regression tests cover Home, skipped steps, resource tabs, Settings, resume and independent journey checkpoints.
 - Clear destinations: Watch the story, Go to exercise, Continue to exercise, Choose a practice step, Explore the research, Finish and reflect, and Back to all journeys. Removed duplicate skip buttons leading to the same screen.
 - Optional visual difficulty meter and two questions offering a relevant starting point. No diagnostic score. Answers to the two new questions are screen-local.
-- Continuous illustrated stories using six locally bundled complete tracks (male/female for three paths), optional chapter lists, gentle scene crossfades and a beginning/middle/way-forward structure. Existing narration and captions are preserved; written closing examples remain separate from the speech.
+- Continuous live-action films using six locally bundled complete tracks (male/female for three paths), optional chapter lists, gentle scene crossfades and a beginning/middle/way-forward structure. Existing narration and captions are preserved; written closing examples remain separate from the speech.
 - One gesture starts playback. Default sound remains off. Full-track progress, Play/Pause, replay, previous/next, voice selection and captions replace the old scene-timing controls. Hidden tabs and Help pause playback. Failed audio keeps the caption journey usable.
 - Voice switching preserves position, including the zero-time media event emitted by browsers while loading a new source. Switching pauses deliberately.
 - Writing instructions explain what to write, storage privacy and the optional nature of the note. Exercise progress is visible. Each activity, including writing, links to its evidence.
@@ -16,26 +16,21 @@
 - Two university studies added for the new activities. They support the underlying ideas, not a claim that these exact digital activities have been validated. Evidence remains unchecked until human review.
 
 - The player has speed controls, an artwork play button, an optional scene selector and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. Subtitles overlay the picture. The chapter list starts collapsed.
-- The preview bundle measured 494.98 kB JS and 34.29 kB CSS (159.26 and 7.92 kB gzip respectively). Audio and fonts are separate.
+- The preview bundle measured 348.60 kB JS and 36.64 kB CSS (108.36 and 8.35 kB gzip respectively). Audio, fonts and films are separate.
 
-## Character animation and practice review
+## Film playback, lesson sessions and history
 
-The story player follows a cat and a small star through three settings. Stage and Ask use moonlight from 19:00 to 05:59 according to the device clock at entry. The late-night story always uses moonlight. The two optional motion choices affect movement, lighting and accents independently of voice speed. The tab remembers the choice per journey. No emotion is inferred or sent to a service. Reduced motion uses a still for each beat and hides motion choices. Lessons and written examples keep their previous character artwork.
+The three stories use six shots timed to their existing narration. The nine lesson films each have three six-second shots. Narration adjusts playback speed to match the spoken sections. Auto picture mode dims after 19:00 and before 06:00 on the device clock. The late-night story uses the darker grade. Soft and Bright are manual overrides. See [individual footage credits](film-sources.md).
 
-- Each main story draws six scenes from the local audio clock. The existing recordings play at 1× initially. Speed can be adjusted from 0.7× through 1.25×. No new recordings were generated.
-- The nine lessons combine shared character animation and illustrated inserts in different sequences. Why has a silent 12-second example per journey, written context and a two-choice activity. Reduced motion presents a still.
-- Browser checks include the default rate, animation pause and response selection on Why, brief to silent mode switching and private draft starters. Visual review sampled each opening and its 15-second close-up. Use the normal browser clock for transition checks. A fixed test clock can freeze a crossfade. The tests do not evaluate expressive quality or all animation frames.
-- Use the [review walkthrough](professional-review.md) to assess whether the examples make sense, voice pacing is comfortable and each practice option fits the stated constraint.
+All 12 MP4 files and 54 lesson MP3 files decoded successfully. At each width, Edge opened nine dedicated lesson pages and started both voices and both feedback clips per voice. The test also covered silent viewing, reading, exercise entry, closing the Journey menu with Escape and returning to the session without restarting audio. History persistence and removal were checked across reloads.
 
-## Lesson playback and history
-
-All 18 generated lesson files decoded successfully. Desktop Edge started both voices on every lesson. The narrow browser runs started both voices on the first lesson. The checks also verified that opting in retains the log across reload and switching off removes the saved list. Reviewed subtitle placement at 320 pixels and listened to short samples of Exam pressure and A difficult conversation. Full human listening and physical device testing remain pending.
+Visual checks sampled the lesson grid and Exam pressure at desktop width and the Hesitant to Ask player at phone width. Review the final speech, shot sequence and reading pace on physical devices using the [professional checklist](professional-review.md). Automated checks do not evaluate storytelling or pronunciation.
 
 ## Repeat the browser checks
 
 Install dependencies with `npm ci` and have Microsoft Edge installed. Run `npm run dev -- --host 127.0.0.1 --port 5198 --strictPort` and run `npm run test:browser` in a second terminal. The test uses fresh headless Edge contexts and selects the adult entry on the local preview. It leaves personal browser profiles alone.
 
-The automated run passed on all 30 routes at 320, 390 and 1366 CSS pixels with no horizontal page overflow or uncaught page errors. It exercised both voice selections on each story, playback, pause, seeking, caption toggling, speed selection, exercise entry and Back. It also checked the Toronto search, bookmark persistence after reload, removal and recent lesson navigation. Playback checks observe media state and do not measure audible quality.
+The automated run passed on all 39 routes at 320, 390 and 1366 CSS pixels with no horizontal page overflow or uncaught page errors. It exercised both voice selections on each story, playback, pause, seeking, caption toggling, speed selection, exercise entry and Back. It also checked the Toronto search, bookmark persistence after reload, removal and recent lesson navigation. Playback checks observe media state and do not measure audible quality.
 
 ## Verification completed
 

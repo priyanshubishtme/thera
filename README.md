@@ -9,7 +9,7 @@ Start with the [professional review checklist](docs/professional-review.md) and 
 | Page | What to try |
 | --- | --- |
 | /search | Find a story, exercise, activity, lesson or research record. Bookmark a result and use Back to return to the filtered list. |
-| /lessons | Listen to any of nine lessons, play a silent animation or read and try a response. |
+| /lessons | Listen to any of nine lessons, watch a silent film or read and try a response. |
 | /history | Filter the session history, resume a story, revisit a lesson or inspect check-ins. |
 | /surveys | Search 11 charts by topic, place or year. Inspect participation separately from outcomes. |
 
@@ -17,7 +17,7 @@ Start with the [professional review checklist](docs/professional-review.md) and 
 
 This is a preview pending evidence and professional review. Choose **Stage Freeze**, **Hesitant to Ask** or **Overthinking** on the home page. Each path supports a full journey or direct entry into any activity.
 
-1. Listen to or read a continuous, illustrated story (36–38 seconds at the default 1×). Choose **Slow down** for gentler motion or **Lift me up** for brighter animation. Adjust speech separately under Playback speed. Subtitles appear inside the picture. Open **Jump to a scene** to select a timestamp. The ending offers a written example and a link to private reflection. The example is separate from the narrated captions.
+1. Listen to or read a narrated film (36–38 seconds at the default 1×). Choose Auto, Soft or Bright to change picture lighting. Adjust speech separately under Playback speed. Subtitles appear inside the picture. Open **Jump to a scene** to select a timestamp. The ending offers a written example and a link to private reflection. The example is separate from the narrated captions.
 2. Optionally write a private reflection. Someone else using the same browser can see saved writing.
 3. Choose **Little time** for two quick steps, **No speaking** for quiet practice or **Full practice** for the original exercise. Each version remembers its own ticks within the visit. Summary shows the selected version. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. A progress bar shows the steps you have tried. The optional two-minute breathing timer has pause, resume and reset controls. Try a colour garden, a guided attention pause, River patterns, Sort a thought or Reflection cards. The links explain the research behind each idea and its limits.
 4. Pick a practice ladder step. **Make this my next step** carries one intention through to Summary in this tab. **I did this** records a completed step on this device when browser storage is available. Completing a planned step clears that intention.
@@ -29,7 +29,7 @@ The step bar links directly to Story, Write, Exercise, Practice, Why and Summary
 
 ## Lesson narration and session history
 
-**Listen to lesson** starts the selected voice. Switching voices resets that lesson to its beginning. Starting another recording pauses the previous one. The scene, explanation and takeaway are spoken. The questions and responses remain interactive. **Animate scene** plays a short silent preview.
+Each lesson has a page at `/lessons/:slug`. **Listen** requests audio playback on entry. **Read and try** opens the same page quietly. Switching voices resets that lesson to its beginning. Starting another recording pauses the previous one. Narration includes the scene, explanation, takeaway, question and two choices. Choosing an answer during a narrated lesson plays its feedback. Readers can request feedback audio separately. **Watch film** plays an 18-second silent edit.
 
 The browser reads MP3 files in `public/audio/lessons`. To regenerate them offline, install `piper-tts==1.9.2` and `imageio-ffmpeg==0.8.2` in a separate Python environment. Download the Piper voices [Lessac medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/lessac/medium) and [Ryan medium](https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ryan/medium) including each ONNX JSON file. Run `python scripts/render-lessons.py MODEL_DIRECTORY` from the project root. Review the resulting MP3s and timing file together before committing. Keep models outside the repository.
 
@@ -97,12 +97,12 @@ The site is static. Build with `npm run build:preview` (or `npm run build` after
 
 Sound starts off unless enabled in Settings. Press **Play** to start; **Sound off/on** controls narration. Choose a male or female voice from the labelled selector. Switching voice pauses at the same story position; press Play to continue. Opening Help or hiding the tab pauses the story and the breathing timer. Resume manually when ready.
 
-Illustrations use local SVG layers. Motion follows playback. Thera's reduced motion setting, system preference and data saver keep the scenes still. The caption area sits below the illustration to keep the words readable.
+Three story films and nine lesson films use locally bundled H.264 footage. See [film sources](docs/film-sources.md) for individual credits. Each film has a static poster for reduced motion and video failures. Subtitles appear inside the frame.
 
-- One same-origin MP3 covers the whole story. A shared timeline keeps both voices and captions aligned, with short pauses between moments and crossfades between illustrations.
+- One same-origin MP3 covers the whole story. A shared timeline keeps both voices and captions aligned, with short pauses between moments and crossfades between shots.
 - Familiar Play/Pause, replay, previous/next chapter, full-story seek and captions controls replace the timing options. Each caption remains within the original 22-second maximum (currently 6–7 seconds).
 - Media time drives the story. If audio fails, a caption timer takes over and Retry audio is available. Captions are always visible while muted or after an audio failure.
-- Six complete tracks are assembled from the existing 36 approved clips. No new speech, external voice call or paid credit was used in this redesign. Regenerate the tracks and timeline together with the script above after any clip replacement.
+- Six complete tracks are assembled from the existing 36 approved clips. The original story tracks are unchanged. New lesson audio was rendered locally. Regenerate the tracks and timeline together with the script above after any clip replacement.
 
 The six complete tracks and all 36 source clips are bundled under `public/audio/{male,female}/` and played from the same origin. Visitors make no voice-service requests. Each source clip corresponds to a caption in `src/assets/captions/story-script.en.md` and must finish within 22 seconds.
 

@@ -43,7 +43,7 @@ Follow the [launch review](launch-review.md) before release. Keep evidence marke
 | 3–9 | Watch a story muted, then with sound. Seek to the turning point, change voices and try 0.7× and 1×. | Timestamp of a mismatch, hard cut, unnatural pause or distracting movement |
 | 9–14 | Open Write. Use a starter in temporary mode and return to a saved fictional note. | Surprise about saving, unclear prompts or lost text |
 | 14–19 | Imagine a shared room, then a 30-second break. Select a suitable exercise for each. Switch back. | Whether the visitor finds silent and brief modes and understands separate progress |
-| 19–24 | Open Why and play the animated example. Explain the trigger, what kept the situation going and a different possibility. | Whether an example sounded like a universal cause or an instruction to push through distress |
+| 19–24 | Open Why and play the film excerpt. Explain the trigger, what kept the situation going and a different possibility. | Whether an example sounded like a universal cause or an instruction to push through distress |
 | 24–27 | Finish with a higher rating. Find history, remove the record and clear the browser data via Settings. | Any blame, unwanted retention or confusion about the chart |
 | 27–30 | Ask what felt most useful, what should be removed and what was missing. | One concrete revision and a retest owner |
 
@@ -55,3 +55,9 @@ Repeat with another path and a different device. Ask an accessibility reviewer t
 - Block release for unsafe guidance, privacy failures, incorrect support details, unsupported claims or an inaccessible essential action. Record smaller usability and animation issues separately.
 - For each finding, record the build, path, step or timestamp, expected behaviour, observed behaviour, impact, proposed change, owner and retest result. Exclude personal content.
 - Have the owner repeat the failing task on the revised build. Record the decision and remaining limitations in the table above. Obtain written review of the final content and its limits before considering a public release.
+
+## Film and lesson review
+
+- [ ] Watch all three stories and nine shorter edits. Identify any shot that distracts from the narration or could suggest a real person has a particular condition. Review the [source list](film-sources.md) before publication.
+- [ ] Listen to each prompt and both choices in each voice. Choose each response and compare the spoken feedback with the written line. Record the lesson, voice, choice and timestamp for pronunciation or timing issues.
+- [ ] Open a lesson from a filtered library. Return from the exercise, then go Back to the library. Verify the search is preserved and audio stays paused.
