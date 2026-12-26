@@ -10,7 +10,7 @@ interface Visit {
   recent: string[];
   position: number;
   voice: NarrationVoice;
-  tone: import('../visuals/MoonStory').Tone;
+  tone: import('../visuals/Film').Tone;
   mode: import('../content/practiceModes').Mode;
   otherSteps: Partial<Record<import('../content/practiceModes').Mode, string[]>>;
   steps: string[];

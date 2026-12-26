@@ -1,6 +1,5 @@
 import { record } from '../app/activity';
 import { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useVisits, useVisitState } from '../app/visit';
 import { useHelp } from './HelpSheet';
 import { VisualBoundary } from './VisualBoundary';
@@ -8,8 +7,8 @@ import { type Story, type NarrationVoice } from '../content/stories';
 import { STORY_TIMELINES } from '../content/storyTimeline';
 import { loadSettings, shouldReduceMotion } from '../lib/settings';
 import { useDocumentHidden } from '../lib/useDocumentHidden';
-import { nightHour, type Tone } from '../visuals/MoonStory';
-import { StoryFilm } from '../visuals/StoryFilm';
+import { nightHour, type Tone } from '../visuals/Film';
+import { Film } from '../visuals/Film';
 
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 export function StoryPlayer({ story, children }: { story: Story; children?: React.ReactNode }) {
@@ -86,17 +85,17 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
 
   return <div className="mx-auto max-w-4xl">
     <div className="min-w-0">
-      {!still && <fieldset className="mb-3 max-w-md">
-        <legend className="mb-1 text-sm font-bold text-teal">What feels right now?</legend>
-        <div className="flex rounded-2xl border border-teal/15 bg-white p-1">
+      {!still && <fieldset className="mb-3 flex max-w-md items-center gap-3">
+        <legend className="sr-only">Picture</legend>
+        <div className="flex w-full rounded-xl border border-teal/15 bg-white p-1">
           {(['auto','settle','bright'] as Tone[]).map(value=><button key={value}
-            className="min-h-11 flex-1 rounded-xl px-1 text-sm font-bold text-teal aria-pressed:bg-teal aria-pressed:text-cream"
+            className="min-h-11 flex-1 rounded-lg px-1 text-sm font-bold text-teal aria-pressed:bg-teal aria-pressed:text-cream"
             onClick={()=>setTone(value)} aria-pressed={tone===value}>
-            {{auto:night?'Moonlight':'Auto',settle:'Slow down',bright:'Lift me up'}[value]}
+            {{auto:night?'Moonlight':'Auto',settle:'Soft',bright:'Bright'}[value]}
           </button>)}
         </div>
       </fieldset>}
-      <div className="on-dark story-screen overflow-hidden rounded-3xl bg-teal-deep text-cream shadow-card"
+      <div className="on-dark story-screen overflow-hidden rounded-xl bg-teal-deep text-cream shadow-card"
         tabIndex={0} role="group" aria-label="Story playback. Space to play or pause, arrows to seek five seconds, M for sound."
         onKeyDown={event => {
           if (event.target !== event.currentTarget) return;
@@ -111,19 +110,13 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
         }}>
         <div className="relative aspect-video overflow-hidden">
           <VisualBoundary fallback={<div className="absolute inset-0 bg-teal" data-visual="still" />}>
-            <AnimatePresence initial={false}>
-              <motion.div key={index} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.32 }}>
-                <StoryFilm tone={tone} night={night} path={story.pathId} beat={index} t={fraction} audio={audioRef}
-                  playing={playing && !failed} still={still} start={timeline.starts[index]}
-                  length={(timeline.starts[index+1] ?? timeline.duration)-timeline.starts[index]} />
-              </motion.div>
-            </AnimatePresence>
+            <Film slug={story.pathId} night={night || story.pathId==='overthinking'} tone={tone}
+              speed={speed} seconds={position} playing={playing} still={still}/>
           </VisualBoundary>
           <span className="absolute left-3 top-3 rounded-full bg-teal-deep/95 px-3 py-1 text-xs font-bold">
             {index < 2 ? 'The beginning' : index < 4 ? 'The difficult moment' : 'A way forward'}
           </span>
-          <button type="button" aria-label={playing ? 'Pause illustrated scene' : 'Play illustrated scene'}
+          <button type="button" aria-label={playing ? 'Pause film' : 'Play film'}
             className="absolute inset-0 grid place-items-center focus-visible:outline-peach focus-visible:-outline-offset-4"
             onClick={playing ? pause : play}>
             {!playing && <span aria-hidden="true" className="absolute right-3 top-3 grid h-11 w-11 sm:h-14 sm:w-14 place-items-center rounded-full border-2 border-white/70 bg-teal-deep/90 text-xl text-white shadow-card">

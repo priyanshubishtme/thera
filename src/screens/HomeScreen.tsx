@@ -6,7 +6,7 @@ import { copy } from '../content/copy.en';
 import { PATHS, getPath } from '../content/paths';
 import { shouldReduceMotion } from '../lib/settings';
 import { DawnHero } from '../visuals/DawnHero';
-import { MoonStory, nightHour } from '../visuals/MoonStory';
+import { Poster } from '../visuals/Film';
 
 function Arrow({ down = false }: { down?: boolean }) {
   return (
@@ -74,7 +74,7 @@ export function HomeScreen() {
                   <div className="relative aspect-video overflow-hidden bg-night">
                     <VisualBoundary fallback={null}>
                       <div className="story-cover" data-visual="still">
-                        <MoonStory path={path.id} beat={path.id==='ask'?1:5} t={path.id==='overthinking'?.8:.44} tone="auto" night={nightHour(new Date().getHours())}/>
+                        <Poster slug={path.id}/>
                       </div>
                     </VisualBoundary>
                   </div>

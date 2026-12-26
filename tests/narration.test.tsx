@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { existsSync, readFileSync } from 'node:fs';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nightHour } from '../src/visuals/MoonStory';
+import { nightHour } from '../src/visuals/Film';
 import { App } from '../src/app/App';
 import { STORIES } from '../src/content/stories';
 import { STORY_TIMELINES } from '../src/content/storyTimeline';
@@ -20,9 +20,9 @@ describe('continuous local narration', () => {
     expect([5,6,18,19].map(nightHour)).toEqual([true,false,false,true]);
     open('overthinking');
     expect(document.querySelector('[data-light="moon"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button',{name:'Lift me up'}));
+    fireEvent.click(screen.getByRole('button',{name:'Bright'}));
     expect(document.querySelector('[data-tone="bright"]')).not.toBeNull();
-    fireEvent.click(screen.getByRole('button',{name:'Slow down'}));
+    fireEvent.click(screen.getByRole('button',{name:'Soft'}));
     expect(document.querySelector('[data-tone="settle"]')).not.toBeNull();
     expect(screen.getByLabelText('Playback speed')).toHaveValue('1');
   });
@@ -30,7 +30,7 @@ describe('continuous local narration', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const audio = open();
     fireEvent.change(screen.getByLabelText('Playback speed'), {target:{value:'0.85'}});
-    fireEvent.click(screen.getByRole('button', {name:'Play illustrated scene'}));
+    fireEvent.click(screen.getByRole('button', {name:'Play film'}));
     expect(screen.getByRole('button', {name:'Pause story'})).toBeVisible();
     fireEvent.change(screen.getByLabelText('Narration voice'),{target:{value:'female'}});
     fireEvent.loadedMetadata(audio);

@@ -10,7 +10,7 @@ import { copy } from '../content/copy.en';
 import { EXERCISES } from '../content/exercises';
 import { getPath } from '../content/paths';
 import { loadRating, saveRatingBefore } from '../lib/progress';
-import { MoonStory, nightHour } from '../visuals/MoonStory';
+import { Poster } from '../visuals/Film';
 import { JourneyCheckIn } from '../components/JourneyCheckIn';
 import { ActivityIcon } from '../components/JourneyNav';
 
@@ -52,7 +52,7 @@ export function PathIntroScreen() {
           </Link>
           <div className="aspect-video overflow-hidden rounded-card bg-night">
             <VisualBoundary fallback={null}><div className="story-cover" data-visual="still">
-                        <MoonStory path={path.id} beat={path.id==='ask'?1:5} t={path.id==='overthinking'?.8:.44} tone="auto" night={nightHour(new Date().getHours())}/>
+                        <Poster slug={path.id}/>
                       </div></VisualBoundary>
           </div>
           <h1 className="mt-5 font-display text-5xl leading-none tracking-tight text-teal-deep lg:text-7xl">{path.title}</h1>

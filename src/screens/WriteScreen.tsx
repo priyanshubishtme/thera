@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { FilmFrame } from '../visuals/StoryFilm';
+import { Poster } from '../visuals/Film';
 import { Button, buttonClasses } from '../components/Button';
 import { Header } from '../components/Header';
 import { InvalidPath } from '../components/InvalidPath';
@@ -101,7 +101,7 @@ export function WriteScreen() {
 
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_1.7fr]">
           <aside className="overflow-hidden rounded-3xl bg-white shadow-soft">
-            <div className="hidden aspect-video lg:block"><FilmFrame path={path.id} beat={5} t={.8}/></div>
+            <div className="hidden aspect-video lg:block"><Poster slug={path.id}/></div>
             <div className="p-5">
               <h2 className="font-heading text-xl font-bold">Start with one moment</h2>
               <p id="writing-guide" className="mt-1 text-sm">Describe one moment. Choose a sentence starter or write in your own words. Leave out names and identifying details.</p>

@@ -7,7 +7,7 @@ import { InvalidPath } from '../components/InvalidPath';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
 import { getEvidence } from '../content/evidence';
-import { SceneIllustration } from '../visuals/SceneIllustration';
+import { Poster } from '../visuals/Film';
 const examples = {
   stage: { thought: 'My heart is racing. I will forget everything.', response: 'This is energy. I can look at my notes and try my first sentence.', steps: ['Notice the feeling', 'Try a different label', 'Say one sentence'] },
   ask: { thought: 'What if everyone thinks this question is silly?', response: 'I can have that worry and still put my question into words.', steps: ['Notice the worry', 'Make room for it', 'Write the question'] },
@@ -28,7 +28,7 @@ export function WhyScreen() {
       <p className="mt-4 max-w-2xl leading-relaxed">{copy.why.caution}</p>
       <div className="mt-7 grid items-start gap-6 md:grid-cols-2">
         <section className="overflow-hidden rounded-3xl bg-white shadow-soft">
-          <div className="aspect-video overflow-hidden"><SceneIllustration pathId={path.id} sceneIndex={5} motion="still" /></div>
+          <div className="aspect-video overflow-hidden"><Poster slug={path.id}/></div>
           <div className="p-6"><h2 className="font-heading text-2xl font-bold text-teal">What you practised</h2>
             <p className="mt-3 leading-relaxed">{why.practised}</p>
             <ol className="mt-5 space-y-3" aria-label="How the exercise fits together">{example.steps.map((step, i) => <li key={step} className="flex items-center gap-3">
