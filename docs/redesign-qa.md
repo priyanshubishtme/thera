@@ -12,12 +12,15 @@
 - Writing instructions explain what to write, storage privacy and the optional nature of the note. Exercise progress is visible. Each activity, including writing, links to its evidence.
 - Colour pause offers 12 recolourable petals, four labelled colours, undo and clear. Notice your surroundings offers three untimed prompts and restart. Both retain progress within the visit; neither scores the user.
 - Why it works now contains a relevant scene, a three-step explanation, an interactive example, source records and limitations for only the chosen path.
-- About, study records, survey charts and Privacy and limits share visible navigation. Six charts replace unverified figures, with location filtering, fixed 0–100% axes, labelled values and expandable tables. Trial outcomes are explicitly distinguished from survey prevalence.
+- About, study records, survey charts and Privacy and limits share visible navigation. Eleven charts include search, publication year and location filters, fixed 0–100% axes, labelled values and expandable tables. Trial outcomes are explicitly distinguished from survey prevalence.
 - Two university studies added for the new activities. They support the underlying ideas, not a claim that these exact digital activities have been validated. Evidence remains unchecked until human review.
+
+- The player has speed controls, an artwork play button, a collapsible transcript and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. The written ending and exercise link precede the transcript on phones.
+- The preview bundle measured 456.36 kB JS and 33.19 kB CSS (145.99 and 7.74 kB gzip respectively). Audio and fonts are separate.
 
 ## Verification completed
 
-- `npm test` passed all **112 tests in 18 files**.
+- `npm test` passed all **126 tests in 22 files**.
 - `npm run build:preview`: passed, including TypeScript and preview evidence validation.
 - Axe checks cover all three journeys and every page, including expanded activities, chart tables, age gate and Help. No serious/critical violations in that test environment. jsdom does not validate layout or colour contrast.
 - Functional tests cover all three full journeys, direct entry, skipped activities, Back, resume, private writing, storage failures, deletion, ratings, practice plans, timer controls, narration choices, seeks, completion, replay, failures and retry.
@@ -31,7 +34,7 @@
 ## Not completed / release limitations
 
 - Mobile checks used narrow frames in desktop Edge. Physical touch devices, Safari/iOS, Android and a complete keyboard walkthrough remain unverified. The manual pass sampled controls across routes. It did not exercise every button at every width.
-- This environment could not record computer audio for listening review. The existing voices were previously approved by the user; the new assembled tracks still need end-to-end human listening for pacing and clarity.
+- The six assembled tracks were reviewed as downsampled audio against the captions. Some quiet pauses remain. Full-quality human listening on the target devices is still pending.
 - Production evidence validation intentionally fails on E1–E7, E9 and E10. Source research in this task does not impersonate the human reviewer required by the repository.
 - No public deployment was performed or verified. The known URL is the GitHub repository, not a confirmed hosting destination. The branch contains the implementation and preview build.
 - The website remains adult self-help practice. Clinical/professional review and the existing launch checklist remain outstanding.
@@ -49,5 +52,10 @@ Values were traced to these sources; publication years and measurement periods a
 | International students | [Auerbach et al., 2018, institutional record](https://scholars.mssm.edu/en/publications/who-world-mental-health-surveys-international-college-student-pro/) | 13,984 full-time first-year students at 19 colleges in eight countries. Abstract rounds lifetime/past-year positive screens to 35%/31%. |
 | Cambridge trial / E10 | [Galante et al., author manuscript](https://ueaeprints.uea.ac.uk/id/eprint/65790/1/LancetPublicHealth_Galante_etal_2017.pdf) | 616 randomised. Exam-period threshold: 123/214 usual support, 88/235 course plus support (57%/37%). Eight-week course, not this app's activity. |
 | Colour pause / E9 | [Carsley & Heath, 2020](https://pubmed.ncbi.nlm.nih.gov/30908136/), [McGill summary](https://ijwpc.mcgill.ca/article/download/236/278) | 167 students randomly assigned to three groups. Colouring groups reported reduced test anxiety. No invented effect percentage is displayed. |
+| Karwar | [Rebello et al., 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6172897/) | December 2016, 121 medical students. 33.8% above 28 on PSS-14. |
+| Puducherry | [Kumar et al., 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5810174/) | 444 students, 2012–13. Mild 33.6%, moderate 13.5%, severe or very severe 6/444 (1.4%). |
+| Toronto | [Othman et al., 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6434867/) | January 2017, 148 participants. Moderate to severe depression, anxiety and stress measures 39.5%, 23.8% and 80.3%. |
+| Sydney | [Mihrshahi et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9658209/) | July–September 2020, 105 students. High or very high distress 52.2%. |
+| Germany | [Karing, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8497174/) | First lockdown, 2,548 students. Depression 35.9%, anxiety 27.7%, high stress 25.1%. |
 
 No all-India estimate for college students, complete Indian state breakdown or outcome estimate for Thera is supplied. The UI explicitly states these gaps.

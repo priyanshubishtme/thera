@@ -2,19 +2,30 @@
 
 Thera is a self-help website for adults 18+ who go blank on stage, hesitate to ask questions, or replay conversations. It is self-help practice, not therapy or medical care.
 
+## Review this preview
+
+Start with the [professional review checklist](docs/professional-review.md) and [QA log and survey sources](docs/redesign-qa.md).
+
+| Page | What to try |
+| --- | --- |
+| /search | Find a story, exercise, activity, lesson or research record. Bookmark a result and use Back to return to the filtered list. |
+| /lessons | Open one of nine readings, play its illustration and try a response. |
+| /history | Resume an unfinished story, revisit a reading or inspect dated check-ins by journey. |
+| /surveys | Search 11 charts by topic, place or year. Inspect participation separately from outcomes. |
+
 ## Using Thera
 
 This is a preview pending evidence and professional review. Choose **Stage Freeze**, **Hesitant to Ask** or **Overthinking** on the home page. Each path supports a full journey or direct entry into any activity.
 
 1. Listen to or read a continuous, illustrated story (36–38 seconds). Choose a timestamped transcript line to jump to it. The ending offers a written example and a link to private reflection. The example is separate from the narrated captions.
 2. Optionally write a private reflection. Someone else using the same browser can see saved writing.
-3. Try one exercise. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. A progress bar shows the steps you have tried. The optional two-minute breathing timer has pause, resume and reset controls. Two optional activities offer a colour garden and a guided attention pause; both link to research and explain the limits of these adaptations.
-4. Pick a practice ladder step. **Make this my next step** carries one intention through to Done in this tab. **I did this** records a completed step on this device when browser storage is available. Completing a planned step clears that intention.
-5. Read the explanation and its limits, then continue to **Done**. Ratings are optional. Selecting a new starting rating clears the previous ending rating for that path.
+3. Try one exercise. Tick steps at your own pace. Open or edit a note from the exercise and use **Return to exercise** to keep your place. A progress bar shows the steps you have tried. The optional two-minute breathing timer has pause, resume and reset controls. Try a colour garden, a guided attention pause, River patterns, Sort a thought or Reflection cards. The links explain the research behind each idea and its limits.
+4. Pick a practice ladder step. **Make this my next step** carries one intention through to Summary in this tab. **I did this** records a completed step on this device when browser storage is available. Completing a planned step clears that intention.
+5. Read the explanation and its limits, then continue to **Summary**. Ratings are optional. Selecting a new starting rating clears the previous ending rating for that path.
 
-The step bar links directly to Story, Write, Exercise, Practice, Why and Done. The highlighted item is your location, not a score. **Overview** shows all five activities, a visual difficulty meter and optional check-in questions and the most recently visited activity. **Watch the story** restarts temporary progress from the overview. **Go to exercise** opens the activity. **Resume** continues it.
+The step bar links directly to Story, Write, Exercise, Practice, Why and Summary. The highlighted item is your location, not a score. **Overview** shows all five activities, a visual difficulty meter and optional check-in questions and the most recently visited activity. **Watch the story** restarts temporary progress from the overview. **Go to exercise** opens the activity. **Resume** continues it.
 
-**Home** shows the most recently visited unfinished path above the three journey cards. **Back** follows the route you took, including skips and visits to Settings or Sources. On a direct link with no previous page in Thera, Back uses the preceding step or home. **Help** is available throughout.
+**Home** shows the most recently visited unfinished path above the three journey cards. **Back** restores scroll position and follows the route you took, including skips and visits to Settings or Sources. On a direct link with no previous page in Thera, Back uses the preceding step or home. **Help** is available throughout.
 
 ## Commands
 
@@ -40,7 +51,8 @@ Every evidence record starts as `unchecked`. Only a person who has opened the st
 ## Privacy and safety rules
 
 - No accounts, backend, database, analytics or third-party requests. All writing stays on the device.
-- Private writing, practice ladder ticks, ratings, settings and age confirmation use `localStorage` keys starting with `mt:v1:`. Only `src/lib/storage.ts` touches `localStorage`, and every call is guarded.
+- Saved writing, bookmarks, dated check-ins, practice ladder ticks, ratings, settings and age confirmation use `localStorage` keys starting with `mt:v1:`. Only `src/lib/storage.ts` touches `localStorage`, and every call is guarded.
+- **Write without saving** keeps a draft only on that writing screen. Searches, filters and recent lessons stay in memory. Saving a dated rating is optional. History displays up to 14 days per path and allows individual deletion.
 - Each journey keeps its last activity, story position, voice, exercise ticks, calming activities, timer position and optional plan in tab memory. Switching activities preserves this state with playback and timers paused. Reloading or deleting data clears all temporary progress. The visit cache contains no private notes.
 - A Help button is on every screen, including the age gate and error fallback. It shows Tele-MANAS numbers `14416` and `1-800-891-4416` as `tel:` links and text, plus 112 for immediate danger.
 - Under-18 choice saves nothing and shows the help numbers.
