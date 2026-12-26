@@ -65,55 +65,57 @@ describe('age gate', () => {
 });
 
 describe('help sheet', () => {
-  it('is reachable on every route and both call links are correct', async () => {
+  it.each([
+    '/journal',
+    '/community',
+    '/search',
+    '/lessons',
+    '/lessons/exam-pressure',
+    '/history',
+    '/',
+    '/path/stage',
+    '/path/stage/story',
+    '/path/stage/write',
+    '/path/stage/exercise',
+    '/path/stage/practice',
+    '/path/stage/why',
+    '/path/stage/done',
+    '/path/ask',
+    '/path/overthinking',
+    '/sources',
+    '/surveys',
+    '/about',
+    '/privacy',
+    '/settings',
+    '/missing-page',
+    '/path/unknown',
+  ])('opens with both call links on %s and returns focus', async (route) => {
     window.localStorage.setItem('mt:v1:age-ok', 'true');
-    const routes = [
-      '/',
-      '/path/stage',
-      '/path/stage/story',
-      '/path/stage/write',
-      '/path/stage/exercise',
-      '/path/stage/practice',
-      '/path/stage/why',
-      '/path/stage/done',
-      '/path/ask',
-      '/path/overthinking',
-      '/sources',
-      '/surveys',
-      '/about',
-      '/privacy',
-      '/settings',
-      '/missing-page',
-      '/path/unknown',
-    ];
+    const user = userEvent.setup();
+    const view = renderApp(route);
+    const helpButton = screen.getByRole('button', { name: 'Help' });
+    await user.click(helpButton);
 
-    for (const route of routes) {
-      const user = userEvent.setup();
-      const view = renderApp(route);
-      const helpButton = screen.getByRole('button', { name: 'Help' });
-      await user.click(helpButton);
+    const dialog = screen.getByRole('dialog', { name: 'Need to talk to someone?' });
+    expect(within(dialog).getByText('Tele-MANAS (India)')).toBeInTheDocument();
+    expect(within(dialog).getByText('Free · 24×7')).toBeInTheDocument();
 
-      const dialog = screen.getByRole('dialog', { name: 'Need to talk to someone?' });
-      expect(within(dialog).getByText('Tele-MANAS (India)')).toBeInTheDocument();
-      expect(within(dialog).getByText('Free · 24×7')).toBeInTheDocument();
+    const primary = within(dialog).getByRole('link', { name: /Call 14416/ });
+    expect(primary).toHaveAttribute('href', 'tel:14416');
 
-      const primary = within(dialog).getByRole('link', { name: /Call 14416/ });
-      expect(primary).toHaveAttribute('href', 'tel:14416');
+    const secondary = within(dialog).getByRole('link', { name: /Call 1-800-891-4416/ });
+    expect(secondary).toHaveAttribute('href', 'tel:18008914416');
 
-      const secondary = within(dialog).getByRole('link', { name: /Call 1-800-891-4416/ });
-      expect(secondary).toHaveAttribute('href', 'tel:18008914416');
+    expect(within(dialog).getByText('14416')).toBeInTheDocument();
+    expect(within(dialog).getByText('1-800-891-4416')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('If you are in immediate danger, call 112.'),
+    ).toBeInTheDocument();
 
-      expect(within(dialog).getByText('14416')).toBeInTheDocument();
-      expect(within(dialog).getByText('1-800-891-4416')).toBeInTheDocument();
-      expect(
-        within(dialog).getByText('If you are in immediate danger, call 112.'),
-      ).toBeInTheDocument();
-
-      await user.keyboard('{Escape}');
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      expect(helpButton).toHaveFocus();
-      view.unmount();
-    }
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(helpButton).toHaveFocus();
+    view.unmount();
   });
 
   it('traps focus inside the sheet', async () => {
