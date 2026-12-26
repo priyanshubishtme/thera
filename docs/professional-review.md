@@ -25,3 +25,33 @@ Repeat for Stage Freeze, Hesitant to Ask and Overthinking. Start once from the o
 | Privacy and help information | — | — | Pending |
 
 Follow the [launch review](launch-review.md) before release. Keep evidence marked unchecked until a qualified reviewer verifies the relevant records. A passing preview build does not constitute sign-off.
+
+## Questions to answer before inviting participants
+
+1. Who is this for? Identify adult audiences, language needs and situations outside the intended scope. What should someone do if an activity feels uncomfortable?
+2. What does a successful visit look like? Pick an observable task such as finding a silent exercise, trying one step and leaving without saving. Avoid treating a lower rating as proof of benefit.
+3. Who owns each claim? Name a qualified reviewer for the teaching material and a second person to check source links, dates and numbers. Who checks support information again before release?
+4. What can a shared-device user discover? Decide whether automatic note saving is acceptable. Can a visitor explain the difference between temporary writing and saved writing before typing?
+5. How will review feedback be collected? Agree on consent, withdrawal, access, retention and deletion before taking notes. Use fictional situations and do not collect personal histories or screenshots of private writing.
+6. Who can stop a release? Agree on the person responsible for investigating a concern, approving a fix and checking the revised version.
+
+## Suggested 30-minute walkthrough
+
+| Minutes | Task for the reviewer | What to record |
+| --- | --- | --- |
+| 0–3 | Read the introduction and find Help. Explain the purpose in your own words. | Any expectation of diagnosis, monitoring or guaranteed results |
+| 3–9 | Watch a story muted, then with sound. Seek to the turning point, change voices and try 0.7× and 1×. | Timestamp of a mismatch, hard cut, unnatural pause or distracting movement |
+| 9–14 | Open Write. Use a starter in temporary mode and return to a saved fictional note. | Surprise about saving, unclear prompts or lost text |
+| 14–19 | Imagine a shared room, then a 30-second break. Select a suitable exercise for each. Switch back. | Whether the visitor finds silent and brief modes and understands separate progress |
+| 19–24 | Open Why and play the animated example. Explain the trigger, what kept the situation going and a different possibility. | Whether an example sounded like a universal cause or an instruction to push through distress |
+| 24–27 | Finish with a higher rating. Find history, remove the record and clear the browser data via Settings. | Any blame, unwanted retention or confusion about the chart |
+| 27–30 | Ask what felt most useful, what should be removed and what was missing. | One concrete revision and a retest owner |
+
+Repeat with another path and a different device. Ask an accessibility reviewer to use keyboard only, a screen reader, reduced motion and 200% zoom. Test on physical Android and iOS devices, including interrupted playback and an unavailable audio file.
+
+## Decision rules and feedback form
+
+- Stop the session if requested. Offer an exit without asking for a reason.
+- Block release for unsafe guidance, privacy failures, incorrect support details, unsupported claims or an inaccessible essential action. Record smaller usability and animation issues separately.
+- For each finding, record the build, path, step or timestamp, expected behaviour, observed behaviour, impact, proposed change, owner and retest result. Exclude personal content.
+- Have the owner repeat the failing task on the revised build. Record the decision and remaining limitations in the table above. Obtain written review of the final content and its limits before considering a public release.

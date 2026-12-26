@@ -48,7 +48,27 @@ const { chromium } = require('playwright-core');
             () => document.documentElement.scrollWidth - innerWidth,
           );
           assert.equal(extra, 0, `Overflow at ${width} on ${path}`);
+          if (path.endsWith('/why')) {
+            await button('Animate scene').click();
+            await button('Pause animation').click();
+            await p.locator('fieldset button').first().click();
+            await p.locator('fieldset button[aria-pressed="true"]').waitFor();
+          }
+          if (path.endsWith('/exercise')) {
+            await p.getByRole('button',{name:/Little time/}).click();
+            await p.getByRole('checkbox').first().check();
+            await p.getByRole('button',{name:/No speaking/}).click();
+            assert.equal(await p.getByRole('checkbox').first().isChecked(), false);
+          }
+          if (path.endsWith('/write')) {
+            await button('Write without saving').click();
+            await p.locator('#main aside button').first().click();
+            assert.ok(await p.getByRole('textbox').inputValue());
+            await button('Return to saved note').click();
+            assert.equal(await p.getByRole('textbox').inputValue(), '');
+          }
           if (path.endsWith('/story')) {
+            assert.equal(await p.getByLabel('Playback speed').inputValue(), '0.85');
             await button('Play illustrated scene').click();
             await button('Turn sound on').click();
             for (const voice of ['male', 'female']) {
