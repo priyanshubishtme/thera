@@ -1,3 +1,4 @@
+import { record } from '../app/activity';
 import { usePageState, useVisits } from '../app/visit';
 import { Link, useLocation } from 'react-router-dom';
 import { Header } from '../components/Header';
@@ -9,12 +10,13 @@ function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
   const visits = useVisits();
   const [choice, choose] = usePageState<number | undefined>(lesson.slug+'answer', undefined);
   const [reading,setReading] = usePageState(lesson.slug+'open',useLocation().hash==='#'+lesson.slug);
-  const remember = () => {
+  const remember = (kind:'lesson'|'audio'='lesson') => {
+    record(visits,kind,lesson.slug);
     const previous = visits.get('library')?.recent ?? [];
     visits.set('library', {recent:[lesson.slug,...previous.filter(id=>id!==lesson.slug)].slice(0,5)});
   };
   return <article id={lesson.slug} tabIndex={-1} className="scroll-mt-20 overflow-hidden rounded-3xl border border-teal/15 bg-white shadow-soft">
-    <LessonPlayer lesson={lesson} remember={remember}/>
+    <LessonPlayer lesson={lesson} remember={()=>remember('audio')}/>
     <div className="p-5">
       <p className="eyebrow text-accent">One minute read</p>
       <h2 className="mt-2 font-heading text-2xl font-bold">{lesson.title}</h2>
@@ -58,6 +60,7 @@ export function LessonsScreen() {
       <div className="my-6 flex flex-wrap items-center gap-4">
         <input type="search" aria-label="Search lessons" placeholder="Search exams, friends, self-doubt…" value={query}
           onChange={event => setQuery(event.target.value)} className="min-h-12 w-full max-w-md rounded-2xl border border-teal/30 bg-white px-4"/>
+        <Link to="/history" className="font-bold underline">History</Link>
         <Link to="/sources" className="font-bold underline">Search studies</Link>
         <Link to="/surveys" className="font-bold underline">Survey charts</Link>
       </div>

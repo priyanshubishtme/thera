@@ -11,11 +11,10 @@ export function StoryScreen() {
   const { id } = useParams();
   const path = getPath(id);
   if (!path) return <InvalidPath />;
-  // Keep the written ending beside the transcript on desktop and above it on phones.
   const ending = copy.story.endings[path.id];
   return <div className="flex flex-1 flex-col bg-cream text-neutralink">
     <Header backTo={`/path/${path.id}`} />
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-6 focus:outline-none sm:px-6">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-4 pb-12 pt-6 focus:outline-none sm:px-6">
       <div className="mb-5">
         <p className="eyebrow text-teal">A moment you might recognise · Under a minute</p>
         <h1 className="mt-2 font-heading text-3xl font-bold text-teal sm:text-4xl">{copy.story.heading.replace('{path}', path.title)}</h1>

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { record } from '../app/activity';
+import { useState, useEffect } from 'react';
 import { clearVisitData, useVisits } from '../app/visit';
 import { Link, useParams } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
@@ -20,6 +21,7 @@ export function DoneScreen() {
   const visits = useVisits();
   const { id } = useParams();
   const path = getPath(id);
+  useEffect(()=>{if(path) record(visits,'done',path.id);},[path,visits]);
   const [rating, setRating] = useState<Rating>(() => (path ? loadRating(path.id) : {}));
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteState, setDeleteState] = useState<'idle' | 'done' | 'failed'>('idle');

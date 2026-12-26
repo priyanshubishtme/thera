@@ -1,3 +1,4 @@
+import { ActivityLog } from '../components/ActivityLog';
 import { useState } from 'react';
 import { useVisits } from '../app/visit';
 import { lessons } from '../content/lessons';
@@ -91,6 +92,8 @@ export function HistoryScreen() {
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-5 py-8">
       <p className="eyebrow text-accent">Only on this browser</p>
       <h1 className="my-3 font-display text-5xl">My history</h1>
+      <ActivityLog/>
+      <h2 className="mb-2 font-heading text-2xl font-bold">Saved check-ins</h2>
       <p className="max-w-2xl leading-relaxed">Each chart shows up to 14 days you chose to save. Zero means “not hard” and ten means “very hard”. Days without entries are omitted. A change in difficulty can have many explanations.</p>
       <p className="mt-2 text-sm">Recent lessons, story position and selected next steps last until you reload or close this tab.</p>
       {recent.length > 0 && <section className="mt-5 rounded-2xl bg-white p-4">

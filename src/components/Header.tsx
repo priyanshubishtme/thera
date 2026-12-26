@@ -80,9 +80,11 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
       )}
       </div>
       {!backTo && (
-        <nav aria-label={copy.home.explore} className="hidden items-center gap-8 text-[15px] font-bold md:flex">
+        <nav aria-label={copy.home.explore} className="hidden items-center gap-4 text-sm font-bold md:flex">
           <Link className="py-3 hover:underline" to="#paths" replace>{copy.home.journeys}</Link>
           <Link className="py-3 hover:underline" to="#guide" replace>{copy.home.guide}</Link>
+          <Link className="py-3 hover:underline" to="/lessons">Lessons</Link>
+          <Link className="py-3 hover:underline" to="/history">History</Link>
           <Link className="py-3 hover:underline" to="/about">{copy.nav.about}</Link>
         </nav>
       )}
@@ -102,6 +104,8 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
           <nav onClick={event => { const details = event.currentTarget.closest('details'); if (details) details.open = false; }} aria-label="Mobile navigation" className="absolute right-3 top-full z-40 flex w-56 max-w-[calc(100vw-1.5rem)] flex-col rounded-2xl border border-teal/20 bg-cream p-3 shadow-card">
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#paths">Journeys</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#guide">How it works</Link>
+            <Link className="min-h-12 px-3 py-3 font-bold" to="/lessons">Lessons</Link>
+            <Link className="min-h-12 px-3 py-3 font-bold" to="/history">History</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/about">About and research</Link>
           </nav>
         </details>}

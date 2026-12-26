@@ -68,8 +68,8 @@ export function LessonPlayer({lesson,remember}: {lesson:Lesson; remember:()=>voi
         onPlay={e=>{
           if (active!==e.currentTarget) active?.pause();
           active=e.currentTarget;
-          setPlaying(true); setStarted(true); remember();
-        }} onPause={()=>setPlaying(false)} onEnded={()=>{setPosition(timing[3]);setPlaying(false);}}
+          setPlaying(true); setStarted(true);
+        }} onPlaying={remember} onPause={()=>setPlaying(false)} onEnded={()=>{setPosition(timing[3]);setPlaying(false);}}
         onError={()=>{setFailed(true);setPlaying(false);}}/>
       {started&&!failed && <>
         <input type="range" className="h-10 w-full accent-peach" aria-label={'Lesson progress · '+lesson.title}

@@ -37,3 +37,20 @@ it('finds and saves resources and restores search after returning', () => {
   expect(screen.getByRole('searchbox')).toHaveValue('Toronto');
   click('Remove bookmark');
 });
+
+it('stores activity only on request and clears the saved copy', () => {
+  const view=open('/path/ask/exercise');
+  fireEvent.click(screen.getAllByRole('checkbox')[0]);
+  expect(localStorage.getItem('mt:v1:activity')).toBeNull();
+  fireEvent.click(screen.getByRole('link',{name:'Home'}));
+  fireEvent.click(screen.getByRole('link',{name:'My history'}));
+  expect(screen.getByText(/Exercise step tried/,{selector:'span'})).toBeVisible();
+  click('Keep this history on this browser');
+  const data=JSON.parse(localStorage.getItem('mt:v1:activity')!);
+  expect(Object.keys(data[0]).sort()).toEqual(['at','id','kind']);
+  view.unmount();
+  open('/history');
+  expect(screen.getByText(/Exercise step tried/,{selector:'span'})).toBeVisible();
+  click('Keep this history on this browser');
+  expect(localStorage.getItem('mt:v1:activity')).toBeNull();
+});

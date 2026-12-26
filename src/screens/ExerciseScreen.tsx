@@ -1,7 +1,8 @@
+import { record } from '../app/activity';
 import { CalmingActivities } from '../components/CalmingActivities';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useVisitState } from '../app/visit';
+import { useVisits, useVisitState } from '../app/visit';
 import { buttonClasses } from '../components/Button';
 import { BreathingTimer } from '../components/BreathingTimer';
 import { EvidenceLink } from '../components/EvidenceLink';
@@ -14,6 +15,7 @@ import { loadWriting } from '../lib/progress';
 import { getPath } from '../content/paths';
 
 export function ExerciseScreen() {
+  const logVisits=useVisits();
   const { id } = useParams();
   const path = getPath(id);
   const [mode, setMode] = useVisitState('mode','full');
@@ -99,6 +101,7 @@ export function ExerciseScreen() {
                   checked={done.includes(step)}
                   onChange={(event) => {
                     const checked = event.target.checked;
+                    if (checked) record(logVisits,'exercise',path.id);
                     setDone((items) => checked ? [...items, step] : items.filter((item) => item !== step));
                   }}
                   className="mt-1 h-5 w-5 shrink-0 accent-teal"

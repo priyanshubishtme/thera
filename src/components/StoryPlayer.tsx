@@ -1,6 +1,7 @@
+import { record } from '../app/activity';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useVisitState } from '../app/visit';
+import { useVisits, useVisitState } from '../app/visit';
 import { useHelp } from './HelpSheet';
 import { VisualBoundary } from './VisualBoundary';
 import { type Story, type NarrationVoice } from '../content/stories';
@@ -12,6 +13,7 @@ import { StoryFilm } from '../visuals/StoryFilm';
 
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 export function StoryPlayer({ story, children }: { story: Story; children?: React.ReactNode }) {
+  const logVisits=useVisits();
   const timeline = STORY_TIMELINES[story.pathId];
   const [position, setPosition] = useVisitState('position', 0);
   const [voice, setVoice] = useVisitState('voice', 'male');
@@ -168,6 +170,7 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
           {fullError && <p role="alert">Fullscreen is unavailable in this browser.</p>}
         </div>
         <audio ref={audioRef} src={`/audio/${voice}/${story.pathId}-complete.mp3`} muted={!sound} preload="metadata"
+          onPlaying={()=>record(logVisits,'story',story.pathId)}
           onTimeUpdate={event => {
             const current = event.currentTarget.currentTime;
             // Browsers emit a zero-time event while replacing a media source.

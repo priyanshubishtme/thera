@@ -5,6 +5,8 @@ import { getPath } from '../content/paths';
 import { activities, type Activity } from '../components/JourneyNav';
 
 interface Visit {
+  log: import('./activity').Entry[];
+  unsaved: boolean;
   recent: string[];
   position: number;
   voice: NarrationVoice;

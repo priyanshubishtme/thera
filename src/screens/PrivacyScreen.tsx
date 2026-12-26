@@ -28,6 +28,7 @@ export function PrivacyScreen() {
             <h2 className="font-heading text-lg font-bold text-teal">
               {copy.privacyPage.dataHeading}
             </h2>
+            <p className="mt-3">Session history lists recent actions and times. It clears on reload unless you enable browser storage in History. Switch it off there to remove the saved list. Other people using this browser may see saved activity.</p>
             <p className="mt-2 text-sm leading-relaxed text-neutralink">
               {copy.privacyPage.dataBody}
               {' '}If you select Save check-in, this browser also keeps the last 14 dated difficulty ratings per journey. You can clear them in My history.

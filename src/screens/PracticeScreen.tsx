@@ -1,5 +1,6 @@
+import { record } from '../app/activity';
 import { useState } from 'react';
-import { useVisitState } from '../app/visit';
+import { useVisits, useVisitState } from '../app/visit';
 import { Link, useParams } from 'react-router-dom';
 import { buttonClasses } from '../components/Button';
 import { EvidenceLink } from '../components/EvidenceLink';
@@ -11,6 +12,7 @@ import { getPath } from '../content/paths';
 import { loadLadderTicks, saveLadderTicks } from '../lib/progress';
 
 export function PracticeScreen() {
+  const logVisits=useVisits();
   const { id } = useParams();
   const path = getPath(id);
   const [planned, setPlanned] = useVisitState('plannedStep', '');
@@ -26,6 +28,7 @@ export function PracticeScreen() {
     const next = checked
       ? Array.from(new Set([...ticks, stepId]))
       : ticks.filter((item) => item !== stepId);
+    if (checked) record(logVisits,'practice',path.id);
     setTicks(next);
     if (checked && planned === stepId) setPlanned('');
     saveLadderTicks(path.id, next);
