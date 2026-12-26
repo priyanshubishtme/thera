@@ -60,4 +60,13 @@ Repeat with another path and a different device. Ask an accessibility reviewer t
 
 - [ ] Watch all three stories and nine shorter edits. Identify any shot that distracts from the narration or could suggest a real person has a particular condition. Review the [source list](film-sources.md) before publication.
 - [ ] Listen to each prompt and both choices in each voice. Choose each response and compare the spoken feedback with the written line. Record the lesson, voice, choice and timestamp for pronunciation or timing issues.
-- [ ] Open a lesson from a filtered library. Return from the exercise, then go Back to the library. Verify the search is preserved and audio stays paused.
+- [ ] Open a lesson from a filtered library. Complete the three-step exercise on that page, close it, then go Back to the library. Verify the search is preserved and audio stays paused.
+
+- [ ] Block an MP3 during a lesson. Verify the caption clock, Retry audio and response text. Check captions in portrait and landscape fullscreen with both voice and speed controls.
+
+## Journal and community review
+
+- [ ] Follow the [two-profile exercise](diaries.md) with fictional entries. Confirm that participants can explain who sees each kind of writing before saving or sharing.
+- [ ] Review the empathy prompt and pattern labels. Check that readers understand the counts describe selected tags and cannot measure a trait or clinical change.
+- [ ] Try editing in two tabs, blocking storage and deleting one entry. Review private data removal separately from deleting shared responses and posts.
+- [ ] Verify that reported posts disappear for other readers after refresh. Decide who reviews reports, how quickly they respond and how to handle identifying information, urgent disclosures and loss of cookie access. Document and test these arrangements before any public sharing.

@@ -16,25 +16,25 @@
 - Two university studies added for the new activities. They support the underlying ideas, not a claim that these exact digital activities have been validated. Evidence remains unchecked until human review.
 
 - The player has speed controls, an artwork play button, an optional scene selector and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. Subtitles overlay the picture. The chapter list starts collapsed.
-- The preview bundle measured 348.60 kB JS and 36.64 kB CSS (108.36 and 8.35 kB gzip respectively). Audio, fonts and films are separate.
+- The preview bundle measured 371.67 kB JS and 42.04 kB CSS (115.62 and 9.94 kB gzip respectively). Audio, fonts and films are separate.
 
 ## Film playback, lesson sessions and history
 
 The three stories use six shots timed to their existing narration. The nine lesson films each have three six-second shots. Narration adjusts playback speed to match the spoken sections. Auto picture mode dims after 19:00 and before 06:00 on the device clock. The late-night story uses the darker grade. Soft and Bright are manual overrides. See [individual footage credits](film-sources.md).
 
-All 12 MP4 files and 54 lesson MP3 files decoded successfully. At each width, Edge opened nine dedicated lesson pages and started both voices and both feedback clips per voice. The test also covered silent viewing, reading, exercise entry, closing the Journey menu with Escape and returning to the session without restarting audio. History persistence and removal were checked across reloads.
+All 12 MP4 files, six complete stories and 54 lesson MP3 files decoded successfully. At each width, Edge opened nine dedicated lesson pages and started both voices and both feedback clips per voice. It covered silent viewing, reading, pausing and resuming feedback, completing an inline exercise without changing URL and recovering after a deliberately blocked lesson MP3. At narrow widths it checked that jumping to the question pauses playback and moves keyboard focus. History persistence and removal were checked across reloads.
 
-Visual checks sampled the lesson grid and Exam pressure at desktop width and the Hesitant to Ask player at phone width. Review the final speech, shot sequence and reading pace on physical devices using the [professional checklist](professional-review.md). Automated checks do not evaluate storytelling or pronunciation.
+Visual checks sampled Home, the library, Exam pressure, Hesitant to Ask, the journal and community consent at phone and desktop widths. Fullscreen checks covered both player types. The portrait layout places subtitles just below the picture. Review the final speech, shot sequence and reading pace on physical devices using the [professional checklist](professional-review.md). Automated checks do not evaluate storytelling or pronunciation.
 
 ## Repeat the browser checks
 
 Install dependencies with `npm ci` and have Microsoft Edge installed. Run `npm run dev -- --host 127.0.0.1 --port 5198 --strictPort` and run `npm run test:browser` in a second terminal. The test uses fresh headless Edge contexts and selects the adult entry on the local preview. It leaves personal browser profiles alone.
 
-The automated run passed on all 39 routes at 320, 390 and 1366 CSS pixels with no horizontal page overflow or uncaught page errors. It exercised both voice selections on each story, playback, pause, seeking, caption toggling, speed selection, exercise entry and Back. It also checked the Toronto search, bookmark persistence after reload, removal and recent lesson navigation. Playback checks observe media state and do not measure audible quality.
+The automated run passed on all 41 routes at 320, 390 and 1366 CSS pixels with no horizontal page overflow or uncaught page errors. It exercised both voice selections on each story, playback, pause, seeking, caption toggling, speed selection, exercise entry and Back. It also checked the Toronto search, bookmark persistence after reload, removal and recent lesson navigation. Playback checks observe media state and do not measure audible quality.
 
 ## Verification completed
 
-- `npm test` passed all **130 tests in 22 files**.
+- `npm test` passed all **157 tests in 23 files**.
 - `npm run build:preview`: passed, including TypeScript and preview evidence validation.
 - Axe checks cover all three journeys and every page, including expanded activities, chart tables, age gate and Help. No serious/critical violations in that test environment. jsdom does not validate layout or colour contrast.
 - Functional tests cover all three full journeys, direct entry, skipped activities, Back, resume, private writing, storage failures, deletion, ratings, practice plans, timer controls, narration choices, seeks, completion, replay, failures and retry.
@@ -42,14 +42,15 @@ The automated run passed on all 39 routes at 320, 390 and 1366 CSS pixels with n
 - In Edge at 320 CSS pixels, checked the corrected menu, journey links, exercise shortcut and colouring a petal. At 360 pixels, checked step progress, private writing entry, practice selection, Why and the selected plan on Done. At 375 pixels, checked Surveys, Study records, Privacy and Back.
 - At 390 pixels, started Stage Freeze, enabled sound and switched from male to female while paused at 9.5 seconds. Playback resumed there, advanced through scene six, finished at 38 seconds and replayed from zero. Muting worked after replay.
 - Regression tests cover the zero-time event when changing voices, delayed media updates after seeking, the player hint, the journey exit and closing the mobile menu with Escape. The menu now anchors to the header to keep its labels inside the viewport.
-- `python scripts/check-narration.py`: all six tracks decoded without errors. Stage 38.00 seconds; Ask and Overthinking 36.00 seconds, for both voices. Peaks range from −2.9 to −2.8 dBFS. This is technical validation, not a listening review.
-- No new voice synthesis, paid credits, uploaded original recording, API keys or visitor-side voice-service calls.
+- `python scripts/check-narration.py` passed 60 MP3s. Integrated loudness ranged from −19.94 to −17.55 LUFS. The highest true peak was −2.26 dBTP. All 24 main tracks were within 0.15 seconds of their caption timelines. The remaining 36 tracks are spoken feedback without a separate cue sheet.
+- Both voice options were sampled by ear, including a full Exam pressure narration and shorter story and answer clips. The lesson generation script now gives more space to choices and applies a speech filter and loudness normalization. The six complete story recordings were retained. No paid credits, original recording or external voice API are needed for playback.
+- `npm run test:diary` passed in independent Edge contexts at 390 and 1366 pixels. It used an in-memory SQLite board on port 5204. It verified journal request isolation, consent, input checks, ownership, posting, responses, reporting and deletion. See [diary review](diaries.md) for limits and repeatable steps.
 
 ## Not completed / release limitations
 
 - Mobile checks used narrow frames in desktop Edge. Physical touch devices, Safari/iOS, Android and a complete keyboard walkthrough remain unverified. The manual pass sampled controls across routes. It did not exercise every button at every width.
-- The six assembled tracks were reviewed as downsampled audio against the captions. Some quiet pauses remain. Full-quality human listening on the target devices is still pending.
-- Production evidence validation intentionally fails on E1–E7, E9 and E10. Source research in this task does not impersonate the human reviewer required by the repository.
+- Audio sampling used downsampled previews. Full-quality listening to every file on the target devices is still pending.
+- Production evidence validation intentionally fails on E1–E7, E9 and E10. Each needs a named human reviewer and a date.
 - No public deployment was performed or verified. The known URL is the GitHub repository, not a confirmed hosting destination. The branch contains the implementation and preview build.
 - The website remains adult self-help practice. Clinical/professional review and the existing launch checklist remain outstanding.
 
