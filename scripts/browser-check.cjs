@@ -152,6 +152,16 @@ const { chromium } = require('playwright-core');
             });
             await p.waitForFunction(()=>document.querySelector('video')?.currentTime>0.04);
             await button('Pause lesson').click();
+            const chapters=p.getByRole('navigation',{name:'Film chapters'}).getByRole('button');
+            assert.equal(await chapters.count(),3);
+            await chapters.last().click();
+            await p.waitForFunction(()=> {
+              const video=document.querySelector('video');
+              return !video.seeking && video.currentTime>14 && video.currentTime<video.duration &&
+                document.querySelector('.film-subtitle')?.textContent.includes('?');
+            });
+            await chapters.first().click();
+            await p.waitForFunction(()=>document.querySelector('video').currentTime<.1);
             for(const option of [0,1]){
               await p.locator('fieldset button').nth(option).click();
               await p.waitForFunction(index=>{
@@ -199,6 +209,20 @@ const { chromium } = require('playwright-core');
         await p.getByText('Keep this history on this browser').click();
         await p.reload();
         await p.getByText(/Play a story, explore/).waitFor();
+        await p.emulateMedia({reducedMotion:'reduce'});
+        await go('/path/stage/story');
+        const frame=p.locator('.cinema [data-shot]');
+        await frame.waitFor();
+        assert.equal(await frame.getAttribute('data-shot'),'0');
+        for(let i=1;i<=5;i++){
+          await button('Next scene').click();
+          assert.equal(await frame.getAttribute('data-shot'),String(2*i));
+        }
+        assert.equal(await p.locator('.cinema video').count(),0);
+        await go('/lessons/request');
+        await button('Forward 5 seconds').click();
+        await p.getByText('2x = 12   →   x = 6').waitFor();
+        await p.waitForFunction(()=>document.querySelector('.cinema [data-shot] img')?.naturalWidth>0);
         assert.deepEqual(errors, []);
         console.log(width, '41 pages passed');
       }),
