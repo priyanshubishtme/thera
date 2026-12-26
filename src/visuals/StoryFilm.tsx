@@ -25,6 +25,7 @@ export function FilmFrame({path, beat, t}: Frame) {
       {stage && beat===3 && [0,.5].map(offset=><circle key={offset} cx={x+22} cy="241" r={35+140*((t*6+offset)%1)}
         stroke="#ffcb99" strokeWidth="3" fill="none" opacity={.75*(1-(t*6+offset)%1)}/>)}
       <g transform={`translate(${x} ${y})`}>
+        {stage && <path fill="#241d36" d="M-76 108H76L84 260H-84Z"/>}
         <Performer path={path} beat={beat} t={t}/>
         {stage ? <>
           <g transform={`translate(103 ${65-(beat===4?ease:beat===5?1-ease:0)*52}) rotate(-12)`}>
@@ -37,7 +38,12 @@ export function FilmFrame({path, beat, t}: Frame) {
           <path d="M-460 101H460V190H-460Z" fill={night?'#583951':'#975248'}/>
           <path d="M-35 85L136 81L214 126L-7 134Z" fill="#ffeac2"/>
           <path d="M53 95h74m-54 13h76" stroke="#72557d" strokeWidth="4" pathLength="1" strokeDasharray="1" strokeDashoffset={beat===5?1-ease:1}/>
-          <path d={`M${53+74*(beat===5?ease:0)} 95l41-68`} stroke="#ef9832" strokeWidth="7"/>
+          <g transform={`translate(${53+74*(beat===5?ease:0)} 95)`}>
+            <path d="M0 0l41-68" stroke="#ef9832" strokeWidth="7"/>
+            <path d="M-2 4L0-6L5-3Z" fill="#362333"/>
+            <path fill="#d78154" d="M-24-26Q-8-37 9-33L22-26Q27-18 17-17L9-20Q26-6 10-5L-26-9Z"/>
+            <path d="M-3-25L9-20" fill="none" stroke="#a0483d" strokeWidth="2"/>
+          </g>
           {night && <g transform={`rotate(${beat===5?ease*12:0} -6 130)`}>
             <path d="M-6 130L-35 85L-140 94L-177 142Z" fill="#f8c893"/>
           </g>}
@@ -51,7 +57,8 @@ export function FilmFrame({path, beat, t}: Frame) {
       {!night && [17,123,527,635].map((cx,i)=><g key={cx} transform={`translate(${cx} ${288+26*Math.sin(i)})`}>
         <path d="M-70 110Q-74 12 0 19Q70 20 73 110" fill={i%2?'#313049':'#173943'}/>
         <circle r="46" fill="#261d35"/>
-        <ellipse cx={(i<2?1:-1)*(beat===1?37*ease:beat>1?37:0)} cy="8" rx="10" ry="17" fill="#ab5840"/>
+        <ellipse cx={(i<2?1:-1)*40} cy="8" rx="8" ry="13" fill="#ab5840" opacity={beat===1?ease:beat>1?1:0}/>
+        <path d="M-28-20Q-8-49 21-25" fill="none" stroke="#49334c" strokeWidth="6" strokeLinecap="round"/>
       </g>)}
     </g>
   </svg>;

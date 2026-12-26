@@ -17,7 +17,7 @@ export function FilmSet({path, time, light}: {path: PathId; time: number; light:
       <rect y="22" width="278" height="196" fill={night?'#272f64':'#ffdf9d'}/>
       <circle cx={196-time*3} cy="80" r="36" fill="#fff1bb"/>
       {Array.from({length:10},(_,i)=><g key={i} transform={`translate(${i*28} ${132+24*Math.sin(i*4)})`}>
-        <rect width="28" height="82" fill={night?'#191f48':'#d69267'}/>
+        <rect width="28" height={86-24*Math.sin(i*4)} fill={night?'#191f48':'#d69267'}/>
         <path d="M6 10h5v9H6ZM17 10h5v9h-5ZM6 27h5v9H6Z" fill="#ffdc87" opacity={.6+.3*Math.cos(time+i)}/>
       </g>)}
       <path d="M0 22H278V218H0ZM91 22V218M185 22V218M0 104H278" stroke={night?'#191f38':'#fff1bc'} strokeWidth="9" fill="none"/>

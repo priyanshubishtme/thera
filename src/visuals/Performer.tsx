@@ -38,8 +38,8 @@ export function Performer({ path, beat, t }: { path: PathId; beat: number; t: nu
       </g>)}
       <path d={`M14-43q10 ${worry ? -5 : 3+resolve*8} 20 0`} fill="none" stroke="#682e32" strokeWidth={3+speech} strokeLinecap="round"/>
     </g>
-    <path d="M-58 32L-48 96L49 89" stroke={shade} strokeWidth="44" fill="none" strokeLinecap="round"/>
-    <g transform={`translate(48 ${90-lift})`}>
+    <path d={`M-58 32L-48 96L${49+(!stage?74*resolve*resolve*(3-2*resolve):0)} 89`} stroke={shade} strokeWidth="44" fill="none" strokeLinecap="round"/>
+    <g transform={`translate(${48+(!stage?74*resolve*resolve*(3-2*resolve):0)} ${90-lift})`}>
       <path fill={skin} d="M-8-16Q13-31 34-18L51-3Q55 9 37 4L24 11H-8Z"/>
       <path d="M20-11L37 4" stroke={shadow} strokeWidth="2"/>
     </g>
