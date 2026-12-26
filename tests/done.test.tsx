@@ -64,17 +64,17 @@ describe('done screen', () => {
     const user = userEvent.setup();
     renderDone('stage');
 
-    await user.click(screen.getByRole('button', { name: 'Delete all my data' }));
-    expect(screen.getByText('Delete all your data?')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear browser data' }));
+    expect(screen.getByText('Clear data on this browser?')).toBeInTheDocument();
     // Nothing removed before the person confirms.
     expect(window.localStorage.getItem(STORAGE_KEYS.writing('stage'))).toBe('private words');
 
     await user.click(screen.getByRole('button', { name: 'Keep my data' }));
-    expect(screen.queryByText('Delete all your data?')).not.toBeInTheDocument();
+    expect(screen.queryByText('Clear data on this browser?')).not.toBeInTheDocument();
     expect(window.localStorage.getItem(STORAGE_KEYS.writing('stage'))).toBe('private words');
 
-    await user.click(screen.getByRole('button', { name: 'Delete all my data' }));
-    await user.click(screen.getByRole('button', { name: 'Yes, delete everything' }));
+    await user.click(screen.getByRole('button', { name: 'Clear browser data' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, clear browser data' }));
 
     const remaining: string[] = [];
     for (let i = 0; i < window.localStorage.length; i += 1) {

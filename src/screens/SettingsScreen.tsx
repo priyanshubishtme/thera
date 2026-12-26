@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { clearVisitData, useVisits } from '../app/visit';
 import { Button } from '../components/Button';
@@ -99,7 +100,7 @@ export function SettingsScreen() {
             {copy.settingsPage.dataHeading}
           </h2>
           <div className="rounded-card border border-teal/10 bg-white p-5 shadow-soft">
-            <p className="text-sm leading-relaxed text-neutralink">{copy.settingsPage.dataBody}</p>
+            <p className="text-sm leading-relaxed text-neutralink">{copy.settingsPage.dataBody} <Link className="underline" to="/community">Manage community data</Link></p>
 
             {deleteState === 'done' && (
               <p role="status" className="mt-3 rounded-2xl bg-cream px-4 py-3 text-sm font-medium text-saved">

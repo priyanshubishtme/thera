@@ -11,6 +11,8 @@ import { lessons } from '../content/lessons';
 import { usePageState } from '../app/visit';
 
 const entries = [
+  {type:'Diaries',title:'Personal journal',url:'/journal',description:'Write privately and review your patterns.',tags:'diary journal feelings empathy check-in personal insights'},
+  {type:'Diaries',title:'Community diary',url:'/community',description:'Share an anonymous entry and offer support.',tags:'diaries community peer anonymous support'},
   ...lessons.map(l => ({type:'Lessons', title:l.title, url:'/lessons/'+l.slug, description:l.sceneText, tags:l.tags+' '+l.read})),
   ...PATHS.flatMap(p => [
     {type:'Stories', title:p.title, url:'/path/'+p.id+'/story', description:p.description,

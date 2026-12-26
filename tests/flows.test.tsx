@@ -183,8 +183,8 @@ describe('back buttons and story controls', () => {
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(step()).toBeChecked();
     await user.click(screen.getAllByRole('link', { name: 'Settings' })[0]);
-    await user.click(screen.getByRole('button', { name: 'Delete all my data' }));
-    await user.click(screen.getByRole('button', { name: 'Yes, delete everything' }));
+    await user.click(screen.getByRole('button', { name: 'Clear browser data' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, clear browser data' }));
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(step()).not.toBeChecked();
   });

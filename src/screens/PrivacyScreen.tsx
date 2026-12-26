@@ -38,6 +38,13 @@ export function PrivacyScreen() {
             </p>
           </section>
 
+          <section className="rounded-card bg-white p-5 leading-relaxed">
+            <h2 className="font-heading text-lg font-bold">Community diary</h2>
+            <p>The local review server stores shared text, times and responses separately from your journal. Other participants see the text and counts without your name. The operator can access shared data. The server can receive network details and readers can copy posts.</p>
+            <p className="mt-2">A first-party cookie identifies this browser for up to 30 days. Posts and reactions expire with that session. Anyone using this browser can manage them. Losing the cookie loses deletion access.</p>
+            <Link className="inline-flex min-h-11 items-center underline" to="/community">Manage shared activity</Link>
+          </section>
+
           <section className="rounded-card border border-teal/10 bg-white p-5 shadow-soft">
             <h2 className="font-heading text-lg font-bold text-teal">
               {copy.privacyPage.deleteHeading}

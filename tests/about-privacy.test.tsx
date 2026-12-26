@@ -44,11 +44,11 @@ describe('privacy page', () => {
   it('explains on-device storage, limits and help numbers', () => {
     renderRoute('/privacy');
     expect(screen.getByRole('heading', { name: 'Privacy and limits' })).toBeInTheDocument();
-    expect(screen.getByText(/no server, no account and no analytics/)).toBeInTheDocument();
+    expect(screen.getByText(/no accounts or analytics/)).toBeInTheDocument();
     expect(
       screen.getByText('Saved only on this device. Anyone who uses this device can see it.'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/This removes every mt:v1: key/)).toBeInTheDocument();
+    expect(screen.getByText(/remove all local entries and preferences/)).toBeInTheDocument();
     expect(screen.getByText(/It does not diagnose, treat, cure or heal any condition/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open settings' })).toHaveAttribute('href', '/settings');
     expect(screen.getByRole('link', { name: /Call 14416/ })).toHaveAttribute('href', 'tel:14416');

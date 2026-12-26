@@ -83,7 +83,7 @@ export const copy = {
     choosePath: 'Choose a path',
     pathsHeading: 'Choose a path',
     cardAction: 'Explore journey',
-    reassurance: "There is no sign-up. You can skip any step. Your writing stays on this device.",
+    reassurance: "There is no sign-up. You can skip any step. Private writing stays on this device.",
   },
   intro: {
     lead: 'Follow the steps in order or choose any one to begin.',
@@ -266,11 +266,11 @@ export const copy = {
     nextHeading: 'What next?',
     tryLadder: 'Review my practice steps',
     anotherPath: 'Back to all journeys',
-    deleteData: 'Delete all my data',
-    deleteConfirmTitle: 'Delete all your data?',
+    deleteData: 'Clear browser data',
+    deleteConfirmTitle: 'Clear data on this browser?',
     deleteConfirmBody:
-      'This removes your writing, ticks and ratings from this device. You cannot undo this.',
-    deleteConfirmYes: 'Yes, delete everything',
+      'This clears private entries, notes, history and settings in this browser. Shared posts and reactions remain until you remove them from Community diary.',
+    deleteConfirmYes: 'Yes, clear browser data',
     deleteConfirmNo: 'Keep my data',
     deleted: 'Your saved data was removed from this device.',
     deleteFailed: 'This browser could not delete the saved data.',
@@ -287,7 +287,7 @@ export const copy = {
     motionBody: 'Show still images and turn off movement.',
     dataHeading: 'Your data',
     dataBody:
-      'Thera has no account and no server. Your writing, ticks and ratings stay in this browser.',
+      'Journal entries, exercise notes, ticks and ratings stay in this browser. Remove shared posts separately in Community diary.',
   },
   aboutPage: {
     eyebrow: 'About',
@@ -304,7 +304,7 @@ export const copy = {
       'We found studies for some single ideas, but no study tests this exact combination. Every activity links to its study record and limits. Nothing here promises a result.',
     privacyHeading: 'Private by design',
     privacyBody:
-      'No account, no server, no analytics. Your writing stays on this device. Thera makes no third-party requests.',
+      'No account or analytics. Your journal stays in your browser. Only the separate community diary sends posts and reactions to the review server.',
     linksHeading: 'Read more',
     sourcesLink: 'See the study records',
     surveysLink: 'See the survey charts',
@@ -313,13 +313,13 @@ export const copy = {
   privacyPage: {
     eyebrow: 'Privacy',
     heading: 'Privacy and limits',
-    lead: 'Thera is a static website. It has no server, no account and no analytics.',
+    lead: 'Thera has no accounts or analytics. The optional community diary uses a shared server.',
     dataHeading: 'What stays on this device',
     dataBody:
-      'Your age choice, settings, private writing, ladder ticks and ratings are stored in this browser under keys starting with mt:v1:. Anyone who uses this device can see them. They are not sent anywhere. Thera makes no network request when you write.',
+      'Your age choice, settings, private writing, ladder ticks and ratings are stored in this browser under keys starting with mt:v1:. Anyone who uses this device can see them. They are not sent anywhere. Private writing makes no network request.',
     deleteHeading: 'Deleting your data',
     deleteBody:
-      'Use Delete all my data in Settings or on the Summary screen. This removes every mt:v1: key from this browser.',
+      'Use Clear browser data in Settings or Summary to remove all local entries and preferences. To delete shared activity, open Community diary on the same browser and choose Remove my community data before clearing cookies.',
     limitsHeading: 'Limits',
     limits: [
       'Thera is self-help practice, not therapy or medical care.',

@@ -103,6 +103,7 @@ export function HistoryScreen() {
         </Link>)}</div>
       </section>}
       <Link to="/journal" className="mr-6 inline-flex min-h-11 items-center font-bold underline">Open my journal →</Link>
+      <Link to="/community" className="mr-6 inline-flex min-h-11 items-center underline">Community diary</Link>
       <Link to="/search#saved" className="mt-4 inline-flex min-h-11 items-center font-bold underline">Saved resources →</Link>
       <div className="mt-6 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
         {PATHS.map(path => <HistoryChart key={path.id} path={path.id} title={path.title}/>)}

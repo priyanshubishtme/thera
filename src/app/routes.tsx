@@ -1,3 +1,4 @@
+import { CommunityScreen } from '../screens/CommunityScreen';
 import { JournalScreen } from '../screens/JournalScreen';
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
@@ -30,6 +31,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={guarded(<HomeScreen />)} />
+        <Route path="community" element={guarded(<CommunityScreen />)} />
         <Route path="journal" element={guarded(<JournalScreen />)} />
         <Route path="search" element={guarded(<SearchScreen />)} />
         <Route path="lessons/:slug" element={guarded(<LessonScreen />)} />
