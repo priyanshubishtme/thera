@@ -114,7 +114,7 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
             <Film slug={story.pathId} night={night || story.pathId==='overthinking'} tone={tone}
               speed={speed} seconds={position} playing={playing} still={still}/>
           </VisualBoundary>
-          <span className="absolute left-3 top-3 rounded-full bg-black/70 text-white px-3 py-1 text-xs font-bold">
+          <span className="film-chapter absolute left-3 top-3 rounded-full bg-black/70 text-white px-3 py-1 text-xs font-bold">
             {index < 2 ? 'The beginning' : index < 4 ? 'The difficult moment' : 'A way forward'}
           </span>
           <button type="button" aria-label={playing ? 'Pause film' : 'Play film'}
@@ -143,10 +143,7 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
               aria-label="Next scene"><MediaIcon name="next"/></button>
             <button className={control} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}
               onClick={() => setSound(value => !value)}>
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="mx-auto h-6 w-6" stroke="currentColor" strokeWidth="2" fill="none">
-                <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
-                <path d={sound?'M15 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6'}/>
-              </svg>
+              <MediaIcon name={sound?'sound':'mute'}/>
             </button>
             <button className={control} aria-label="Captions" aria-pressed={showCaptions}
               disabled={!sound || failed} onClick={() => setCaptions(value => !value)}><MediaIcon name="captions"/></button>
@@ -156,7 +153,26 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
                   if (document.fullscreenElement) await document.exitFullscreen();
                   else await event.currentTarget.closest('.story-screen')?.requestFullscreen();
                 } catch { setFullError(true); }
-              }}><MediaIcon name="expand"/></button>}
+              }}><span className="expand-film"><MediaIcon name="expand"/></span><span className="shrink-film"><MediaIcon name="shrink"/></span></button>}
+          </div>
+          <div className="film-settings">
+            <label><span className="sr-only">Narration voice</span>
+              <select value={voice} onChange={event => {
+                pause(); pendingSeek.current = position; setVoice(event.target.value as NarrationVoice); setFailed(false);
+              }}>
+                <option value="male">Male voice</option><option value="female">Female voice</option>
+              </select>
+            </label>
+            <label><span className="sr-only">Playback speed</span>
+              <select value={speed}
+                onChange={event => {
+                  const rate = Number(event.target.value);
+                  setSpeed(rate);
+                  if (audioRef.current) audioRef.current.playbackRate = rate;
+                }}>
+                {[0.7, 0.85, 1, 1.15, 1.25].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
+              </select>
+            </label>
           </div>
           {fullError && <p role="alert">Fullscreen is unavailable in this browser.</p>}
         </div>
@@ -177,25 +193,6 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
             event.currentTarget.playbackRate = speed;
             event.currentTarget.currentTime = pendingSeek.current ?? position;
           }} />
-      </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-sm font-bold text-teal">Narration voice
-          <select value={voice} onChange={event => {
-            pause(); pendingSeek.current = position; setVoice(event.target.value as NarrationVoice); setFailed(false);
-          }} className="min-h-11 rounded-xl border border-teal/25 bg-white px-3">
-            <option value="male">Male voice</option><option value="female">Female voice</option>
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-sm font-bold text-teal">Playback speed
-          <select className="min-h-11 rounded-xl border border-teal/25 bg-white px-3" value={speed}
-            onChange={event => {
-              const rate = Number(event.target.value);
-              setSpeed(rate);
-              if (audioRef.current) audioRef.current.playbackRate = rate;
-            }}>
-            {[0.7, 0.85, 1, 1.15, 1.25].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
-          </select>
-        </label>
       </div>
       <p className="mt-2 text-sm text-neutralink">
         {!playing && !finished && (position === 0 ? 'Press Play to begin. ' : 'Press Play to resume. ')}

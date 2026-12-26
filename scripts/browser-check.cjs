@@ -107,6 +107,21 @@ const { chromium } = require('playwright-core');
             await p.waitForURL('**/story');
           }
         }
+        const missing='**/lessons/female/exam-pressure.mp3';
+        await p.route(missing,route=>route.abort());
+        await go('/lessons/exam-pressure');
+        await button('Play film').click();
+        await button('Retry audio').waitFor();
+        await p.waitForFunction(()=>Number(document.querySelector('input[type=range]').value)>.2);
+        await button('Pause film').click();
+        await p.unroute(missing);
+        await button('Retry audio').click();
+        await p.waitForFunction(()=>!document.querySelector('audio').paused);
+        if(width<500){
+          await button('Go to the question and exercise').click();
+          assert.ok(await p.locator('audio').first().evaluate(el=>el.paused));
+          assert.equal(await p.evaluate(()=>document.activeElement.id),'lesson-question');
+        }else await button('Pause lesson').click();
         await go('/search');
         const search = p.getByRole('searchbox');
         await search.fill('Toronto');
@@ -143,6 +158,18 @@ const { chromium } = require('playwright-core');
                 const el=document.querySelectorAll('audio')[1];
                 return el.src.endsWith('-'+index+'.mp3') && el.currentTime>0.08 && !el.paused;
               },option);
+              if(i===0 && option===0){
+                await button('Pause feedback').click();
+                const feedback=p.locator('audio').nth(1);
+                const paused=await feedback.evaluate(el=>el.currentTime);
+                await button('Resume feedback').click();
+                await p.waitForFunction(time=>{
+                  const el=document.querySelectorAll('audio')[1];
+                  return !el.paused && el.currentTime>time;
+                },paused);
+                await button('Pause film').click();
+                assert.ok(await feedback.evaluate(el=>el.paused));
+              }
               await button('Try again').click();
             }
           }

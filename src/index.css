@@ -332,6 +332,7 @@ html { scroll-padding-top: 8rem; }
   flex: 1;
   min-height: 0;
   aspect-ratio: auto;
+  container-type: size;
 }
 .cinema:fullscreen video { object-fit: contain; }
 .film-hit {
@@ -379,7 +380,7 @@ html { scroll-padding-top: 8rem; }
   gap: 0 12px;
 }
 .film-bar > :first-child, .film-bar [role=alert] { grid-column: 1/-1; }
-.film-bar input[type=range] { accent-color: #995433; height: 36px; cursor: pointer; }
+.film-bar input[type=range] { accent-color: #995433; height: 44px; cursor: pointer; }
 .film-tools { display: flex; justify-content: space-between; max-width: 320px; }
 .film-tools button {
   flex: 0 1 44px;
@@ -396,7 +397,7 @@ html { scroll-padding-top: 8rem; }
 .film-tools button:disabled { opacity: .45; }
 .film-tools button[aria-pressed=true] { color: #934925; }
 .film-settings { display:flex; gap:6px; justify-content:space-between; }
-.film-settings select { background:#f5efe8; border-radius:10px; font-size:.875rem; font-weight:700; padding:0 8px; min-height:44px; }
+.film-settings select { cursor:pointer; background:#f5efe8; border-radius:10px; font-size:.875rem; font-weight:700; padding:0 8px; min-height:44px; }
 @media(max-width: 859px) {
   .film-bar { display:block; }
   .film-tools { max-width:none; }
@@ -411,3 +412,41 @@ html { scroll-padding-top: 8rem; }
 .lesson-tile h2 { letter-spacing: -.022em; }
 .lesson-tile > div:last-child { color: #654530; }
 .lesson-tile > div:last-child a { font-size: .9rem; }
+
+.cinema:fullscreen .film-subtitle {
+  font-size: clamp(1rem, min(3vw, 4vh), 2rem);
+  bottom: 6%;
+}
+/* Keep text near the 16:9 image when portrait fullscreen adds letterboxing. */
+@container (aspect-ratio < 1/1) and (height > 420px) {
+  .cinema:fullscreen .film-subtitle {
+    top: calc(50cqh + 28.125cqw + .75rem);
+    bottom: auto;
+  }
+  .cinema:fullscreen .film-chapter {
+    top: calc(50cqh - 28.125cqw - 2.75rem);
+  }
+}
+.cinema:fullscreen .expand-film, .cinema:not(:fullscreen) .shrink-film { display: none; }
+.lesson-jump { display: none; }
+@media (max-width: 1023px) {
+  .lesson-jump {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    color: #76412b;
+    font-weight: 700;
+    margin-top: .6rem;
+  }
+  .lesson-jump + section { margin-top: .5rem; }
+  #lesson-question { scroll-margin-top: 5rem; }
+}
+.film-settings select:hover { background: #f0dfcf; }
+.film-tools button[aria-pressed=true]:enabled { background: #f7ede1; }
+.lesson-layout .cinema { scroll-margin-top: 5rem; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .cinema:fullscreen .film-bar { display: grid; }
+  .cinema:fullscreen .film-settings { margin: 0; padding: 0; border: none; }
+  .cinema:fullscreen .film-bar input[type=range] { height: 30px; }
+}

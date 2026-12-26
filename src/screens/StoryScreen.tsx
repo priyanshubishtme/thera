@@ -17,7 +17,7 @@ export function StoryScreen() {
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-4xl flex-1 px-4 pb-12 pt-6 focus:outline-none sm:px-6">
       <div className="mb-5">
         <p className="eyebrow text-teal">A moment you might recognise · Under a minute</p>
-        <h1 className="mt-2 font-heading text-3xl font-bold text-teal sm:text-4xl">{copy.story.heading.replace('{path}', path.title)}</h1>
+        <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">{copy.story.heading.replace('{path}', path.title)}</h1>
       </div>
       <StoryPlayer story={STORIES[path.id]}>
       <section aria-labelledby="story-ending" className="mt-6 rounded-3xl border border-teal/15 bg-white p-6 sm:p-8">
