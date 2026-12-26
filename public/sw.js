@@ -1,5 +1,5 @@
 /* Thera service worker: cache the app shell and same-origin assets. */
-const CACHE = 'thera-shell-v3';
+const CACHE = 'thera-shell-v4';
 const SHELL = ['/', '/index.html'];
 
 self.addEventListener('install', (event) => {

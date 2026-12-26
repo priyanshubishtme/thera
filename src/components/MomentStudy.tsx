@@ -24,7 +24,7 @@ export function MomentStudy({path}: {path:PathId}) {
   return <section className="mt-6 overflow-hidden rounded-3xl bg-white shadow-soft">
     <div className="grid items-center md:grid-cols-2">
       <div>
-        <LessonScene path={path} slug="example"/>
+        <LessonScene path={path}/>
         <div className="p-5">
           <p className="eyebrow text-accent">Film excerpt · 12 seconds · Silent</p>
           <h2 className="mt-2 font-heading text-2xl font-bold">{title}</h2>

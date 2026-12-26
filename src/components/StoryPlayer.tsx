@@ -9,7 +9,7 @@ import { STORY_TIMELINES } from '../content/storyTimeline';
 import { loadSettings, shouldReduceMotion } from '../lib/settings';
 import { useDocumentHidden } from '../lib/useDocumentHidden';
 import { nightHour, type Tone } from '../visuals/Film';
-import { Film } from '../visuals/Film';
+import { Film, SceneFrame } from '../visuals/Film';
 
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 export function StoryPlayer({ story, children }: { story: Story; children?: React.ReactNode }) {
@@ -220,7 +220,10 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
       <ol className="space-y-1">{story.scenes.map((item, i) => <li key={item.id}>
         {i % 2 === 0 && <p className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-widest text-accent">{['Arrival','The turning point','Next step'][i/2]}</p>}
         <button onClick={() => seek(timeline.starts[i])} aria-current={index === i ? 'true' : undefined}
-          className={`flex min-h-14 w-full gap-3 rounded-xl p-3 text-left text-sm leading-relaxed ${index === i ? 'bg-teal text-white' : 'text-neutralink hover:bg-cream'}`}>
+          className={`flex min-h-14 items-center w-full gap-3 rounded-xl p-3 text-left text-sm leading-relaxed ${index === i ? 'bg-teal text-white' : 'text-neutralink hover:bg-cream'}`}>
+          <span className="hidden aspect-video w-24 shrink-0 overflow-hidden rounded-lg sm:block">
+            <SceneFrame slug={story.pathId} seconds={timeline.starts[i]+.5}/>
+          </span>
           <span className="sr-only">Go to scene {i + 1}: </span>
           <span className="shrink-0 font-bold tabular-nums" aria-hidden="true">{time(timeline.starts[i])}</span>{item.caption}
         </button>

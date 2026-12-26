@@ -5,6 +5,7 @@ import { InvalidPath } from '../components/InvalidPath';
 import { StoryPlayer } from '../components/StoryPlayer';
 import { copy } from '../content/copy.en';
 import { getPath } from '../content/paths';
+import { lessons } from '../content/lessons';
 import { STORIES } from '../content/stories';
 
 export function StoryScreen() {
@@ -32,6 +33,16 @@ export function StoryScreen() {
         </div>
       </section>
       </StoryPlayer>
+      <section className="mt-8" aria-labelledby="related-lessons">
+        <h2 id="related-lessons" className="font-display text-3xl">Practise with a short lesson</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          {lessons.filter(item=>item.path===path.id).map(item=>
+            <Link key={item.slug} to={'/lessons/'+item.slug} className="flex items-center gap-4 rounded-xl border border-teal/10 bg-white p-3 font-bold hover:underline sm:block">
+              <img src={'/films/'+item.slug+'.jpg'} alt="" loading="lazy" className="aspect-video w-24 rounded-lg object-cover sm:mb-3 sm:w-full"/>
+              {item.title}
+            </Link>)}
+        </div>
+      </section>
     </main>
   </div>;
 }
