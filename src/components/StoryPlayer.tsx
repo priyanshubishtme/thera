@@ -7,7 +7,7 @@ import { type Story, type NarrationVoice } from '../content/stories';
 import { STORY_TIMELINES } from '../content/storyTimeline';
 import { loadSettings, shouldReduceMotion } from '../lib/settings';
 import { useDocumentHidden } from '../lib/useDocumentHidden';
-import { SceneIllustration } from '../visuals/SceneIllustration';
+import { StoryFilm } from '../visuals/StoryFilm';
 
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 export function StoryPlayer({ story, children }: { story: Story; children?: React.ReactNode }) {
@@ -17,7 +17,7 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
   const [playing, setPlaying] = useState(false);
   const [expanded, setExpanded] = useState(true);
   const [fullError, setFullError] = useState(false);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(0.85);
   const [sound, setSound] = useState(() => loadSettings().sound);
   const [captions, setCaptions] = useState(() => loadSettings().captions);
   const [failed, setFailed] = useState(false);
@@ -99,7 +99,9 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
             <AnimatePresence initial={false}>
               <motion.div key={index} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.65 }}>
-                <SceneIllustration pathId={story.pathId} sceneIndex={index} progress={fraction} motion={still ? 'still' : playing ? 'playing' : 'paused'} />
+                <StoryFilm path={story.pathId} beat={index} t={fraction} audio={audioRef}
+                  playing={playing && !failed} still={still} start={timeline.starts[index]}
+                  length={(timeline.starts[index+1] ?? timeline.duration)-timeline.starts[index]} />
               </motion.div>
             </AnimatePresence>
           </VisualBoundary>
@@ -179,7 +181,7 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
               setSpeed(rate);
               if (audioRef.current) audioRef.current.playbackRate = rate;
             }}>
-            {[0.85, 1, 1.15, 1.25].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
+            {[0.7, 0.85, 1, 1.15, 1.25].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
           </select>
         </label>
       </div>

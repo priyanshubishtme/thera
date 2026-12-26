@@ -107,6 +107,8 @@ describe('continuous local narration', () => {
     await act(async () => {});
     fireEvent.error(document.querySelector('audio')!);
     await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(1250); });
     expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Retry audio' }));
     await act(async () => {});
