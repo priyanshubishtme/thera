@@ -73,16 +73,17 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
 
       </div>
       {!backTo && (
-        <nav aria-label={copy.home.explore} className="hidden items-center gap-4 text-sm font-bold md:flex">
+        <nav aria-label={copy.home.explore} className="hidden items-center gap-4 text-sm font-bold lg:flex">
           <Link className="py-3 hover:underline" to="#paths" replace>{copy.home.journeys}</Link>
           <Link className="py-3 hover:underline" to="#guide" replace>{copy.home.guide}</Link>
           <Link className="py-3 hover:underline" to="/lessons">Lessons</Link>
+          <Link className="py-3 hover:underline" to="/journal">Journal</Link>
           <Link className="py-3 hover:underline" to="/history">History</Link>
           <Link className="py-3 hover:underline" to="/about">{copy.nav.about}</Link>
         </nav>
       )}
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-        {!backTo && <details className="md:hidden"
+        {!backTo && <details className="lg:hidden"
           onKeyDown={event => {
             if (event.key !== 'Escape' || !event.currentTarget.open) return;
             event.currentTarget.open = false;
@@ -98,7 +99,8 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#paths">Journeys</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/#guide">How it works</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/lessons">Lessons</Link>
-            <Link className="min-h-12 px-3 py-3 font-bold" to="/history">History</Link>
+            <Link className="min-h-12 px-3 py-3 font-bold" to="/journal">Journal</Link>
+          <Link className="min-h-12 px-3 py-3 font-bold" to="/history">History</Link>
             <Link className="min-h-12 px-3 py-3 font-bold" to="/about">About and research</Link>
           </nav>
         </details>}

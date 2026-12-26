@@ -1,3 +1,4 @@
+import { JournalScreen } from '../screens/JournalScreen';
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { RouteErrorBoundary } from '../components/RouteErrorBoundary';
@@ -29,6 +30,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={guarded(<HomeScreen />)} />
+        <Route path="journal" element={guarded(<JournalScreen />)} />
         <Route path="search" element={guarded(<SearchScreen />)} />
         <Route path="lessons/:slug" element={guarded(<LessonScreen />)} />
         <Route path="lessons" element={guarded(<LessonsScreen />)} />
