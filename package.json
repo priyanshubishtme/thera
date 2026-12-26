@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "validate:evidence": "node scripts/validate-evidence.mjs",
     "validate:evidence:preview": "node scripts/validate-evidence.mjs --allow-unchecked",
+    "test:diary": "node scripts/diary-check.mjs",
     "test:browser": "node scripts/browser-check.cjs"
   },
   "dependencies": {

@@ -26,6 +26,8 @@ const { chromium } = require('playwright-core');
           '/',
           '/lessons',
           '/history',
+          '/journal',
+          '/community',
           '/search',
           '/surveys',
           '/sources',
@@ -171,7 +173,7 @@ const { chromium } = require('playwright-core');
         await p.reload();
         await p.getByText(/Play a story, explore/).waitFor();
         assert.deepEqual(errors, []);
-        console.log(width, '39 pages passed');
+        console.log(width, '41 pages passed');
       }),
     );
   } finally {
