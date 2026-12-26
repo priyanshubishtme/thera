@@ -134,6 +134,7 @@ describe('back buttons and story controls', () => {
     await user.click(screen.getByRole('link', { name: 'Home' }));
     await user.click(screen.getByRole('link', { name: /Resume Stage Freeze/ }));
     expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Journey menu' }));
     await user.click(screen.getByRole('link', { name: 'Journey overview' }));
     await user.click(screen.getByRole('link', { name: 'All journeys' }));
     await user.click(screen.getByRole('link', { name: /^Overthinking/ }));
@@ -153,6 +154,7 @@ describe('back buttons and story controls', () => {
     expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Exercise' }));
     expect(screen.getAllByRole('checkbox')[1]).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Journey menu' }));
     await user.click(screen.getByRole('link', { name: 'Journey overview' }));
     expect(screen.getByRole('link', { name: 'Watch the story' })).toHaveAttribute('href', '/path/stage/story');
   });

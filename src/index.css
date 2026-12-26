@@ -280,3 +280,33 @@
 
 html { scroll-padding-top: 8rem; }
 #paths, #guide, .study-card { scroll-margin-top: 0; }
+
+.story-cover {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-items: center;
+}
+.story-cover svg { width: 100%; height: auto; }
+.path-tile, .lesson-tile {
+  transition: transform .24s ease, box-shadow .24s ease;
+}
+.path-tile .story-cover, .lesson-tile svg {
+  transition: transform .45s cubic-bezier(.2,.75,.25,1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.path-tile,.lesson-tile):hover {
+    box-shadow: 0 16px 36px -12px rgb(24 71 68 / .24);
+    transform: translateY(-3px);
+  }
+  .path-tile:hover .story-cover, .lesson-tile:hover svg {
+    transform: scale(1.035);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-enter { animation: lesson-enter .32s ease-out; }
+  @keyframes lesson-enter {
+    from { transform: translateY(8px); opacity: .6; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+}

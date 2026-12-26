@@ -10,7 +10,7 @@ import { copy } from '../content/copy.en';
 import { EXERCISES } from '../content/exercises';
 import { getPath } from '../content/paths';
 import { loadRating, saveRatingBefore } from '../lib/progress';
-import { SceneIllustration } from '../visuals/SceneIllustration';
+import { MoonStory, nightHour } from '../visuals/MoonStory';
 import { JourneyCheckIn } from '../components/JourneyCheckIn';
 import { ActivityIcon } from '../components/JourneyNav';
 
@@ -50,8 +50,10 @@ export function PathIntroScreen() {
           <Link to="/#paths" className="mb-3 inline-flex min-h-11 items-center gap-2 font-bold hover:underline">
             <span aria-hidden="true">←</span> {copy.steps.all}
           </Link>
-          <div className="aspect-[2.55] overflow-hidden rounded-card bg-night md:aspect-[1.9]">
-            <VisualBoundary fallback={null}><SceneIllustration pathId={path.id} sceneIndex={0} /></VisualBoundary>
+          <div className="aspect-video overflow-hidden rounded-card bg-night">
+            <VisualBoundary fallback={null}><div className="story-cover" data-visual="still">
+                        <MoonStory path={path.id} beat={path.id==='ask'?1:5} t={path.id==='overthinking'?.8:.44} tone="auto" night={nightHour(new Date().getHours())}/>
+                      </div></VisualBoundary>
           </div>
           <h1 className="mt-5 font-display text-5xl leading-none tracking-tight text-teal-deep lg:text-7xl">{path.title}</h1>
           <p className="mt-3 max-w-md text-lg leading-relaxed text-[#435956]">{copy.intro.goals[path.id]}</p>

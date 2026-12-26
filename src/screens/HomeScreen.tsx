@@ -6,7 +6,7 @@ import { copy } from '../content/copy.en';
 import { PATHS, getPath } from '../content/paths';
 import { shouldReduceMotion } from '../lib/settings';
 import { DawnHero } from '../visuals/DawnHero';
-import { SceneIllustration } from '../visuals/SceneIllustration';
+import { MoonStory, nightHour } from '../visuals/MoonStory';
 
 function Arrow({ down = false }: { down?: boolean }) {
   return (
@@ -68,12 +68,14 @@ export function HomeScreen() {
           </h2>
           <ul className="mt-6 grid gap-5 md:grid-cols-3">
             {PATHS.map((path) => (
-              <li key={path.id} className="flex flex-col overflow-hidden rounded-[24px] bg-white shadow-soft ring-1 ring-teal/10">
+              <li key={path.id} className="path-tile flex flex-col overflow-hidden rounded-[24px] bg-white shadow-soft ring-1 ring-teal/10">
                 <Link to={`/path/${path.id}`}
                   className="group flex flex-1 flex-col hover:bg-teal/5">
-                  <div className="relative aspect-[2.3] overflow-hidden bg-night">
+                  <div className="relative aspect-video overflow-hidden bg-night">
                     <VisualBoundary fallback={null}>
-                      <SceneIllustration pathId={path.id} sceneIndex={0} />
+                      <div className="story-cover" data-visual="still">
+                        <MoonStory path={path.id} beat={path.id==='ask'?1:5} t={path.id==='overthinking'?.8:.44} tone="auto" night={nightHour(new Date().getHours())}/>
+                      </div>
                     </VisualBoundary>
                   </div>
                   <div className="flex flex-1 flex-col p-5 lg:p-6">

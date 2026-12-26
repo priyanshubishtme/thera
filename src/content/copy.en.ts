@@ -81,7 +81,7 @@ export const copy = {
     ],
     sub: "Short stories and guided exercises for moments when you freeze, hold back or overthink.",
     choosePath: 'Choose a path',
-    pathsHeading: 'What’s on your mind?',
+    pathsHeading: 'Choose a path',
     cardAction: 'Explore journey',
     reassurance: "There is no sign-up. You can skip any step. Your writing stays on this device.",
   },

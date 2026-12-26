@@ -1,3 +1,4 @@
+import { PathMenu } from './PathMenu';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { copy } from '../content/copy.en';
 import { HelpButton } from './HelpButton';
@@ -34,7 +35,7 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
 
   return (
     <header className={`sticky top-0 z-30 border-b ${onDark ? 'border-white/10 bg-night/95' : 'border-teal/10 bg-cream/95'} backdrop-blur-xl`}>
-      <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-1 px-3 py-1 sm:px-6">
+      <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-1 px-1.5 py-1 sm:px-6">
       <div className="flex min-w-0 items-center gap-1 sm:gap-4">
       {backTo ? (
         <button
@@ -70,14 +71,6 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
         </Link>
       )}
 
-      {path && inJourney && (
-        <Link to={`/path/${path.id}`} aria-label={copy.steps.overview}
-          className="flex min-h-11 min-w-0 items-center gap-1 text-sm font-bold hover:underline sm:border-l sm:border-current/20 sm:pl-5 sm:text-base">
-          <span className="hidden md:inline">{path.title} ·</span>
-          <span>{copy.nav.overview}</span>
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 6L8 10L12 6"/></svg>
-        </Link>
-      )}
       </div>
       {!backTo && (
         <nav aria-label={copy.home.explore} className="hidden items-center gap-4 text-sm font-bold md:flex">
@@ -118,7 +111,7 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
         {location.pathname !== '/settings' && <Link
           to="/settings"
           aria-label={copy.nav.settings}
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-sm transition-colors ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-2 sm:px-3 text-sm font-medium shadow-sm transition-colors ${
             onDark
               ? 'border-cream/30 bg-white/10 text-cream hover:border-cream/60'
               : 'border-teal/25 bg-white text-teal hover:border-teal/50'
@@ -139,6 +132,7 @@ export function Header({ backTo, tone = 'light' }: HeaderProps) {
           </svg>
           <span className="hidden sm:inline">{copy.nav.settings}</span>
         </Link>}
+        {path && inJourney && <PathMenu path={path}/>}
       </div>
       </div>
       {path && inJourney && <JourneyNav id={path.id} dark={onDark} />}
