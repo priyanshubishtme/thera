@@ -51,3 +51,18 @@ it('can finish directly after the main exercise', () => {
   open('/path/ask/exercise');
   expect(screen.getByRole('link',{name:'Finish here'})).toHaveAttribute('href','/path/ask/done');
 });
+
+it('runs guided steps inside the selected lesson and preserves the answer', () => {
+  open('/lessons/exam-pressure');
+  fireEvent.click(screen.getByText('Open one practice question'));
+  fireEvent.click(screen.getByText('Try a guided exercise'));
+  fireEvent.click(screen.getByText('Next step'));
+  fireEvent.click(screen.getByText('Close exercise'));
+  fireEvent.click(screen.getByText('Try a guided exercise'));
+  expect(screen.getByText('Step 2 of 3')).toBeVisible();
+  fireEvent.click(screen.getByText('Next step'));
+  fireEvent.click(screen.getByText('Finish exercise'));
+  expect(screen.getByText('Exercise complete')).toBeVisible();
+  expect(screen.getByText(/clear place to begin/)).toBeVisible();
+  expect(screen.getByRole('heading',{level:1})).toHaveTextContent('Exam pressure');
+});

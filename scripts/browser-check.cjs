@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const port = Number(process.env.THERA_TEST_PORT || 5198);
+assert.ok(Number.isInteger(port) && port>0 && port<65536);
 const { chromium } = require('playwright-core');
 (async () => {
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
@@ -14,7 +16,7 @@ const { chromium } = require('playwright-core');
         p.on('pageerror', (e) => errors.push(e.message));
         const button = (name) => p.getByRole('button', { name, exact: true });
         const go = async (path) => {
-          await p.goto('http://127.0.0.1:5198' + path);
+          await p.goto('http://127.0.0.1:' + port + path);
           await p.locator('h1').first().waitFor();
         };
         await go('/');
@@ -143,13 +145,14 @@ const { chromium } = require('playwright-core');
             }
           }
           if(i===0){
-            await p.getByRole('link',{name:/Try a guided exercise/}).click();
-            await p.waitForURL('**/exercise');
-            await button('Journey menu').click();
-            await p.getByRole('link',{name:'Journey overview'}).waitFor();
-            await p.keyboard.press('Escape');
-            await button('Back').click();
-            await p.waitForURL('**/lessons/*');
+            const url=p.url();
+            await button('Try a guided exercise').click();
+            await button('Next step').click();
+            await button('Next step').click();
+            await button('Finish exercise').click();
+            await p.getByText('Exercise complete',{exact:true}).waitFor();
+            assert.equal(p.url(),url);
+            await button('Close exercise').click();
             assert.ok(await p.locator('audio').first().evaluate(el=>el.paused));
           }
           await button('Back').click();

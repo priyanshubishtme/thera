@@ -1,3 +1,4 @@
+import { MediaIcon } from './MediaIcon';
 import { record } from '../app/activity';
 import { useEffect, useRef, useState } from 'react';
 import { useVisits, useVisitState } from '../app/visit';
@@ -95,7 +96,7 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
           </button>)}
         </div>
       </fieldset>}
-      <div className="on-dark story-screen overflow-hidden rounded-xl bg-teal-deep text-cream shadow-card"
+      <div className="story-screen cinema"
         tabIndex={0} role="group" aria-label="Story playback. Space to play or pause, arrows to seek five seconds, M for sound."
         onKeyDown={event => {
           if (event.target !== event.currentTarget) return;
@@ -113,36 +114,33 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
             <Film slug={story.pathId} night={night || story.pathId==='overthinking'} tone={tone}
               speed={speed} seconds={position} playing={playing} still={still}/>
           </VisualBoundary>
-          <span className="absolute left-3 top-3 rounded-full bg-teal-deep/95 px-3 py-1 text-xs font-bold">
+          <span className="absolute left-3 top-3 rounded-full bg-black/70 text-white px-3 py-1 text-xs font-bold">
             {index < 2 ? 'The beginning' : index < 4 ? 'The difficult moment' : 'A way forward'}
           </span>
           <button type="button" aria-label={playing ? 'Pause film' : 'Play film'}
-            className="absolute inset-0 grid place-items-center focus-visible:outline-peach focus-visible:-outline-offset-4"
-            onClick={playing ? pause : play}>
-            {!playing && <span aria-hidden="true" className="absolute right-3 top-3 grid h-11 w-11 sm:h-14 sm:w-14 place-items-center rounded-full border-2 border-white/70 bg-teal-deep/90 text-xl text-white shadow-card">
-              {finished ? '↺' : '▶'}
-            </span>}
+            className="film-hit" onClick={playing ? pause : play}>
+            {!playing&&<span><MediaIcon name={finished?'replay':'play'}/></span>}
           </button>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-5 sm:pb-5" aria-live="polite" aria-atomic="true">
-            {showCaptions && <p className="max-w-[36em] rounded-lg bg-black/80 px-3 py-1 text-center text-sm font-medium leading-snug text-white sm:text-xl">{scene.caption}</p>}
+          <div className="pointer-events-none" aria-live="polite" aria-atomic="true">
+            {showCaptions && <p className="film-subtitle">{scene.caption}</p>}
           </div>
         </div>
-        <div className="bg-[#102329] px-2 pb-2 sm:px-4">
+        <div className="film-bar">
           <div className="flex items-center gap-3">
             <input aria-label="Story progress" type="range" min="0" max={timeline.duration} step="0.25" value={position}
               aria-valuetext={`${time(position)} of ${time(timeline.duration)}`}
               onChange={event => seek(Number(event.target.value))} className="h-11 min-w-0 flex-1 accent-peach" />
             <span className="text-xs tabular-nums">{time(position)} / {time(timeline.duration)}</span>
           </div>
-          <div className="flex items-center justify-between gap-1">
-            <button className={control + ' bg-cream !text-teal-deep hover:!bg-peach'} onClick={playing ? pause : play}
+          <div className="film-tools">
+            <button className={control} onClick={playing ? pause : play}
               aria-label={playing ? 'Pause story' : finished ? 'Replay story' : 'Play story'}>
-              {playing ? 'Ⅱ' : finished ? '↺' : '▶'}
+              <MediaIcon name={playing?'pause':finished?'replay':'play'}/>
             </button>
             <button className={control} onClick={() => seek(timeline.starts[index - 1])} disabled={index === 0}
-              aria-label="Previous scene">❮</button>
+              aria-label="Previous scene"><MediaIcon name="previous"/></button>
             <button className={control} onClick={() => seek(timeline.starts[index + 1])} disabled={index === 5}
-              aria-label="Next scene">❯</button>
+              aria-label="Next scene"><MediaIcon name="next"/></button>
             <button className={control} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}
               onClick={() => setSound(value => !value)}>
               <svg aria-hidden="true" viewBox="0 0 24 24" className="mx-auto h-6 w-6" stroke="currentColor" strokeWidth="2" fill="none">
@@ -151,14 +149,14 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
               </svg>
             </button>
             <button className={control} aria-label="Captions" aria-pressed={showCaptions}
-              disabled={!sound || failed} onClick={() => setCaptions(value => !value)}>CC</button>
+              disabled={!sound || failed} onClick={() => setCaptions(value => !value)}><MediaIcon name="captions"/></button>
             {document.fullscreenEnabled && <button className={control} aria-label="Toggle fullscreen"
               onClick={async event => {
                 try {
                   if (document.fullscreenElement) await document.exitFullscreen();
                   else await event.currentTarget.closest('.story-screen')?.requestFullscreen();
                 } catch { setFullError(true); }
-              }}>⛶</button>}
+              }}><MediaIcon name="expand"/></button>}
           </div>
           {fullError && <p role="alert">Fullscreen is unavailable in this browser.</p>}
         </div>

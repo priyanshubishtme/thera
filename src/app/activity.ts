@@ -5,12 +5,12 @@ import type { Visits } from './visit';
 
 export const labels = {
   story:'Story played', lesson:'Lesson opened', audio:'Lesson audio played',
-  exercise:'Exercise step tried', practice:'Practice step marked', done:'Summary opened'
+  guided:'Lesson exercise tried', exercise:'Exercise step tried', practice:'Practice step marked', done:'Summary opened'
 };
 export type Entry = {kind:keyof typeof labels; id:string; at:number};
 const key='mt:v1:activity';
 export function resource(entry:Entry) {
-  if (entry.kind==='lesson'||entry.kind==='audio') {
+  if (entry.kind==='lesson'||entry.kind==='audio'||entry.kind==='guided') {
     const lesson=lessons.find(l=>l.slug===entry.id);
     return lesson && {title:lesson.title,to:'/lessons/'+lesson.slug};
   }

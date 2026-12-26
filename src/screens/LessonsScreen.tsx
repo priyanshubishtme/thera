@@ -64,7 +64,7 @@ export function LessonsScreen() {
           <Link to={url} className="flex flex-1 flex-col">
             <div className="relative aspect-video overflow-hidden">
               <Poster slug={lesson.slug}/>
-              <span className="absolute bottom-3 right-3 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">0:18</span>
+              <span className="absolute bottom-3 right-3 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">Q&amp;A</span>
             </div>
             <div className="px-5 pt-5">
               <h2 className="font-heading text-2xl font-bold leading-tight">{lesson.title}</h2>
