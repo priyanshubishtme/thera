@@ -262,6 +262,7 @@
 }
 
 .illustration[data-motion="paused"] * { animation-play-state: paused !important; }
+.illustration[data-motion="playing"] .story-joint { transition: transform 260ms linear; }
 @keyframes drift-up { to { transform: translate(6px, -11px); } }
 @keyframes breathe { to { transform: scaleY(1.035); } }
 @keyframes widen { from { transform: scaleX(.62); opacity: .1; } }

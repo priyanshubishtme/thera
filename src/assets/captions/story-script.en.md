@@ -15,64 +15,64 @@ Captions stay on by default and always match the text below.
 
 ## Path: stage (Stage Freeze)
 
-### Scene 1 — `stage-1.mp3` (22 s)
+### Scene 1 — `stage-1.mp3` (6 s)
 "Your name is called. You stand up."
 
-### Scene 2 — `stage-2.mp3` (22 s)
+### Scene 2 — `stage-2.mp3` (6 s)
 "Every face turns towards you."
 
-### Scene 3 — `stage-3.mp3` (22 s)
+### Scene 3 — `stage-3.mp3` (6 s)
 "The first line you practised is suddenly gone."
 
-### Scene 4 — `stage-4.mp3` (22 s)
+### Scene 4 — `stage-4.mp3` (7 s)
 "Your heart is loud. A few seconds feel very long."
 
-### Scene 5 — `stage-5.mp3` (22 s)
+### Scene 5 — `stage-5.mp3` (6 s)
 "Going blank can happen to people who have prepared."
 
-### Scene 6 — `stage-6.mp3` (22 s)
+### Scene 6 — `stage-6.mp3` (7 s)
 "You don't have to be fearless. You can try one small step."
 
 ---
 
 ## Path: ask (Hesitant to Ask)
 
-### Scene 1 — `ask-1.mp3` (22 s)
+### Scene 1 — `ask-1.mp3` (6 s)
 "The teacher finishes. 'Any questions?'"
 
-### Scene 2 — `ask-2.mp3` (22 s)
+### Scene 2 — `ask-2.mp3` (6 s)
 "You have one. You have had it for five minutes."
 
-### Scene 3 — `ask-3.mp3` (22 s)
+### Scene 3 — `ask-3.mp3` (6 s)
 "What if it sounds silly?"
 
-### Scene 4 — `ask-4.mp3` (22 s)
+### Scene 4 — `ask-4.mp3` (6 s)
 "Your hand stays on the desk. The class moves on."
 
-### Scene 5 — `ask-5.mp3` (22 s)
+### Scene 5 — `ask-5.mp3` (6 s)
 "Many students hold questions back."
 
-### Scene 6 — `ask-6.mp3` (22 s)
+### Scene 6 — `ask-6.mp3` (6 s)
 "Today you only need to put the question into words."
 
 ---
 
 ## Path: overthinking (Overthinking)
 
-### Scene 1 — `overthinking-1.mp3` (22 s)
+### Scene 1 — `overthinking-1.mp3` (6 s)
 "The conversation ended hours ago."
 
-### Scene 2 — `overthinking-2.mp3` (22 s)
+### Scene 2 — `overthinking-2.mp3` (6 s)
 "In your head, it is still going."
 
-### Scene 3 — `overthinking-3.mp3` (22 s)
+### Scene 3 — `overthinking-3.mp3` (6 s)
 "Did I say it wrong? What did they think?"
 
-### Scene 4 — `overthinking-4.mp3` (22 s)
+### Scene 4 — `overthinking-4.mp3` (6 s)
 "You replay it again, hoping to feel sure."
 
-### Scene 5 — `overthinking-5.mp3` (22 s)
+### Scene 5 — `overthinking-5.mp3` (6 s)
 "The thought can be there without being solved tonight."
 
-### Scene 6 — `overthinking-6.mp3` (22 s)
+### Scene 6 — `overthinking-6.mp3` (6 s)
 "You can set it down for a while and come back."

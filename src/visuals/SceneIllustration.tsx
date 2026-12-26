@@ -4,6 +4,7 @@ import type { PathId } from '../content/paths';
 type Props = {
   pathId: PathId;
   sceneIndex: number;
+  progress?: number;
   motion?: 'playing' | 'paused' | 'still';
 };
 
@@ -14,9 +15,15 @@ const palettes = {
 };
 
 // Each scene is drawn in layers. Motion is opt-in and follows the player.
-export function SceneIllustration({ pathId, sceneIndex: n, motion = 'still' }: Props) {
+export function SceneIllustration({ pathId, sceneIndex: n, motion = 'still', progress, }: Props) {
   const id = useId().replace(/:/g, '');
   const palette = palettes[pathId];
+  const t = motion === 'still' || progress === undefined ? 0 : Math.min(1, Math.max(0, progress));
+  const ease = t*t*(3-2*t);
+  const zoom = [1,1.12,1.21,1.33,1.18,1.09,1];
+  const scale = progress === undefined || motion === 'still' ? 1 : zoom[n]+(zoom[n+1]-zoom[n])*ease;
+  const anchor = {stage:'50% 42%', ask:'47% 48%', overthinking:'39% 54%'}[pathId];
+  const transition = motion === 'playing' ? 'transform 260ms linear' : 'none';
   return (
     <svg aria-hidden="true" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"
       data-visual={motion === 'still' ? 'still' : 'animated'}
@@ -33,25 +40,31 @@ export function SceneIllustration({ pathId, sceneIndex: n, motion = 'still' }: P
           <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" />
         </filter>
       </defs>
+      <g style={{transform: 'scale('+scale+')', transformOrigin: anchor, transition}}>
       <rect width="640" height="360" fill={`url(#${id})`} />
-      {pathId === 'stage' && <Stage n={n} glow={id + 'light'} />}
-      {pathId === 'ask' && <Classroom n={n} />}
-      {pathId === 'overthinking' && <Midnight n={n} glow={id + 'light'} />}
+      {pathId === 'stage' && <Stage n={n} glow={id + 'light'} t={ease} />}
+      {pathId === 'ask' && <Classroom n={n} t={ease} />}
+      {pathId === 'overthinking' && <Midnight n={n} glow={id + 'light'} t={ease} />}
       <g className="motes" fill="#fff1c6">
         {Array.from({ length: 31 }, (_, i) => (
           <circle key={i} cx={(i * 113) % 640} cy={18 + (i * 47) % 190} r={.6 + i % 3 * .55} opacity=".65" />
         ))}
+      </g>
       </g>
       <rect width="640" height="360" filter={`url(#${id}texture)`} opacity=".09" />
     </svg>
   );
 }
 
-function Stage({ n, glow }: { n: number; glow: string }) {
+function Stage({ n, glow, t }: { n: number; glow: string; t: number }) {
   return (
     <>
       <circle cx="320" cy="173" r="223" fill={`url(#${glow})`} opacity={n === 2 ? .24 : 1} />
       <path d="M0 276H640V360H0Z" fill="#552e43" />
+      {Array.from({length: 12}, (_,i) => <path key={i} d={`M${35+i*52} 276L${-169+i*89} 360`} stroke="#341b37" strokeWidth="2" opacity=".6" />)}
+      {[-1,1].map(side => <g key={side} className="story-joint" style={{transform:'rotate('+side*(n===0 ? 14*(1-t) : 0)+'deg)', transformOrigin:'320px 260px'}}>
+        <path d={`M${320+side*175} 0h42L389 278H246Z`} fill="#fff6d5" opacity=".13"/>
+      </g>)}
       <ellipse cx="320" cy="280" rx="195" ry="16" fill="#ed9664" />
       <g className="spotlight" fill="#ffedbf" opacity={n === 2 ? .16 : .45}>
         <path d="M279 0L131 279Q300 301 509 279L361 0Z" />
@@ -67,17 +80,21 @@ function Stage({ n, glow }: { n: number; glow: string }) {
           </g>
         </g>
       ))}
-      <g transform={n === 5 ? 'translate(23 0)' : ''}>
+      <g className="story-joint" style={{transform:'translateX('+(n===5 ? 23*t : 0)+'px)'}}>
         <path d="M295 199L302 272L288 277H316L321 215L330 276H357L342 269L346 202Z" fill="#282339" />
         <g className="speaker">
           <path d="M308 129L311 105H329L333 133" fill="#995135" />
           <path d="M301 95Q299 117 318 119Q335 121 339 94L333 82H302Z" fill="#bd7050" />
           <path d="M301 106Q290 103 294 90Q287 76 304 74Q312 58 328 70Q352 63 345 89L338 102L335 86Q309 94 303 88Z" fill="#352539" />
           <path d="M310 101h2m13 0h2" stroke="#342539" strokeWidth="3" strokeLinecap="round" />
+          <path d={n===5 ? 'M314 110q5 5 10 0' : 'M315 111h7'} stroke="#743832" strokeWidth="1.6" fill="none" strokeLinecap="round"/>
           <path d="M310 123Q318 131 332 123Q358 128 365 183L349 187L343 160L349 210Q324 217 291 209L295 161L284 189L269 183Q281 127 310 123" fill="#245a5a" />
           <path d="M291 210L295 157L300 187L327 212Z" fill="#164345" />
           <path d="M271 184L276 200Q283 208 287 199L283 187M351 187L354 201Q362 210 364 199L363 184" fill="#b86b4d" />
-          {n === 4 && <path d="M351 181l30 -6l8 43l-34 3Z" fill="#fff4d0" />}
+          {n >= 4 && <g className="story-joint" style={{transformOrigin:'356px 195px',transform:'rotate('+(n===4 ? 20-30*t : -10+20*t)+'deg)'}}>
+            <path d="M351 181l30 -6l8 43l-34 3Z" fill="#fff4d0" />
+            <path d="M358 189l18 -3m-17 9l16 -3m-15 10l11 -2" stroke="#9d634c" strokeWidth="2"/>
+          </g>}
           {n === 3 && <path className="heartbeat" d="M319 162C283 137 318 130 319 143C327 126 353 143 319 162" fill="#ffab89" />}
         </g>
       </g>
@@ -93,12 +110,15 @@ function Stage({ n, glow }: { n: number; glow: string }) {
   );
 }
 
-function Classroom({ n }: { n: number }) {
+function Classroom({ n, t }: { n: number; t: number }) {
   return (
     <>
       <circle cx="128" cy="126" r="51" fill="#fff6cd" />
       <path d="M0 182Q124 96 256 194L427 79V330H0" fill="#7aafa0" />
       <path d="M0 215Q137 120 345 220V318H0Z" fill="#447a72" />
+      <g className="story-joint" style={{transform:'translate('+((n+t)*40)+'px,'+(-5*(n+t))+'px)'}} stroke="#325457" fill="none" strokeWidth="2.5" strokeLinecap="round">
+        <path d="M47 63q7 -2 12 5q3 -9 11 -11M21 47q6 0 9 4q3 -6 9 -7"/>
+      </g>
       <path d="M38 0V241M191 0V241M0 75H362M0 242H356" stroke="#335854" strokeWidth="14" />
       <path d="M360 0H640V324H360Z" fill="#e6be8c" />
       <rect x="391" y="30" width="297" height="163" rx="6" fill="#245554" stroke="#975c41" strokeWidth="10" />
@@ -115,14 +135,15 @@ function Classroom({ n }: { n: number }) {
       <path d="M316 253L421 236L468 262L348 266Z" fill="#fff6d7" />
       <g transform="translate(267 0)">
         <path d="M-55 256Q-44 167 11 174Q74 167 97 240L130 247L121 269H18Z" fill="#cb5739" />
-        <g transform={n === 2 ? 'rotate(13 16 180)' : ''}>
+        <g className="story-joint" style={{transformOrigin:'16px 180px', transform:'rotate('+(n===2 ? 13*t : n===3 ? 13*(1-t) : n===5 ? 9*t : 0)+'deg)'}}>
           <path d="M-1 181L9 135H41L38 181Z" fill="#a8573a" />
           <path d="M-4 121Q57 78 58 136L66 146L58 150Q58 181 29 165Z" fill="#bf704a" />
           <path d="M42 134h4" stroke="#362e40" strokeWidth="4" strokeLinecap="round" />
           <path d="M-19 169Q-49 112 -5 89Q55 65 64 118Q36 110 23 139L16 129Q1 131 16 150L9 168Z" fill="#23323a" />
           <circle cx="-29" cy="112" r="25" fill="#23323a" />
         </g>
-        <g className={n === 3 ? 'hesitate' : ''}>
+        {n===5 && <path d="M142 260l38 -3" pathLength="1" strokeDasharray="1" strokeDashoffset={1-t} stroke="#40585a" strokeWidth="2"/>}
+        <g className={n === 3 ? 'hesitate' : 'story-joint'} style={n===5 ? {transform:'translateX('+24*t+'px)'} : undefined}>
           <path d="M119 248Q153 232 159 258H120Z" fill="#b36142" />
           <path d="M129 222L155 261" stroke="#2c4240" strokeWidth="5" />
         </g>
@@ -140,11 +161,15 @@ function Classroom({ n }: { n: number }) {
   );
 }
 
-function Midnight({ n, glow }: { n: number; glow: string }) {
+function Midnight({ n, glow, t }: { n: number; glow: string; t: number }) {
   return (
     <>
+      <g className="story-joint" style={{transform:'translate('+((n+t)*5)+'px,'+(-4*(n+t))+'px)'}}>
       <circle cx="457" cy="110" r="91" fill={`url(#${glow})`} opacity=".42" />
       <path d="M478 72A40 40 0 1 0 498 131A37 37 0 0 1 478 72" fill="#fff2bf" />
+      </g>
+      {Array.from({length: 24}, (_,i) => <path key={i} d={`M${134+i*73%413} ${15+i*37%114}v6m-3 -3h6`}
+        opacity={.55+.4*Math.sin(i+12*t)} stroke="#fff4cd" strokeWidth="1.4" />)}
       <path d="M0 174L88 140L207 205L390 134L486 186L590 157L640 168V285H0Z" fill="#363e70" />
       {Array.from({ length: 18 }, (_, i) => (
         <g key={i} transform={`translate(${40 * i} ${156 + i * 47 % 68})`}>
@@ -170,7 +195,7 @@ function Midnight({ n, glow }: { n: number; glow: string }) {
           {n === 3 && <path className="ink" d="M163 118C129 -21 372 15 337 96C300 175 206 132 296 95" />}
         </g>
       )}
-      {n >= 4 && <circle cx="571" cy="245" r="123" fill={`url(#${glow})`} opacity={n === 5 ? .35 : .9} />}
+      {n >= 4 && <circle cx="571" cy="245" r="123" fill={`url(#${glow})`} opacity={n === 5 ? .9-.85*t : .9*t} />}
       <path d="M538 250L551 214H588L600 250Z" fill={n === 4 ? '#ffe8aa' : '#a66d72'} />
       <path d="M570 250V279" stroke="#b78c79" strokeWidth="5" />
     </>

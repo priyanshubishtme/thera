@@ -15,6 +15,7 @@ export function StoryPlayer({ story }: { story: Story }) {
   const [position, setPosition] = useVisitState('position', 0);
   const [voice, setVoice] = useVisitState('voice', 'male');
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const [sound, setSound] = useState(() => loadSettings().sound);
   const [captions, setCaptions] = useState(() => loadSettings().captions);
   const [failed, setFailed] = useState(false);
@@ -27,6 +28,8 @@ export function StoryPlayer({ story }: { story: Story }) {
   const finished = position >= timeline.duration;
   const index = Math.max(0, timeline.starts.filter(start => start <= position).length - 1);
   const scene = story.scenes[index];
+  const fraction = (position - timeline.starts[index]) /
+    ((timeline.starts[index + 1] ?? timeline.duration) - timeline.starts[index]);
 
   function pause() {
     request.current++;
@@ -50,6 +53,7 @@ export function StoryPlayer({ story }: { story: Story }) {
     pendingSeek.current = !finished && position > 0 ? position : null;
     audio.currentTime = finished ? 0 : position;
     audio.muted = !sound;
+    audio.playbackRate = speed;
     // Called directly from the user's click, retaining browser playback permission.
     audio.play().then(() => {
       if (token === request.current) setFailed(false);
@@ -66,9 +70,9 @@ export function StoryPlayer({ story }: { story: Story }) {
   }, []);
   useEffect(() => {
     if (!playing || !failed) return;
-    const timer = window.setInterval(() => setPosition(value => Math.min(timeline.duration, value + 0.25)), 250);
+    const timer = window.setInterval(() => setPosition(value => Math.min(timeline.duration, value + 0.25 * speed)), 250);
     return () => window.clearInterval(timer);
-  }, [playing, failed, timeline.duration]);
+  }, [playing, failed, timeline.duration, speed]);
   useEffect(() => { if (finished) pause(); }, [finished]);
   const showCaptions = captions || !sound || failed;
   const control = 'min-h-11 min-w-11 disabled:opacity-40 rounded-xl px-3 text-sm font-bold hover:bg-white/15 focus-visible:outline-peach';
@@ -81,13 +85,20 @@ export function StoryPlayer({ story }: { story: Story }) {
             <AnimatePresence initial={false}>
               <motion.div key={index} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.65 }}>
-                <SceneIllustration pathId={story.pathId} sceneIndex={index} motion={still ? 'still' : playing ? 'playing' : 'paused'} />
+                <SceneIllustration pathId={story.pathId} sceneIndex={index} progress={fraction} motion={still ? 'still' : playing ? 'playing' : 'paused'} />
               </motion.div>
             </AnimatePresence>
           </VisualBoundary>
           <span className="absolute left-3 top-3 rounded-full bg-teal-deep/95 px-3 py-1 text-xs font-bold">
             {index < 2 ? 'The beginning' : index < 4 ? 'The difficult moment' : 'A way forward'}
           </span>
+          <button type="button" aria-label={playing ? 'Pause illustrated scene' : 'Play illustrated scene'}
+            className="absolute inset-0 grid place-items-center focus-visible:outline-peach focus-visible:-outline-offset-4"
+            onClick={playing ? pause : play}>
+            {!playing && <span aria-hidden="true" className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full border-2 border-white/70 bg-teal-deep/90 text-xl text-white shadow-card">
+              {finished ? '↺' : '▶'}
+            </span>}
+          </button>
         </div>
         <div className="flex min-h-24 items-center justify-center px-5 py-4 text-center" aria-live="polite" aria-atomic="true">
           {showCaptions ? <p className="font-heading text-lg font-bold sm:text-xl">{scene.caption}</p> : <p>Captions hidden</p>}
@@ -126,7 +137,10 @@ export function StoryPlayer({ story }: { story: Story }) {
           onError={() => setFailed(true)}
           onStalled={() => { audioRef.current?.pause(); setFailed(true); }}
           onEnded={() => { setPosition(timeline.duration); pause(); }}
-          onLoadedMetadata={() => { if (audioRef.current) audioRef.current.currentTime = pendingSeek.current ?? position; }} />
+          onLoadedMetadata={event => {
+            event.currentTarget.playbackRate = speed;
+            event.currentTarget.currentTime = pendingSeek.current ?? position;
+          }} />
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm font-bold text-teal">Narration voice
@@ -136,7 +150,16 @@ export function StoryPlayer({ story }: { story: Story }) {
             <option value="male">Male voice</option><option value="female">Female voice</option>
           </select>
         </label>
-        <span className="text-sm text-neutralink">Scene {index + 1} of 6</span>
+        <label className="flex items-center gap-2 text-sm font-bold text-teal">Playback speed
+          <select className="min-h-11 rounded-xl border border-teal/25 bg-white px-3" value={speed}
+            onChange={event => {
+              const rate = Number(event.target.value);
+              setSpeed(rate);
+              if (audioRef.current) audioRef.current.playbackRate = rate;
+            }}>
+            {[0.85, 1, 1.15, 1.25].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
+          </select>
+        </label>
       </div>
       <p className="mt-2 text-sm text-neutralink">
         {!playing && !finished && (position === 0 ? 'Press Play to begin. ' : 'Press Play to resume. ')}
@@ -150,9 +173,17 @@ export function StoryPlayer({ story }: { story: Story }) {
       {finished && <p role="status" className="mt-3 font-bold text-teal">Story complete. Take your time before continuing.</p>}
     </div>
     <section aria-labelledby="transcript-title" className="rounded-3xl border border-teal/15 bg-white p-5">
-      <h2 id="transcript-title" className="font-heading text-2xl font-bold text-teal">Story transcript</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="transcript-title" className="font-heading text-2xl font-bold text-teal">Story transcript</h2>
+        <span className="rounded-full bg-cream px-3 py-2 text-xs font-bold text-teal">Scene {index + 1} of 6</span>
+      </div>
+      <div aria-hidden="true" className="my-4 flex gap-1">{timeline.starts.map((start,i) =>
+        <span key={start} className="h-1.5 flex-1 overflow-hidden rounded-full bg-teal/10">
+          <span className="block h-full bg-teal" style={{ width: (i < index ? 100 : i === index ? fraction*100 : 0)+'%' }}/>
+        </span>)}</div>
       <p className="mb-4 mt-1 text-sm text-neutralink">Read at your own pace, or select a moment to jump there.</p>
       <ol className="space-y-1">{story.scenes.map((item, i) => <li key={item.id}>
+        {i % 2 === 0 && <p className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-widest text-accent">{['Arrival','The turning point','Next step'][i/2]}</p>}
         <button onClick={() => seek(timeline.starts[i])} aria-current={index === i ? 'true' : undefined}
           className={`flex min-h-14 w-full gap-3 rounded-xl p-3 text-left text-sm leading-relaxed ${index === i ? 'bg-teal text-white' : 'text-neutralink hover:bg-cream'}`}>
           <span className="sr-only">Go to scene {i + 1}: </span>

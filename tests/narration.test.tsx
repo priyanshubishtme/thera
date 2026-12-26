@@ -15,6 +15,16 @@ function open(path = 'stage') {
   return view.container.querySelector('audio')!;
 }
 describe('continuous local narration', () => {
+  it('plays from the picture and keeps the selected reading speed across voice changes', () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const audio = open();
+    fireEvent.change(screen.getByLabelText('Playback speed'), {target:{value:'0.85'}});
+    fireEvent.click(screen.getByRole('button', {name:'Play illustrated scene'}));
+    expect(screen.getByRole('button', {name:'Pause story'})).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Narration voice'),{target:{value:'female'}});
+    fireEvent.loadedMetadata(audio);
+    expect(audio.playbackRate).toBe(0.85);
+  });
   it('accepts a delayed first playback update after seeking', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const audio = open();
@@ -113,9 +123,12 @@ describe('continuous local narration', () => {
       for (const voice of ['male', 'female']) {
         expect(existsSync(`public/audio/${voice}/${story.pathId}-complete.mp3`)).toBe(true);
         story.scenes.forEach((scene, i) => {
-          expect(script).toContain(scene.caption);
+          const seconds = (timing.starts[i + 1] ?? timing.duration) - timing.starts[i];
+          const label = '### Scene ' + (i + 1) + ' — `' + scene.id + '.mp3` (' + seconds + ' s)';
+          expect(script.replace(/\r\n/g, '\n')).toContain(label + '\n"' + scene.caption + '"');
           expect(existsSync(`public/audio/${voice}/${scene.id}.mp3`)).toBe(true);
-          expect((timing.starts[i + 1] ?? timing.duration) - timing.starts[i]).toBeLessThanOrEqual(22);
+          expect(seconds).toBeGreaterThan(0);
+          expect(seconds).toBeLessThanOrEqual(22);
         });
       }
     }
