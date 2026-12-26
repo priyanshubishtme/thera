@@ -82,9 +82,9 @@ export function LessonPlayer({lesson,remember,mode}:Props) {
   const label=playing?'Pause lesson':position>=duration?'Replay lesson':position?'Resume lesson':'Listen to lesson';
   return <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
     <div className="min-w-0">
-      <section aria-label="Animated lesson" className="overflow-hidden rounded-3xl bg-teal-deep text-cream shadow-card">
+      <section aria-label="Lesson film" className="overflow-hidden rounded-xl bg-teal-deep text-cream shadow-card">
         <div className="relative">
-          <LessonScene path={lesson.path} slug={lesson.slug} auto={entry==='watch'} progress={started?progress:undefined}/>
+          <LessonScene path={lesson.path} slug={lesson.slug} auto={entry==='watch'} narrated={playing} rate={6/(breaks[part+1]-breaks[part])} progress={started?progress:undefined}/>
           {started && <p className="pointer-events-none absolute inset-x-2 bottom-2 mx-auto w-fit max-w-[94%] rounded-xl bg-black/80 px-3 py-1 text-center text-sm font-medium text-white sm:bottom-4 sm:text-lg">
             {reply && choice!==undefined?lesson.answers[choice]:lines[index]}
           </p>}
@@ -118,20 +118,20 @@ export function LessonPlayer({lesson,remember,mode}:Props) {
           {failed && <p role="alert">Audio unavailable. Read the lesson below or try again.</p>}
         </div>
       </section>
-      <section className="my-5 space-y-3 rounded-3xl bg-white p-5 leading-relaxed">
+      <section className="my-5 space-y-3 rounded-xl bg-white p-6 leading-relaxed">
         <h2 className="font-heading text-xl font-bold">The situation</h2>
         <p>{lesson.sceneText}</p><p>{lesson.read}</p>
-        <p className="rounded-xl bg-cream p-4 font-bold">{lesson.takeaway}</p>
+        <p className="rounded-xl border-l-2 border-accent bg-cream p-4 font-bold">{lesson.takeaway}</p>
         <Link className="inline-flex min-h-11 items-center underline" to={'/sources#'+lesson.source}>Related research and limits</Link>
         <p className="text-sm">This fictional example has not been studied.</p>
       </section>
     </div>
-    <section className="min-w-0 rounded-3xl border border-teal/10 bg-white p-5 shadow-soft">
+    <section className="min-w-0 rounded-xl border border-teal/15 bg-white p-6">
       <p className="eyebrow mb-4 text-accent">Your turn</p>
       <fieldset>
         <legend className="mb-3 font-heading text-xl font-bold">{lesson.prompt}</legend>
         {lesson.options.map((option,i)=><button key={option} aria-pressed={choice===i} onClick={()=>answer(i)}
-          className="mb-2 flex min-h-12 w-full items-center gap-3 rounded-2xl border border-teal/15 bg-cream p-3 text-left aria-pressed:bg-teal aria-pressed:text-white">
+          className="mb-2 flex min-h-12 w-full items-center gap-3 rounded-lg border border-teal/15 bg-white hover:bg-cream p-3 text-left aria-pressed:bg-teal aria-pressed:text-white">
           <strong aria-hidden="true">{i?'B':'A'}</strong><span>{option}</span>
         </button>)}
       </fieldset>

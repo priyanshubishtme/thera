@@ -26,7 +26,7 @@ export function MomentStudy({path}: {path:PathId}) {
       <div>
         <LessonScene path={path} slug="example"/>
         <div className="p-5">
-          <p className="eyebrow text-accent">Animated example · 12 seconds · Silent</p>
+          <p className="eyebrow text-accent">Film excerpt · 12 seconds · Silent</p>
           <h2 className="mt-2 font-heading text-2xl font-bold">{title}</h2>
           <p className="mt-2 text-sm">This is one possible pattern. Your reasons may be different.</p>
         </div>

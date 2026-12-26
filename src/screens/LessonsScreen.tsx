@@ -6,7 +6,7 @@ import { Header } from '../components/Header';
 import { LessonPlayer } from '../components/LessonPlayer';
 import { lessons } from '../content/lessons';
 import { matchesWords } from '../lib/search';
-import { LessonPoster } from '../visuals/LessonPoster';
+import { Poster } from '../visuals/Film';
 import { NotFoundScreen } from './NotFoundScreen';
 
 export function LessonScreen() {
@@ -45,13 +45,13 @@ export function LessonsScreen() {
   if (legacy) return <Navigate replace to={'/lessons/'+legacy.slug}/>;
   const results = lessons.filter(item => matchesWords(query, item.title, item.tags, item.read, item.sceneText, item.tryIt));
   return <><Header backTo="history" />
-    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-5 py-8">
-      <p className="eyebrow text-accent">Watch · Listen · Try</p>
-      <h1 className="my-3 font-display text-5xl">Short lessons</h1>
-      <p>Pick a moment. Each lesson has a short animation, a question and a guided exercise.</p>
-      <div className="my-6 flex flex-wrap items-center gap-4">
+    <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-5 py-10">
+
+      <h1 className="mb-3 font-display text-5xl sm:text-6xl">Short lessons</h1>
+      <p>Watch a short film, consider a question and practise a response.</p>
+      <div className="my-6 flex flex-wrap items-center gap-5 border-y border-teal/15 py-4 text-sm">
         <input type="search" aria-label="Search lessons" placeholder="Search exams, friends, self-doubt…" value={query}
-          onChange={event => setQuery(event.target.value)} className="min-h-12 w-full max-w-md rounded-2xl border border-teal/30 bg-white px-4"/>
+          onChange={event => setQuery(event.target.value)} className="min-h-12 w-full mr-auto max-w-md rounded-lg border border-teal/30 bg-white px-4"/>
         <Link to="/history" className="font-bold underline">History</Link>
         <Link to="/sources" className="font-bold underline">Search studies</Link>
         <Link to="/surveys" className="font-bold underline">Survey charts</Link>
@@ -60,18 +60,22 @@ export function LessonsScreen() {
       {query && <button className="mb-4 min-h-11 underline" onClick={() => setQuery('')}>Clear search</button>}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{results.map(lesson=>{
         const url='/lessons/'+lesson.slug;
-        return <article key={lesson.slug} className="lesson-tile flex min-w-0 flex-col overflow-hidden rounded-3xl border border-teal/10 bg-white shadow-soft">
+        return <article key={lesson.slug} className="lesson-tile flex min-w-0 flex-col overflow-hidden rounded-xl border border-teal/10 bg-white">
           <Link to={url} className="flex flex-1 flex-col">
-            <LessonPoster lesson={lesson}/>
+            <div className="relative aspect-video overflow-hidden">
+              <Poster slug={lesson.slug}/>
+              <span className="absolute bottom-3 right-3 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">0:18</span>
+            </div>
             <div className="px-5 pt-5">
               <h2 className="font-heading text-2xl font-bold leading-tight">{lesson.title}</h2>
               <p className="mt-2 leading-relaxed text-neutralink">{lesson.aim}</p>
             </div>
           </Link>
-          <div className="flex flex-wrap items-center gap-2 p-4 text-sm font-bold">
-            <Link className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-teal px-3 text-white" to={url} state={{mode:'listen'}}>Listen to lesson</Link>
-            <Link className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-cream px-3" to={url} state={{mode:'watch'}}>Animate scene</Link>
-            <Link className="inline-flex min-h-11 w-full items-center justify-center underline" to={url}>Read and try</Link>
+          <div className="mx-5 mt-5 flex flex-wrap items-center justify-between gap-1 border-t border-teal/10 py-2 text-sm font-bold">
+            <Link className="inline-flex min-h-11 items-center gap-2 hover:underline" aria-label="Listen to lesson" to={url} state={{mode:'listen'}}>
+              <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 17v-5a9 9 0 0 1 18 0v5M3 13h4v8H5q-2 0-2-2ZM21 13h-4v8h2q2 0 2-2Z"/></svg>Listen</Link>
+            <Link className="inline-flex min-h-11 items-center gap-2 hover:underline" to={url} state={{mode:'watch'}}><span aria-hidden="true">▶</span>Watch film</Link>
+            <Link className="inline-flex min-h-11 items-center hover:underline" to={url}>Read and try</Link>
           </div>
         </article>;
       })}</div>

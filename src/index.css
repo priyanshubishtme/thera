@@ -81,8 +81,10 @@
     text-wrap: balance;
   }
 
+  main[tabindex="-1"]:focus { outline: none; }
+
   :focus-visible {
-    outline: 3px solid #1b5e5e;
+    outline: 2px solid #96562d;
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -287,11 +289,11 @@ html { scroll-padding-top: 8rem; }
   display: grid;
   align-items: center;
 }
-.story-cover svg { width: 100%; height: auto; }
+.story-cover img { width: 100%; height: 100%; }
 .path-tile, .lesson-tile {
   transition: transform .24s ease, box-shadow .24s ease;
 }
-.path-tile .story-cover, .lesson-tile svg {
+.path-tile .story-cover, .lesson-tile img {
   transition: transform .45s cubic-bezier(.2,.75,.25,1);
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -299,7 +301,7 @@ html { scroll-padding-top: 8rem; }
     box-shadow: 0 16px 36px -12px rgb(24 71 68 / .24);
     transform: translateY(-3px);
   }
-  .path-tile:hover .story-cover, .lesson-tile:hover svg {
+  .path-tile:hover .story-cover, .lesson-tile:hover img {
     transform: scale(1.035);
   }
 }

@@ -4,10 +4,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#F5F1ED',
+        cream: '#F7F6F3',
         teal: {
-          DEFAULT: '#1B5E5E',
-          deep: '#0F4545',
+          DEFAULT: '#28313C',
+          deep: '#18212C',
         },
         peach: {
           DEFAULT: '#E8A87C',

@@ -49,8 +49,8 @@ const { chromium } = require('playwright-core');
           );
           assert.equal(extra, 0, `Overflow at ${width} on ${path}`);
           if (path.endsWith('/why')) {
-            await button('Animate scene').click();
-            await button('Pause animation').click();
+            await button('Watch film').click();
+            await button('Pause film').click();
             await p.locator('fieldset button').first().click();
             await p.locator('fieldset button[aria-pressed="true"]').waitFor();
           }
@@ -69,11 +69,11 @@ const { chromium } = require('playwright-core');
           }
           if (path.endsWith('/story')) {
             assert.equal(await p.getByLabel('Playback speed').inputValue(), '1');
-            await button('Lift me up').click();
+            await button('Bright').click();
             await p.locator('[data-tone="bright"]').waitFor();
-            await button('Slow down').click();
+            await button('Soft').click();
             await p.locator('[data-tone="settle"]').waitFor();
-            await button('Play illustrated scene').click();
+            await button('Play film').click();
             await button('Turn sound on').click();
             for (const voice of ['male', 'female']) {
               if (voice === 'female') {
@@ -84,7 +84,11 @@ const { chromium } = require('playwright-core');
                 let a = document.querySelector('audio');
                 return !a.paused && !a.muted && a.currentTime > 0.3;
               });
-              await button('Pause story').click();
+              await p.waitForFunction(()=>{
+              const film=document.querySelector('video');
+              return film && !film.paused && Math.abs(film.currentTime-document.querySelector('audio').currentTime)<0.55;
+            });
+            await button('Pause story').click();
               await button('Next scene').click();
             }
             await button('Previous scene').click();
@@ -111,8 +115,8 @@ const { chromium } = require('playwright-core');
         await button('Remove bookmark').click();
         await go('/lessons');
         assert.equal(await p.locator('article').count(), 9);
-        await p.getByRole('link',{name:'Animate scene'}).first().click();
-        await button('Pause animation').click();
+        await p.getByRole('link',{name:'Watch film'}).first().click();
+        await button('Pause film').click();
         await button('Back').click();
         for (let i = 0; i < 9; i++) {
           await p.getByRole('link',{name:'Listen to lesson'}).nth(i).click();
@@ -127,6 +131,7 @@ const { chromium } = require('playwright-core');
               const el=document.querySelector('audio');
               return el.currentTime>0.15 && !el.muted && !el.paused;
             });
+            await p.waitForFunction(()=>document.querySelector('video')?.currentTime>0.04);
             await button('Pause lesson').click();
             for(const option of [0,1]){
               await p.locator('fieldset button').nth(option).click();
