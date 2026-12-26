@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useVisits } from '../app/visit';
+import { clearVisitData, useVisits } from '../app/visit';
 import { Button } from '../components/Button';
 import { Header } from '../components/Header';
 import { copy } from '../content/copy.en';
@@ -32,7 +32,7 @@ export function SettingsScreen() {
   };
 
   const confirmDelete = () => {
-    visits.clear();
+    clearVisitData(visits);
     const ok = removeAllMtData();
     setConfirming(false);
     if (ok) {

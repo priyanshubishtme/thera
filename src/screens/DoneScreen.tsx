@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useVisits } from '../app/visit';
+import { clearVisitData, useVisits } from '../app/visit';
 import { Link, useParams } from 'react-router-dom';
 import { Button, buttonClasses } from '../components/Button';
 import { EditorialHeader } from '../components/EditorialHeader';
@@ -43,7 +43,7 @@ export function DoneScreen() {
   };
 
   const confirmDelete = () => {
-    visits.clear();
+    clearVisitData(visits);
     const ok = removeAllMtData();
     setConfirmingDelete(false);
     if (ok) {

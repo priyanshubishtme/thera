@@ -1,13 +1,18 @@
-import { usePageState } from '../app/visit';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { usePageState, useVisits } from '../app/visit';
+import { Link, useLocation } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { LessonScene } from '../visuals/LessonScene';
 import { matchesWords } from '../lib/search';
 
 import { lessons } from '../content/lessons';
 function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
-  const [choice, choose] = useState<number>();
+  const visits = useVisits();
+  const [choice, choose] = usePageState<number | undefined>(lesson.slug+'answer', undefined);
+  const [reading,setReading] = usePageState(lesson.slug+'open',useLocation().hash==='#'+lesson.slug);
+  const remember = () => {
+    const previous = visits.get('library')?.recent ?? [];
+    visits.set('library', {recent:[lesson.slug,...previous.filter(id=>id!==lesson.slug)].slice(0,5)});
+  };
   return <article id={lesson.slug} tabIndex={-1} className="scroll-mt-20 overflow-hidden rounded-3xl border border-teal/15 bg-white shadow-soft">
     <LessonScene path={lesson.path}/>
     <div className="p-5">
@@ -15,8 +20,11 @@ function Lesson({ lesson }: { lesson: typeof lessons[number] }) {
       <h2 className="mt-2 font-heading text-2xl font-bold">{lesson.title}</h2>
       <p className="mt-2 font-bold">{lesson.aim}</p>
       <p className="my-3 leading-relaxed text-neutralink">{lesson.sceneText}</p>
-      <details className="border-t border-teal/15">
-        <summary className="cursor-pointer py-4 font-bold">Read and try</summary>
+      <details open={reading} onToggle={e=>{
+        setReading(e.currentTarget.open);
+        if (e.currentTarget.open) remember();
+      }} className="border-t border-teal/15">
+        <summary onClick={()=>{ if (!reading) remember(); }} className="cursor-pointer py-4 font-bold">Read and try</summary>
         <p className="leading-relaxed text-neutralink">{lesson.read}</p>
         <fieldset className="my-5 space-y-2">
           <legend className="font-bold">{lesson.prompt}</legend>

@@ -11,6 +11,20 @@ function open(to: string) {
   return render(<MemoryRouter initialEntries={[to]}><App /></MemoryRouter>);
 }
 const click = (text:string) => fireEvent.click(screen.getByText(text));
+it('offers a recent reading in history and returns to it', () => {
+  open('/lessons');
+  fireEvent.click(screen.getAllByText('Read and try')[0]);
+  fireEvent.click(screen.getByRole('link',{name:'Home'}));
+  fireEvent.click(screen.getByRole('link',{name:'My history'}));
+  expect(screen.getByRole('link',{name:'Exam pressure'})).toHaveAttribute('href','/lessons#exam-pressure');
+});
+it('removes a single dated entry without removing its journey', () => {
+  localStorage.setItem('mt:v1:history:stage',JSON.stringify([{date:'2025-01-01',score:2},{date:'2025-01-02',score:3}]));
+  open('/history');
+  fireEvent.click(screen.getByRole('button',{name:'Remove 2025-01-01 from Stage Freeze'}));
+  expect(screen.getByText('3 / 10')).toBeVisible();
+  expect(screen.queryByText('2 / 10')).toBeNull();
+});
 it('finds and saves resources and restores search after returning', () => {
   open('/search');
   fireEvent.change(screen.getByRole('searchbox'),{target:{value:'Toronto'}});

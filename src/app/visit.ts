@@ -5,11 +5,9 @@ import { getPath } from '../content/paths';
 import { activities, type Activity } from '../components/JourneyNav';
 
 interface Visit {
-  scene: number;
+  recent: string[];
   position: number;
-  elapsed: number;
   voice: NarrationVoice;
-  followVoice: boolean;
   steps: string[];
   colours: string[];
   noticed: number;
@@ -22,6 +20,11 @@ export type Visits = Map<string, Partial<Visit>>;
 
 // Scope filters to a single history entry. Never persist searches to disk or URLs.
 const pages = new WeakMap<Visits, Map<string, unknown>>();
+export function clearVisitData(visits: Visits) {
+  pages.delete(visits);
+  visits.clear();
+}
+
 export function usePageState<T>(field: string, initial: T) {
   const visits = useVisits();
   const location = useLocation();

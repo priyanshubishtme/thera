@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useVisits } from '../app/visit';
+import { lessons } from '../content/lessons';
+import { STORY_TIMELINES } from '../content/storyTimeline';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { PATHS, type PathId } from '../content/paths';
@@ -42,11 +45,19 @@ export function SaveCheckIn({ path, score }: { path: PathId; score?: number }) {
 function HistoryChart({ path, title }: { path: PathId; title: string }) {
   const [points, setPoints] = useState(() => readHistory(path));
   const [error, setError] = useState(false);
+  const visit = useVisits().get(path);
   const steps = LADDERS[path].steps;
+  const plan = steps.find(step=>step.id===visit?.plannedStep);
+  const position = visit?.position ?? 0;
   const ticks = loadLadderTicks(path);
   const count = steps.filter(step => ticks.includes(step.id)).length;
   return <section className="rounded-3xl border border-teal/15 bg-white p-5 shadow-soft">
     <h2 className="font-heading text-2xl font-bold">{title}</h2>
+    {position > 0 && <Link className="block py-3 underline" to={'/path/'+path+'/story'}>
+      {position >= STORY_TIMELINES[path].duration ? 'Story complete · Replay' : 'Resume story at '+Math.floor(position)+' seconds'}
+    </Link>}
+    {plan && <p className="mt-3">Next step · {plan.title}</p>}
+    {!!visit?.steps?.length && <p className="mt-2 text-sm">Exercise steps tried this visit · {visit.steps.length}</p>}
     <h3 className="mt-5 text-sm font-bold">Practice steps tried · {count} of {steps.length}</h3>
     <div aria-hidden="true" className="my-2 flex gap-1">{steps.map(step =>
       <span key={step.id} className={'h-3 flex-1 rounded '+(ticks.includes(step.id) ? 'bg-teal' : 'bg-teal/10')}/>)}</div>
@@ -58,6 +69,10 @@ function HistoryChart({ path, title }: { path: PathId; title: string }) {
           <time dateTime={date}>{date}</time>
           <span aria-hidden="true" className="h-3 flex-1 rounded-full bg-cream"><span className="block h-full rounded-full bg-accent" style={{width: score*10+'%'}}/></span>
           <strong>{score} / 10</strong>
+          <button className="min-h-11 min-w-11 rounded-full hover:bg-cream" aria-label={'Remove '+date+' from '+title} onClick={()=>{
+            const next = readHistory(path).filter(row=>row.date !== date);
+            if (writeJson(key(path),next)) { setPoints(next); setError(false); } else setError(true);
+          }}>×</button>
         </li>)}</ol>}
     <Link className="mt-4 flex min-h-11 items-center font-bold underline" to={'/path/'+path+'/done'}>Check in today →</Link>
     {points.length > 0 && <details>
@@ -71,11 +86,19 @@ function HistoryChart({ path, title }: { path: PathId; title: string }) {
 }
 
 export function HistoryScreen() {
+  const recent = useVisits().get('library')?.recent ?? [];
   return <><Header backTo="history" />
     <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl px-5 py-8">
       <p className="eyebrow text-accent">Only on this browser</p>
       <h1 className="my-3 font-display text-5xl">My history</h1>
       <p className="max-w-2xl leading-relaxed">Each chart shows up to 14 days you chose to save. Zero means “not hard” and ten means “very hard”. Days without entries are omitted. A change in difficulty can have many explanations.</p>
+      <p className="mt-2 text-sm">Recent lessons, story position and selected next steps last until you reload or close this tab.</p>
+      {recent.length > 0 && <section className="mt-5 rounded-2xl bg-white p-4">
+        <h2 className="font-bold">Recently opened lessons</h2>
+        <div className="flex flex-wrap gap-x-5">{recent.map(slug=><Link key={slug} className="py-3 underline" to={'/lessons#'+slug}>
+          {lessons.find(lesson=>lesson.slug===slug)?.title}
+        </Link>)}</div>
+      </section>}
       <Link to="/search#saved" className="mt-4 inline-flex min-h-11 items-center font-bold underline">Saved resources →</Link>
       <div className="mt-6 grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
         {PATHS.map(path => <HistoryChart key={path.id} path={path.id} title={path.title}/>)}
