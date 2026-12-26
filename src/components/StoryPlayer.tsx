@@ -7,6 +7,7 @@ import { type Story, type NarrationVoice } from '../content/stories';
 import { STORY_TIMELINES } from '../content/storyTimeline';
 import { loadSettings, shouldReduceMotion } from '../lib/settings';
 import { useDocumentHidden } from '../lib/useDocumentHidden';
+import { nightHour, type Tone } from '../visuals/MoonStory';
 import { StoryFilm } from '../visuals/StoryFilm';
 
 const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -17,7 +18,9 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
   const [playing, setPlaying] = useState(false);
   const [expanded, setExpanded] = useState(true);
   const [fullError, setFullError] = useState(false);
-  const [speed, setSpeed] = useState(0.85);
+  const [speed, setSpeed] = useState(1);
+  const [night] = useState(() => nightHour(new Date().getHours()));
+  const [tone, setTone] = useVisitState('tone','auto');
   const [sound, setSound] = useState(() => loadSettings().sound);
   const [captions, setCaptions] = useState(() => loadSettings().captions);
   const [failed, setFailed] = useState(false);
@@ -81,6 +84,16 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
 
   return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
     <div className="min-w-0">
+      {!still && <fieldset className="mb-3">
+        <legend className="mb-1 text-sm font-bold text-teal">What feels right now?</legend>
+        <div className="flex rounded-2xl border border-teal/15 bg-white p-1">
+          {(['auto','settle','bright'] as Tone[]).map(value=><button key={value}
+            className="min-h-11 flex-1 rounded-xl px-1 text-sm font-bold text-teal aria-pressed:bg-teal aria-pressed:text-cream"
+            onClick={()=>setTone(value)} aria-pressed={tone===value}>
+            {{auto:night?'Moonlight':'Auto',settle:'Slow down',bright:'Lift me up'}[value]}
+          </button>)}
+        </div>
+      </fieldset>}
       <div className="on-dark story-screen overflow-hidden rounded-3xl bg-teal-deep text-cream shadow-card"
         tabIndex={0} role="group" aria-label="Story playback. Space to play or pause, arrows to seek five seconds, M for sound."
         onKeyDown={event => {
@@ -98,8 +111,8 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
           <VisualBoundary fallback={<div className="absolute inset-0 bg-teal" data-visual="still" />}>
             <AnimatePresence initial={false}>
               <motion.div key={index} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.65 }}>
-                <StoryFilm path={story.pathId} beat={index} t={fraction} audio={audioRef}
+                exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.32 }}>
+                <StoryFilm tone={tone} night={night} path={story.pathId} beat={index} t={fraction} audio={audioRef}
                   playing={playing && !failed} still={still} start={timeline.starts[index]}
                   length={(timeline.starts[index+1] ?? timeline.duration)-timeline.starts[index]} />
               </motion.div>

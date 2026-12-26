@@ -68,7 +68,11 @@ const { chromium } = require('playwright-core');
             assert.equal(await p.getByRole('textbox').inputValue(), '');
           }
           if (path.endsWith('/story')) {
-            assert.equal(await p.getByLabel('Playback speed').inputValue(), '0.85');
+            assert.equal(await p.getByLabel('Playback speed').inputValue(), '1');
+            await button('Lift me up').click();
+            await p.locator('[data-tone="bright"]').waitFor();
+            await button('Slow down').click();
+            await p.locator('[data-tone="settle"]').waitFor();
             await button('Play illustrated scene').click();
             await button('Turn sound on').click();
             for (const voice of ['male', 'female']) {

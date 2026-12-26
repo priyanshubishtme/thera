@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { existsSync, readFileSync } from 'node:fs';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nightHour } from '../src/visuals/MoonStory';
 import { App } from '../src/app/App';
 import { STORIES } from '../src/content/stories';
 import { STORY_TIMELINES } from '../src/content/storyTimeline';
@@ -15,6 +16,16 @@ function open(path = 'stage') {
   return view.container.querySelector('audio')!;
 }
 describe('continuous local narration', () => {
+  it('uses the local hour and lets a visitor set motion separately from speech', () => {
+    expect([5,6,18,19].map(nightHour)).toEqual([true,false,false,true]);
+    open('overthinking');
+    expect(document.querySelector('[data-light="moon"]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'Lift me up'}));
+    expect(document.querySelector('[data-tone="bright"]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button',{name:'Slow down'}));
+    expect(document.querySelector('[data-tone="settle"]')).not.toBeNull();
+    expect(screen.getByLabelText('Playback speed')).toHaveValue('1');
+  });
   it('plays from the picture and keeps the selected reading speed across voice changes', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const audio = open();
@@ -106,7 +117,7 @@ describe('continuous local narration', () => {
     // Force a source error, so fallback is independent of a playback promise.
     await act(async () => {});
     fireEvent.error(document.querySelector('audio')!);
-    await act(async () => { await vi.advanceTimersByTimeAsync(6000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
     expect(screen.getByText('Scene 1 of 6')).toBeInTheDocument();
     await act(async () => { await vi.advanceTimersByTimeAsync(1250); });
     expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();

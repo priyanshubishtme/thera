@@ -1,5 +1,6 @@
 import { useEffect, useId, useState, type RefObject } from 'react';
 import type { PathId } from '../content/paths';
+import { MoonStory, type Tone } from './MoonStory';
 import { Performer } from './Performer';
 import { FilmSet } from './FilmSet';
 
@@ -66,20 +67,27 @@ export function FilmFrame({path, beat, t}: Frame) {
 
 // Media events arrive only a few times a second. Sample the local audio clock
 // between them so a seek, a slow voice and a pause all land on the same pose.
-export function StoryFilm({ audio, start, length, playing, still, ...frame }: Frame & {
-  audio: RefObject<HTMLAudioElement | null>; start: number; length: number; playing: boolean; still: boolean;
+export function StoryFilm({ audio, start, length, playing, still, tone, night, ...frame }: Frame & {
+  audio: RefObject<HTMLAudioElement | null>; start: number; length: number; playing: boolean; still: boolean; tone: Tone; night: boolean;
 }) {
   const [sample, setSample] = useState(frame.t);
   useEffect(()=>{
     if (!playing || still) return;
-    const timer = setInterval(()=>{
+    let handle = 0;
+    let last = -100;
+    function draw(now: number) {
       const node = audio.current;
-      if (node && !node.paused) setSample(Math.min(1,Math.max(0,(node.currentTime-start)/length)));
-    }, 1000/30);
-    return ()=>clearInterval(timer);
+      if (node && !node.paused && now-last >= 1000/48) {
+        last = now;
+        setSample(Math.min(1,Math.max(0,(node.currentTime-start)/length)));
+      }
+      handle = requestAnimationFrame(draw);
+    }
+    handle = requestAnimationFrame(draw);
+    return ()=>cancelAnimationFrame(handle);
   },[playing,still,audio,start,length]);
   const fraction = playing && Math.abs(sample-frame.t)<.09 ? sample : frame.t;
   return <div className="illustration h-full w-full" data-visual={still?'still':'animated'} data-motion={still?'still':playing?'playing':'paused'}>
-    <FilmFrame {...frame} t={still?.72:fraction}/>
+    <MoonStory {...frame} night={night} tone={tone} t={still ? .72 : fraction}/>
   </div>;
 }

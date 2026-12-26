@@ -16,13 +16,15 @@
 - Two university studies added for the new activities. They support the underlying ideas, not a claim that these exact digital activities have been validated. Evidence remains unchecked until human review.
 
 - The player has speed controls, an artwork play button, a collapsible transcript and fullscreen where supported. Focus the player group to use Space, left/right arrows or M. The written ending and exercise link precede the transcript on phones.
-- The preview bundle measured 470.73 kB JS and 33.69 kB CSS (151.34 and 7.80 kB gzip respectively). Audio and fonts are separate.
+- The preview bundle measured 485.44 kB JS and 33.84 kB CSS (156.03 and 7.82 kB gzip respectively). Audio and fonts are separate.
 
 ## Character animation and practice review
 
-- Each main story draws six scenes from the local audio clock. The existing recordings play at 0.85× initially. Speed can be adjusted from 0.7× through 1.25×. No new recordings were generated.
+The story player follows a cat and a small star through three settings. Stage and Ask use moonlight from 19:00 to 05:59 according to the device clock at entry. The late-night story always uses moonlight. The two optional motion choices affect movement, lighting and accents independently of voice speed. The tab remembers the choice per journey. No emotion is inferred or sent to a service. Reduced motion uses a still for each beat and hides motion choices. Lessons and written examples keep their previous character artwork.
+
+- Each main story draws six scenes from the local audio clock. The existing recordings play at 1× initially. Speed can be adjusted from 0.7× through 1.25×. No new recordings were generated.
 - The nine lessons combine shared character animation and illustrated inserts in different sequences. Why has a silent 12-second example per journey, written context and a two-choice activity. Reduced motion presents a still.
-- Browser checks include the default rate, animation pause and response selection on Why, brief to silent mode switching and private draft starters. Visual review sampled a frame in each story. The tests do not evaluate expressive quality or all animation frames.
+- Browser checks include the default rate, animation pause and response selection on Why, brief to silent mode switching and private draft starters. Visual review sampled each opening and its 15-second close-up. Use the normal browser clock for transition checks. A fixed test clock can freeze a crossfade. The tests do not evaluate expressive quality or all animation frames.
 - Use the [review walkthrough](professional-review.md) to assess whether the examples make sense, voice pacing is comfortable and each practice option fits the stated constraint.
 
 ## Repeat the browser checks
@@ -33,7 +35,7 @@ The automated run passed on all 30 routes at 320, 390 and 1366 CSS pixels with n
 
 ## Verification completed
 
-- `npm test` passed all **128 tests in 22 files**.
+- `npm test` passed all **129 tests in 22 files**.
 - `npm run build:preview`: passed, including TypeScript and preview evidence validation.
 - Axe checks cover all three journeys and every page, including expanded activities, chart tables, age gate and Help. No serious/critical violations in that test environment. jsdom does not validate layout or colour contrast.
 - Functional tests cover all three full journeys, direct entry, skipped activities, Back, resume, private writing, storage failures, deletion, ratings, practice plans, timer controls, narration choices, seeks, completion, replay, failures and retry.
