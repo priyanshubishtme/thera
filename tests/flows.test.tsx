@@ -33,6 +33,7 @@ describe('full journey for each path', () => {
     it(`connects the ${pathId} ending to an exercise and an optional plan`, async () => {
       const user = userEvent.setup();
       renderApp(`/path/${pathId}/story`);
+      await user.click(screen.getByText('Jump to a scene'));
       await user.click(screen.getByRole('button', { name: /Go to scene 6:/ }));
       expect(screen.getByText('Scene 6 of 6')).toBeInTheDocument();
       expect(screen.getByText(copy.story.endings[pathId].moment)).toBeInTheDocument();
@@ -254,7 +255,7 @@ describe('back buttons and story controls', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Previous scene' }));
       expect(screen.getByText('Scene 2 of 6')).toBeInTheDocument();
 
-      expect(screen.getByText('Story transcript')).toBeInTheDocument();
+      expect(screen.queryByText('Story transcript')).toBeNull();
       expect(screen.getAllByText(/Go to scene 6/).length).toBeGreaterThan(0);
       expect(screen.getByRole('button', { name: /turn sound on/i })).toBeInTheDocument();
     }

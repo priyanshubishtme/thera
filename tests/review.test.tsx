@@ -58,10 +58,10 @@ it('supports focused steps, summary and the quick route', () => {
   click('Finish here');
   expect(screen.getByText('1 of 3 exercise steps tried')).toBeVisible();
 });
-it('keeps the transcript available when collapsed and reopened', () => {
+it('keeps chapters hidden until requested', () => {
   open('/path/ask/story');
-  click('Hide transcript');
+  expect(screen.getByText('Jump to a scene')).toHaveAttribute('aria-expanded','false');
   expect(screen.queryByRole('button',{name:/Go to scene 2/})).toBeNull();
-  click('Show transcript');
+  click('Jump to a scene');
   expect(screen.getByRole('button',{name:/Go to scene 2/})).toBeVisible();
 });

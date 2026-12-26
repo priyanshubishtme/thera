@@ -16,7 +16,7 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
   const [position, setPosition] = useVisitState('position', 0);
   const [voice, setVoice] = useVisitState('voice', 'male');
   const [playing, setPlaying] = useState(false);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [fullError, setFullError] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [night] = useState(() => nightHour(new Date().getHours()));
@@ -80,11 +80,11 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
   }, [playing, failed, timeline.duration, speed]);
   useEffect(() => { if (finished) pause(); }, [finished]);
   const showCaptions = captions || !sound || failed;
-  const control = 'min-h-11 min-w-11 disabled:opacity-40 rounded-xl px-3 text-sm font-bold hover:bg-white/15 focus-visible:outline-peach';
+  const control = 'min-h-11 min-w-0 flex-1 disabled:opacity-40 rounded-xl px-1 text-base font-bold hover:bg-white/15 focus-visible:outline-peach';
 
-  return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+  return <div className="mx-auto max-w-4xl">
     <div className="min-w-0">
-      {!still && <fieldset className="mb-3">
+      {!still && <fieldset className="mb-3 max-w-md">
         <legend className="mb-1 text-sm font-bold text-teal">What feels right now?</legend>
         <div className="flex rounded-2xl border border-teal/15 bg-white p-1">
           {(['auto','settle','bright'] as Tone[]).map(value=><button key={value}
@@ -124,32 +124,37 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
           <button type="button" aria-label={playing ? 'Pause illustrated scene' : 'Play illustrated scene'}
             className="absolute inset-0 grid place-items-center focus-visible:outline-peach focus-visible:-outline-offset-4"
             onClick={playing ? pause : play}>
-            {!playing && <span aria-hidden="true" className="absolute bottom-4 right-4 grid h-14 w-14 place-items-center rounded-full border-2 border-white/70 bg-teal-deep/90 text-xl text-white shadow-card">
+            {!playing && <span aria-hidden="true" className="absolute right-3 top-3 grid h-11 w-11 sm:h-14 sm:w-14 place-items-center rounded-full border-2 border-white/70 bg-teal-deep/90 text-xl text-white shadow-card">
               {finished ? '↺' : '▶'}
             </span>}
           </button>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-5 sm:pb-5" aria-live="polite" aria-atomic="true">
+            {showCaptions && <p className="max-w-[36em] rounded-lg bg-black/80 px-3 py-1 text-center text-sm font-medium leading-snug text-white sm:text-xl">{scene.caption}</p>}
+          </div>
         </div>
-        <div className="flex min-h-24 items-center justify-center px-5 py-4 text-center" aria-live="polite" aria-atomic="true">
-          {showCaptions ? <p className="font-heading text-lg font-bold sm:text-xl">{scene.caption}</p> : <p>Captions hidden</p>}
-        </div>
-        <div className="border-t border-white/20 px-3 pb-3">
+        <div className="bg-[#102329] px-2 pb-2 sm:px-4">
           <div className="flex items-center gap-3">
             <input aria-label="Story progress" type="range" min="0" max={timeline.duration} step="0.25" value={position}
               aria-valuetext={`${time(position)} of ${time(timeline.duration)}`}
               onChange={event => seek(Number(event.target.value))} className="h-11 min-w-0 flex-1 accent-peach" />
             <span className="text-xs tabular-nums">{time(position)} / {time(timeline.duration)}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex items-center justify-between gap-1">
             <button className={control + ' bg-cream !text-teal-deep hover:!bg-peach'} onClick={playing ? pause : play}
               aria-label={playing ? 'Pause story' : finished ? 'Replay story' : 'Play story'}>
-              {playing ? 'Ⅱ Pause' : finished ? '↺ Replay' : '▶ Play'}
+              {playing ? 'Ⅱ' : finished ? '↺' : '▶'}
             </button>
             <button className={control} onClick={() => seek(timeline.starts[index - 1])} disabled={index === 0}
-              aria-label="Previous scene">‹</button>
+              aria-label="Previous scene">❮</button>
             <button className={control} onClick={() => seek(timeline.starts[index + 1])} disabled={index === 5}
-              aria-label="Next scene">›</button>
+              aria-label="Next scene">❯</button>
             <button className={control} aria-pressed={sound} aria-label={sound ? 'Turn sound off' : 'Turn sound on'}
-              onClick={() => setSound(value => !value)}>{sound ? 'Sound on' : 'Sound off'}</button>
+              onClick={() => setSound(value => !value)}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="mx-auto h-6 w-6" stroke="currentColor" strokeWidth="2" fill="none">
+                <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/>
+                <path d={sound?'M15 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6'}/>
+              </svg>
+            </button>
             <button className={control} aria-label="Captions" aria-pressed={showCaptions}
               disabled={!sound || failed} onClick={() => setCaptions(value => !value)}>CC</button>
             {document.fullscreenEnabled && <button className={control} aria-label="Toggle fullscreen"
@@ -208,22 +213,19 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
         <button className="ml-2 min-h-11 font-bold text-teal underline" onClick={play}>Retry audio</button>
       </div>}
       {finished && <p role="status" className="mt-3 font-bold text-teal">Story complete. Take your time before continuing.</p>}
-      {children}
     </div>
-    <section aria-labelledby="transcript-title" className="rounded-3xl border border-teal/15 bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="transcript-title" className="font-heading text-2xl font-bold text-teal">Story transcript</h2>
-        <span className="rounded-full bg-cream px-3 py-2 text-xs font-bold text-teal">Scene {index + 1} of 6</span>
+    <section aria-label="Story chapters" className="mt-3 rounded-2xl border border-teal/15 bg-white px-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm text-teal">Scene {index + 1} of 6</span>
+        <button className="min-h-11 font-bold text-teal underline" aria-expanded={expanded} aria-controls="story-lines" onClick={()=>setExpanded(!expanded)}>
+          {expanded ? 'Hide chapters' : 'Jump to a scene'}
+        </button>
       </div>
+      <div hidden={!expanded} id="story-lines">
       <div aria-hidden="true" className="my-4 flex gap-1">{timeline.starts.map((start,i) =>
         <span key={start} className="h-1.5 flex-1 overflow-hidden rounded-full bg-teal/10">
           <span className="block h-full bg-teal" style={{ width: (i < index ? 100 : i === index ? fraction*100 : 0)+'%' }}/>
         </span>)}</div>
-      <button className="min-h-11 font-bold text-teal underline" aria-expanded={expanded} aria-controls="story-lines" onClick={()=>setExpanded(!expanded)}>
-        {expanded ? 'Hide transcript' : 'Show transcript'}
-      </button>
-      <div hidden={!expanded} id="story-lines">
-      <p className="mb-4 mt-1 text-sm text-neutralink">Read at your own pace, or select a moment to jump there.</p>
       <ol className="space-y-1">{story.scenes.map((item, i) => <li key={item.id}>
         {i % 2 === 0 && <p className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-widest text-accent">{['Arrival','The turning point','Next step'][i/2]}</p>}
         <button onClick={() => seek(timeline.starts[i])} aria-current={index === i ? 'true' : undefined}
@@ -233,5 +235,6 @@ export function StoryPlayer({ story, children }: { story: Story; children?: Reac
         </button>
       </li>)}</ol></div>
     </section>
+    {children}
   </div>;
 }

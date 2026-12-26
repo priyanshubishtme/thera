@@ -96,6 +96,7 @@ describe('continuous local narration', () => {
     expect(screen.getByRole('slider')).toHaveValue('9');
     fireEvent.loadedMetadata(audio);
     expect(audio.currentTime).toBe(9);
+    fireEvent.click(screen.getByText('Jump to a scene'));
     fireEvent.click(screen.getByRole('button', { name: /Go to scene 6:/ }));
     expect(screen.getByText('Scene 6 of 6')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next scene' })).toBeDisabled();
