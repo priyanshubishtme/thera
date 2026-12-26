@@ -10,6 +10,11 @@ let browser;
 try {
   const base='http://127.0.0.1:5204';
   browser=await chromium.launch({channel:'msedge',headless:true});
+  const postRequest=(origin,data)=>fetch(base+'/api/diary',{
+    method:'POST',headers:{origin,'X-Thera':'diary','Content-Type':'application/json'},body:JSON.stringify(data)
+  });
+  assert.equal((await postRequest('http://localhost:5204',{action:'join',adult:true})).status,403);
+  assert.equal((await postRequest(base,{action:'join',adult:false})).status,401);
   const [a,b]=await Promise.all([390,1366].map(async width=>{
     const page=await browser.newPage({viewport:{width,height:860}});
     page.setDefaultTimeout(6500);
@@ -58,11 +63,18 @@ try {
   },data);
   const item=(await api(b,{action:'list'})).data.posts[0];
   assert.ok(!('owner' in item));
+  assert.equal((await api(a,{action:'signal',id:item.id,signal:0})).status,404);
+  assert.equal((await api(a,{action:'post',body:'No confirmation'})).status,400);
+  assert.equal((await api(a,{action:'post',body:'a'.repeat(801),confirmed:true})).status,400);
   assert.equal((await api(b,{action:'remove',id:item.id})).status,404);
   await click(b,'I hear you · 0');
   await b.getByRole('button',{name:'I hear you · 1'}).waitFor();
   await click(a,'Refresh');
   await a.getByText('I hear you · 1').waitFor();
+  await click(b,'I can relate · 0');
+  await b.getByRole('button',{name:'I hear you · 0'}).waitFor();
+  await click(b,'I can relate · 1');
+  await b.getByRole('button',{name:'I can relate · 0'}).waitFor();
   await click(b,'Report post');
   await click(b,'Report and hide for everyone');
   await b.getByText(/Entry hidden for everyone/).waitFor();
@@ -77,6 +89,7 @@ try {
   await click(a,'Confirm removal and leave');
   await a.getByText(/Your posts and responses were removed/).waitFor();
   assert.equal((await api(b,{action:'list'})).data.posts.length,0);
+  assert.equal((await api(a,{action:'list'})).status,401);
   assert.ok(before.every(body=>!body.includes('Private synthetic')));
   await a.goto(base+'/journal');
   await a.getByText(/You used the empathy prompt/).waitFor();

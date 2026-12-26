@@ -49,6 +49,9 @@ export function openBoard(memory=false){
     function send(code:number,object:unknown){res.statusCode=code;res.end(JSON.stringify(object));}
     function fail(message:string,code=400){send(code,{error:message});}
     try{
+      const peer=req.socket.remoteAddress;
+      if(peer!=='127.0.0.1' && peer!=='::1' && peer!=='::ffff:127.0.0.1')
+        return fail('The diary is available only on this computer.',403);
       const host=req.headers.host??'';
       if(!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)||req.headers.origin!=='http://'+host||
         req.method!=='POST'||req.headers['content-type']!=='application/json'||req.headers['x-thera']!=='diary')
